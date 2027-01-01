@@ -1,0 +1,113 @@
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from itertools import pairwise
+from math import pi
+from pathlib import Path
+
+import numpy as np
+
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+sys.path[:0] = [str(SCRIPT_DIRECTORY), "src", "tests"]
+
+import b27_active_triad_scout as active  # noqa: E402
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger(__name__)
+
+
+def roots_for_point(task: tuple[float, float, float, int]) -> list[tuple[float, ...]]:
+    x, y, z, phases = task
+    try:
+        points = [
+            (theta := 2 * pi * index / phases, active.basic(active.build(x, y, z, theta))[4])
+            for index in range(phases + 1)
+        ]
+    except ArithmeticError:
+        return []
+    roots: list[tuple[float, ...]] = []
+    for left, right in pairwise(points):
+        if left[1] * right[1] > 0:
+            continue
+        left_theta, left_value = left
+        right_theta = right[0]
+        for _ in range(44):
+            middle = (left_theta + right_theta) / 2
+            middle_value = active.basic(active.build(x, y, z, middle))[4]
+            if left_value * middle_value <= 0:
+                right_theta = middle
+            else:
+                left_theta, left_value = middle, middle_value
+        theta = (left_theta + right_theta) / 2
+        field = active.build(x, y, z, theta)
+        norm, stretching, dissipation, stretching_rate, crossing_residual = active.basic(field)
+        roots.append(
+            (
+                x,
+                y,
+                z,
+                theta,
+                norm,
+                stretching,
+                dissipation,
+                crossing_residual,
+                stretching_rate,
+            )
+        )
+    return roots
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=16)
+    parser.add_argument("--states", type=int, default=12000)
+    parser.add_argument("--phases", type=int, default=16)
+    parser.add_argument("--seed", type=int, default=270027)
+    parser.add_argument("--output", default="/tmp/b27_active_triad_rate_scout.json")
+    arguments = parser.parse_args()
+    generator = np.random.default_rng(arguments.seed)
+    tasks = [
+        (
+            float(generator.uniform(0.4, 1.58)),
+            float(generator.uniform(0.45, 1.9)),
+            float(generator.uniform(0.45, 1.9)),
+            arguments.phases,
+        )
+        for _ in range(arguments.states)
+    ]
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        rows = [row for block in executor.map(roots_for_point, tasks) for row in block]
+    document = {
+        "seed": arguments.seed,
+        "states": arguments.states,
+        "coarse_phase_grid_evaluation_cap": arguments.states * (arguments.phases + 1),
+        "root_count": len(rows),
+        "rS_range": [min(row[8] for row in rows), max(row[8] for row in rows)] if rows else None,
+        "positive_rS_count": sum(row[8] > 0 for row in rows),
+        "invariant_ranges": {
+            "q": [min(row[4] for row in rows), max(row[4] for row in rows)],
+            "S": [min(row[5] for row in rows), max(row[5] for row in rows)],
+            "D": [min(row[6] for row in rows), max(row[6] for row in rows)],
+            "crossing_residual": [min(row[7] for row in rows), max(row[7] for row in rows)],
+        }
+        if rows
+        else {},
+        "positive_rows": [row for row in rows if row[8] > 0],
+        "extreme_rows": sorted(rows, key=lambda row: row[8])[:10]
+        + sorted(rows, key=lambda row: row[8], reverse=True)[:10],
+    }
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    logger.info(
+        json.dumps(
+            {key: value for key, value in document.items() if key != "positive_rows"},
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

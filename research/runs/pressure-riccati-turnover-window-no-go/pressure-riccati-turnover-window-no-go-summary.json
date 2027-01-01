@@ -1,0 +1,61 @@
+{
+  "schema_version": "pressure-riccati-turnover-window-no-go-summary-v1",
+  "scope": "unweighted_pressure_riccati_turnover_window_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_riccati_turnover_window_no_go.py",
+      "sha256": "1a80b7b296a2369896a3073e1881b02da49209c31b4a96712547cbc8b93c6113"
+    },
+    {
+      "role": "source_certificate",
+      "path": "research/runs/pressure-riccati-depletion-no-go/pressure-riccati-depletion-no-go.json",
+      "sha256": "699185ad9f2738ac5df064033658a32023594f70dcacf6c5e0e19b194fdb008b"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-riccati-turnover-window-no-go.md",
+      "sha256": "ab76591b90fd5c507f89fb980aac2a75f4732b1efe851b5efd147560cdc61d62"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-riccati-turnover-window-no-go.md",
+      "sha256": "659fc21f3521a8e61e75e14bf3748d532745aeb804feea4d221c66971b216f2d"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-riccati-turnover-window-no-go/README.md",
+      "sha256": "781e9ce986c3f9f04aecb6c6d5b9a165df24449095885a0842601d302f82ea8e"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-riccati-turnover-window-no-go/pressure-riccati-turnover-window-no-go.json",
+      "sha256": "b3453200030bc3af1fda41f5458b2eb96417e25c260da5820a7d8dd886b545a4"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_riccati_turnover_window_no_go.py",
+      "sha256": "b38380e70f060aeec508f0e70e3fcbe163d8c23fe2ae6cd8087ad9d68d34c7c9"
+    }
+  ],
+  "mathematical_sha256": "e41ebb884755c0ec46fb77ad093ac4724df5a529b9f53d9d74152b28a2995b61",
+  "conclusion": "the_same_unweighted_pressure_riccati_bound_fails_on_a_fixed_positive_rescaled_time_interval",
+  "next_gate": "order-A_endpoint_or_storage_pressure_corrector",
+  "truth_boundary": {
+    "exact_amplitude_time_covariance_certified": true,
+    "source_initial_margins_certified": true,
+    "standard_local_analytic_input_explicit": true,
+    "true_three_dimensional_periodic_trajectory": true,
+    "unweighted_turnover_window_bound_refuted": true,
+    "arbitrary_time_weight_refuted": false,
+    "order_a_endpoint_or_storage_corrector_refuted": false,
+    "fixed_physical_horizon_average_refuted": false,
+    "every_trajectory_dependent_pressure_mechanism_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "TURNOVER_WINDOW_UNWEIGHTED_PRESSURE_RICCATI_NO_GO_ONLY"
+  }
+}

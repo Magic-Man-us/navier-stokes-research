@@ -1,0 +1,170 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ns_persistence.experiments.tangential_stationarity import (
+    _log_theta_gradient,
+    _normalized_parameters,
+    _translation_tangents,
+    representative_cube_support,
+    velocity_from_parameters,
+)
+from ns_persistence.models import SpectralRunConfig
+from ns_persistence.spectral import SpectralOperators
+
+SIDE_LENGTH = 2.0 * math.pi
+PARAMETERS_PER_MODE = 4
+B4_SUPPORT = representative_cube_support(4)
+B8_SUPPORT = representative_cube_support(8)
+PARAMETERS = Path("/tmp/b164_b4_parameters.json")
+OUTPUT = Path("/tmp/b164_b8_dual_metrics.json")
+
+
+def operators(grid_size: int) -> SpectralOperators:
+    return SpectralOperators(
+        SpectralRunConfig(
+            grid_size=grid_size,
+            viscosity=1.0,
+            side_length=SIDE_LENGTH,
+            seed=1648,
+            active_bandwidth=8,
+            absolute_tolerance=1.0e-10,
+            relative_tolerance=1.0e-10,
+        )
+    )
+
+
+def embed(parameters: np.ndarray) -> np.ndarray:
+    target = np.zeros(PARAMETERS_PER_MODE * len(B8_SUPPORT), dtype=np.float64)
+    offsets = {mode: PARAMETERS_PER_MODE * index for index, mode in enumerate(B8_SUPPORT)}
+    for index, mode in enumerate(B4_SUPPORT):
+        source = PARAMETERS_PER_MODE * index
+        destination = offsets[mode]
+        target[destination : destination + PARAMETERS_PER_MODE] = parameters[
+            source : source + PARAMETERS_PER_MODE
+        ]
+    return _normalized_parameters(target)
+
+
+def weights(power: int) -> np.ndarray:
+    fundamental = 2.0 * math.pi / SIDE_LENGTH
+    return np.repeat(
+        np.asarray(
+            [
+                math.sqrt(2.0) * (fundamental * math.sqrt(sum(k * k for k in mode))) ** power
+                for mode in B8_SUPPORT
+            ],
+            dtype=np.float64,
+        ),
+        PARAMETERS_PER_MODE,
+    )
+
+
+def horizontal_dual(
+    parameters: np.ndarray, gradient: np.ndarray, metric_weights: np.ndarray
+) -> np.ndarray:
+    projected = np.asarray(gradient / metric_weights, dtype=np.float64)
+    orthonormal: list[np.ndarray] = []
+    for gauge in (parameters, *_translation_tangents(B8_SUPPORT, parameters)):
+        candidate = np.asarray(metric_weights * gauge, dtype=np.float64)
+        for previous in orthonormal:
+            candidate -= float(np.dot(candidate, previous)) * previous
+        norm = float(np.linalg.norm(candidate))
+        if norm > 64.0 * np.finfo(np.float64).eps:
+            orthonormal.append(candidate / norm)
+    for gauge in orthonormal:
+        projected -= float(np.dot(projected, gauge)) * gauge
+    return projected
+
+
+def metric_report(
+    name: str,
+    metric_weights: np.ndarray,
+    parameters: np.ndarray,
+    gradient: np.ndarray,
+) -> dict[str, object]:
+    raw = np.asarray(gradient / metric_weights, dtype=np.float64)
+    quotient = horizontal_dual(parameters, gradient, metric_weights)
+    mode_bandwidths = np.asarray(
+        [max(abs(component) for component in mode) for mode in B8_SUPPORT], dtype=np.int64
+    )
+    native = np.repeat(mode_bandwidths <= 4, PARAMETERS_PER_MODE)
+    outer = np.logical_not(native)
+    shells: list[dict[str, object]] = []
+    for shell in range(1, 9):
+        mask = np.repeat(mode_bandwidths == shell, PARAMETERS_PER_MODE)
+        shells.append(
+            {
+                "bandwidth": shell,
+                "raw_dual_residual": float(np.linalg.norm(raw[mask])),
+                "quotient_dual_residual": float(np.linalg.norm(quotient[mask])),
+            }
+        )
+    coordinate = int(np.argmax(np.abs(quotient)))
+    mode_index, component = divmod(coordinate, PARAMETERS_PER_MODE)
+    return {
+        "metric": name,
+        "raw_complete_dual_residual": float(np.linalg.norm(raw)),
+        "quotient_complete_dual_residual": float(np.linalg.norm(quotient)),
+        "quotient_native_b4_residual": float(np.linalg.norm(quotient[native])),
+        "quotient_outer_b5_b8_residual": float(np.linalg.norm(quotient[outer])),
+        "shells": shells,
+        "maximum_quotient_coordinate": {
+            "coordinate": coordinate,
+            "mode": B8_SUPPORT[mode_index],
+            "component": component,
+            "signed_value": float(quotient[coordinate]),
+            "absolute_value": abs(float(quotient[coordinate])),
+        },
+    }
+
+
+def grid_report(parameters: np.ndarray, grid_size: int) -> dict[str, object]:
+    spectral = operators(grid_size)
+    velocity = velocity_from_parameters(spectral, B8_SUPPORT, parameters)
+    started = time.perf_counter()
+    gradient = _log_theta_gradient(spectral, B8_SUPPORT, velocity)
+    elapsed = time.perf_counter() - started
+    return {
+        "grid_size": grid_size,
+        "gradient_wall_seconds": elapsed,
+        "E_star": metric_report(
+            "E*=dual of enstrophy H1; weights sqrt(2)|k|", weights(1), parameters, gradient
+        ),
+        "X_star": metric_report(
+            "X*=dual of H2; weights sqrt(2)|k|^2", weights(2), parameters, gradient
+        ),
+    }
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main() -> None:
+    source = np.asarray(json.loads(PARAMETERS.read_text()), dtype=np.float64)
+    parameters = embed(source)
+    started = time.perf_counter()
+    payload = {
+        "driver_sha256": sha256(Path(__file__)),
+        "parameters_sha256": sha256(PARAMETERS),
+        "conventions": {
+            "E_star": "g_i/[sqrt(2)|k|] at L=2pi; dual to ||h||_E=H1 enstrophy norm",
+            "X_star": "g_i/[sqrt(2)|k|^2] at L=2pi; dual to ||h||_X=H2 norm",
+            "quotient": "orthogonal removal of amplitude and three translation gauges in each metric's weighted coordinates",
+        },
+        "rows": [grid_report(parameters, grid) for grid in (26, 32)],
+        "total_wall_seconds": time.perf_counter() - started,
+        "proof_boundary": "floating finite B8 dual norms only; no infinite-tail enclosure",
+    }
+    OUTPUT.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

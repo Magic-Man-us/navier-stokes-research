@@ -1,0 +1,235 @@
+{
+  "schema_version": "b181-kinetic-contact-exclusion-v1",
+  "source": {
+    "sealed_b180_commit": "9112e094ffdbe226560626cfa95eb9daac33f2bb",
+    "sealed_b180_tag": "breakthrough-180-state-reference-contact-obstruction",
+    "dependencies": [
+      {
+        "role": "b180_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_contact_obstruction.py",
+        "sha256": "71199ce6c9dc37541db484fdbc781f769d55f27a6b28a96090061cffedba0787"
+      },
+      {
+        "role": "b180_proof",
+        "path": "proofs/b180-state-reference-contact-obstruction.md",
+        "sha256": "e61f683a5503bffd146a805ca01e2dc5465c4968b14b7a5c30a736a6a7066b26"
+      },
+      {
+        "role": "b180_certificate",
+        "path": "research/runs/b180-state-reference-contact-obstruction/b180-state-reference-contact-obstruction.json",
+        "sha256": "d45fcb67441ee91ee50f9e9970ff80a44e475dc79469129ef699517914942d4d"
+      },
+      {
+        "role": "b180_summary",
+        "path": "research/runs/b180-state-reference-contact-obstruction/b180-summary.json",
+        "sha256": "e1462b994a25bc747d5edb824aebd889626a760535b5edc957706b9dbe547f0f"
+      }
+    ],
+    "execution_closure": [
+      {
+        "role": "ns_persistence_package_init",
+        "module": "ns_persistence",
+        "path": "src/ns_persistence/__init__.py",
+        "sha256": "3172ab29115e925501591239b3b9f0b3a3761fd9f94b9d7cfb7aee5078878cb4"
+      },
+      {
+        "role": "certification_package_init",
+        "module": "ns_persistence.certification",
+        "path": "src/ns_persistence/certification/__init__.py",
+        "sha256": "3c6dbc8a8e403b7bc9c77677d137c8ef51b02f4e6107d13cfdb285285a299213"
+      },
+      {
+        "role": "genuinely_3d_module",
+        "module": "ns_persistence.certification.genuinely_3d",
+        "path": "src/ns_persistence/certification/genuinely_3d.py",
+        "sha256": "dde05de014b9dcd8c1a2306f3c9d278689c5d6786e4b48d39b83762b48fed422"
+      },
+      {
+        "role": "intervals_module",
+        "module": "ns_persistence.certification.intervals",
+        "path": "src/ns_persistence/certification/intervals.py",
+        "sha256": "c51fe17ec80564ea2f27d89b24d138de433b0da2a0573dcc9a566bd09981b480"
+      },
+      {
+        "role": "local_persistence_module",
+        "module": "ns_persistence.certification.local_persistence",
+        "path": "src/ns_persistence/certification/local_persistence.py",
+        "sha256": "0df82f9b7b814dd2484e6fdfa67523d5b173d138f3a25b388eb9e1c0b144f76e"
+      },
+      {
+        "role": "diagnostics_module",
+        "module": "ns_persistence.diagnostics",
+        "path": "src/ns_persistence/diagnostics.py",
+        "sha256": "02212cdc8e1c22cd93f4271aa105dff52dc4dc6cb54c0737e2913fb7bffc9e71"
+      },
+      {
+        "role": "lattice_module",
+        "module": "ns_persistence.lattice",
+        "path": "src/ns_persistence/lattice.py",
+        "sha256": "facbbaf6fe23d829ce80f0c2ba046640850fc634cb5cbf5e4ecc33f1f52a5b45"
+      },
+      {
+        "role": "mode_networks_module",
+        "module": "ns_persistence.mode_networks",
+        "path": "src/ns_persistence/mode_networks.py",
+        "sha256": "167aded3339fcee77788847dde2cdc7af1ea0fe37a4a42ece5b28a6a17122854"
+      },
+      {
+        "role": "models_module",
+        "module": "ns_persistence.models",
+        "path": "src/ns_persistence/models.py",
+        "sha256": "8e6b754384d82a19afb3028b8e3e5e6801a21019ce9d1bd6f4e7755cca302462"
+      },
+      {
+        "role": "optimizers_module",
+        "module": "ns_persistence.optimizers",
+        "path": "src/ns_persistence/optimizers.py",
+        "sha256": "12550c00b2fc2b8252915650bc9d02187e12fca10923e50ab2b6c4dda5d3eeff"
+      },
+      {
+        "role": "sparse_diagnostics_module",
+        "module": "ns_persistence.sparse_diagnostics",
+        "path": "src/ns_persistence/sparse_diagnostics.py",
+        "sha256": "eff3bc65d228a9ab7bebbc10144c09880280d4a83c73fdf09ac6c3047378e483"
+      },
+      {
+        "role": "spectral_module",
+        "module": "ns_persistence.spectral",
+        "path": "src/ns_persistence/spectral.py",
+        "sha256": "37201c33c531ca2962cc0559636c6a8c10f759a40ddbc94ba4dee75534929708"
+      },
+      {
+        "role": "triads_module",
+        "module": "ns_persistence.triads",
+        "path": "src/ns_persistence/triads.py",
+        "sha256": "e5adf901ec348bc09d5f3e117f782afc3170aaa1366d6baa22cb5e43de803911"
+      },
+      {
+        "role": "types_module",
+        "module": "ns_persistence.types",
+        "path": "src/ns_persistence/types.py",
+        "sha256": "6e834b200ebe584fe85f81b12c5d98ba1e7cee2c6b076e35347a47eceb65f416"
+      }
+    ],
+    "every_dependency_byte_locked": true,
+    "b180_certificate_strictly_reparsed_with_local_models": true,
+    "b180_summary_strictly_reparsed_with_local_models": true,
+    "b180_summary_artifacts_rehashed": true,
+    "every_executed_package_import_byte_locked": true,
+    "no_b180_runtime_import": true,
+    "b181_module_promoted_separately_from_execution_closure": true
+  },
+  "normalization": {
+    "torus": "T3=(R/(2*pi*Z))^3",
+    "equation": "u_t+P(u_dot_grad_u)=nu*Delta*u_unforced",
+    "kinetic_energy": "H=(1/2)*sum_k_abs(u_k)^2",
+    "enstrophy": "E=(1/2)*sum_k_abs(k)^2*abs(u_k)^2",
+    "dissipation": "D=sum_k_abs(k)^4*abs(u_k)^2",
+    "mean_zero": true,
+    "energy_identity": "H_prime=-2*nu*E",
+    "poincare": "H<=E",
+    "fourier_cauchy_schwarz": "(2*E)^2<=2*H*D"
+  },
+  "kinetic_chain": {
+    "candidate_time": "t>=0",
+    "launch_enstrophy": "E0=E(0)>0",
+    "energy_budget": "H(t)<=H(0)<=E0",
+    "ratio": "r=E(t)/E0",
+    "reachability_chain": "r<=E/H<=D/(2*E)",
+    "logarithmic_ratio": "z=log(r)",
+    "efficiency": "Acal=L*nu*E_prime/E^2",
+    "saturation": "theta=nu^3*E_prime/(gamma*E^3)",
+    "barrier_coefficient": "C0=gamma*L*E0/nu^2",
+    "barrier_coefficient_positive": "C0>0",
+    "gap": "F=Acal-C0*(1+z)",
+    "normalized_gap": "F/C0=theta*r-(1+z)",
+    "positive_production_deduction": "z>=0_and_F>=0_imply_Acal>=C0>0_hence_E_prime>0_and_theta>0",
+    "nonnegative_gap_chain": "z>=0_and_F>=0_imply_1+z<=theta*r<=theta*E/H<=theta*D/(2*E)",
+    "first_crossing_assumption_used": false,
+    "any_nonnegative_gap_excluded": true
+  },
+  "root_shape_bound": {
+    "b180_center_dissipation_upper": {
+      "numerator": 1666467,
+      "denominator": 500000
+    },
+    "center_norm_strict_upper": 2,
+    "b180_total_radius": {
+      "numerator": 1917,
+      "denominator": 1000000000000
+    },
+    "radius_coarse_upper": {
+      "numerator": 1,
+      "denominator": 100000000
+    },
+    "root_norm_bound": "sqrt(D(w))<2+1e-8",
+    "root_dissipation_cap": {
+      "numerator": 40000000400000001,
+      "denominator": 10000000000000000
+    },
+    "root_dissipation_coarse_upper": {
+      "numerator": 5,
+      "denominator": 1
+    },
+    "b180_enstrophy_lower": {
+      "numerator": 597,
+      "denominator": 500
+    },
+    "root_enstrophy_coarse_lower": 1,
+    "root_dissipation_ratio_coarse_upper": {
+      "numerator": 5,
+      "denominator": 2
+    },
+    "no_square_root_rounding_used": true
+  },
+  "ray_orbit_exclusion": {
+    "orbit": "u=c*tau_y*w_with_c>0_and_y_in_T3",
+    "viscosity": "nu>0_arbitrary",
+    "all_positive_amplitudes": "x=c/c_theta>0",
+    "nonpositive_production_domain": "0<x<=3/4",
+    "nonpositive_production_exclusion": "theta<=0_and_r>0_and_z>=0_imply_F/C0=theta*r-(1+z)<0",
+    "positive_production_domain": "x=c/c_theta>3/4",
+    "ray_saturation": "theta(c*tau_y*w)=Theta(w)*psi(x)",
+    "translation_amplitude_invariance": "D(c*tau_y*w)/(2*E(c*tau_y*w))=D(w)/(2*e(w))",
+    "theta_upper": {
+      "numerator": 1,
+      "denominator": 51200
+    },
+    "dissipation_ratio_upper": {
+      "numerator": 5,
+      "denominator": 2
+    },
+    "contact_chain_upper": {
+      "numerator": 1,
+      "denominator": 20480
+    },
+    "strict_contradiction": "1+z<=theta*D/(2*E)<1/20480<1",
+    "direct_threshold_contradiction": "theta>2/5_but_theta<1/51200",
+    "conclusion": "z>=0_implies_F<0_on_the_entire_positive_amplitude_translation_orbit"
+  },
+  "b180_pair_exclusion": {
+    "implicit_root": "(1+z_star)*exp(-z_star)=Theta(w)_with_z_star>0",
+    "required_ratio": "r=exp(z_star)=(1+z_star)/Theta(w)",
+    "required_ratio_lower": "r>1/Theta(w)>51200",
+    "kinetic_ratio_upper": "r<D(w)/(2*e(w))<5/2",
+    "conclusion": "no_smooth_periodic_NSE_trajectory_with_E0=E_ref_reaches_a_translation_of_u_star",
+    "forward_preimage_excluded_for_b180_pair": true
+  },
+  "truth": {
+    "exact_kinetic_budget_chain_certified": true,
+    "exact_positive_amplitude_translation_orbit_exclusion_certified": true,
+    "b180_pair_forward_preimage_excluded": true,
+    "first_crossing_needed": false,
+    "nonnegative_gap_excluded_on_entire_certified_orbit_only": true,
+    "zero_or_negative_production_orbit_points_addressed": true,
+    "all_shapes_or_all_states_excluded": false,
+    "reachability_elsewhere_certified_or_refuted": false,
+    "no_additional_cubic_estimate_used_in_b181_contact_chain": true,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_KINETIC_BUDGET_EXCLUSION_OF_CANONICAL_CONTACTS_ON_THE_B175_POSITIVE_AMPLITUDE_TRANSLATION_ORBIT_ONLY"
+  },
+  "mathematical_sha256": "efad7229a5ff1c3a76b265ce11a14fad6027ce59d28619fc2e52a91a39cfb3a7"
+}

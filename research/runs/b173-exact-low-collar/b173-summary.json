@@ -1,0 +1,61 @@
+{
+  "schema_version": "b173-exact-low-collar-summary-v1",
+  "scope": "exact_v12_low_collar_cross_only",
+  "artifacts": [
+    {
+      "path": "src/ns_persistence/certification/stationary_low_collar.py",
+      "sha256": "c4a04c6dc76fbe4617873bc1347bd8fe6cea8b058518c8bf58c4052aeafc97f6"
+    },
+    {
+      "path": "proofs/b173-exact-low-collar-cross.md",
+      "sha256": "09c03e001109db4c266b62ebc46e76fd3730900d8f44ea3dcd932d6b2965e5ff"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/README.md",
+      "sha256": "580da778cb30c5b903be30562bc2dc281eb3aafbcd0c94ac795a0ec3ed731333"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-direct-low-collar.cpp",
+      "sha256": "f19cb05e08a1cb13ba320de32631da2680296c79cd1f68a2eb05ccbaaab732a1"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-directed-low-collar.json",
+      "sha256": "c2a42690c8ae054486695b18677cab73c3c7bca8d69ec2c6e3c774a154ec01c3"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-environment.json",
+      "sha256": "2cd94a3bb545acef5583cdea734c66f3a091b533e8496ca12dc91dd18215f944"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-exact-input.json",
+      "sha256": "a3447e6e43d25a8866178d7cd2ba53007166c87d104762711526260fa0a16db4"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-exact-low-collar-cross.json",
+      "sha256": "959d52554707877f38be3c29e6345bb7322fa0f7d98e5af36cef1f54530fd04d"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-fixed-collar-directions.txt",
+      "sha256": "7266dea6bab2b15d18a87e90e244d5c14666688ac93de1a686b5f0cda6545f5c"
+    },
+    {
+      "path": "research/runs/b173-exact-low-collar/b173-resource-measurements.json",
+      "sha256": "7b5da52f52369e7e818ff91e8c2618e3a422700846fd26adb346c8946ba32a6c"
+    }
+  ],
+  "mathematical_sha256": "0d1b473f69cc232c399221b9f7adde4bd4aa3f9579fb763ae9348949767d2ab7",
+  "exact_cross_ledger": "29/200+1/250+1/1000=3/20",
+  "truth_boundary": {
+    "exact_low_collar_cross_bound_certified": true,
+    "exact_low_block_coercivity_certified": true,
+    "exact_pure_tail_coercivity_certified": true,
+    "exact_restricted_residual_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "global_maximality_certified": false,
+    "ward_multiplier_elimination_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_V12_LOW_COLLAR_CROSS_ONLY"
+  }
+}

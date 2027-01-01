@@ -1,0 +1,191 @@
+{
+  "ambient_dimension": 1456,
+  "center_X_star_quotient_residual": 6.969112863608489e-07,
+  "center_gradient_wall_seconds": 11.878063763026148,
+  "driver_sha256": "288e8bbf5d30b2d2aba13cf7f19ab6e7bda64ce9e78e5c7ae828626a6bc21f87",
+  "gauge_rank": 4,
+  "lanczos": [
+    {
+      "completed_steps": 5,
+      "diagonal": [
+        -2.0061930047442313,
+        -4.030216586886536,
+        -4.967549589156914,
+        -4.20346872705538,
+        -4.6268333261247
+      ],
+      "finite_difference_step": 0.0001,
+      "hvp_wall_seconds": [
+        24.207718756981194,
+        25.511806461960077,
+        28.104174400214106,
+        27.423427877016366,
+        25.23689269507304
+      ],
+      "maximum_ritz_value": -1.1516428419586555,
+      "minimum_absolute_ritz_value": 1.1516428419586555,
+      "minimum_ritz_value": -7.806090755241388,
+      "off_diagonal": [
+        0.628026554203554,
+        2.0379324556152807,
+        2.0942857279163705,
+        1.8273376079590002
+      ],
+      "ritz_eigenvalues": [
+        -7.806090755241388,
+        -5.607205470199383,
+        -3.335139002396155,
+        -1.9341831641721794,
+        -1.1516428419586555
+      ],
+      "sampled_absolute_condition_ratio": 6.7782219198837605
+    },
+    {
+      "completed_steps": 5,
+      "diagonal": [
+        -2.006193008790837,
+        -4.0302165887101715,
+        -4.96754958887472,
+        -4.20346872930101,
+        -4.626833329017921
+      ],
+      "finite_difference_step": 5e-05,
+      "hvp_wall_seconds": [
+        25.351883607916534,
+        28.83224553335458,
+        29.317767010070384,
+        29.01710521383211,
+        29.01156174391508
+      ],
+      "maximum_ritz_value": -1.1516428479414034,
+      "minimum_absolute_ritz_value": 1.1516428479414034,
+      "minimum_ritz_value": -7.806090751323258,
+      "off_diagonal": [
+        0.6280265542106866,
+        2.0379324534026653,
+        2.0942857239863257,
+        1.8273376051392607
+      ],
+      "ritz_eigenvalues": [
+        -7.806090751323258,
+        -5.607205471151718,
+        -3.3351390056503796,
+        -1.9341831686278992,
+        -1.1516428479414034
+      ],
+      "sampled_absolute_condition_ratio": 6.778221881268904
+    }
+  ],
+  "parameters_sha256": "57e08396ed052402ad2fd2141e90dfe249217136eaa51bd74080ac533a0f0f7b",
+  "proof_boundary": "finite-difference sampled Ritz and Rayleigh values only; no certified symmetry, spectral enclosure, or invertibility claim",
+  "quotient": "amplitude and three translation gauges removed by weighted orthogonal projection",
+  "random_rayleighs": [
+    {
+      "direction_index": 0,
+      "estimates": [
+        {
+          "rayleigh": -2.0294704405898756,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -2.0294706857271194,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 1,
+      "estimates": [
+        {
+          "rayleigh": -1.97822948599935,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -1.9782296902803864,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 2,
+      "estimates": [
+        {
+          "rayleigh": -2.005250788528201,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -2.0052510194545903,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 3,
+      "estimates": [
+        {
+          "rayleigh": -1.9842695291316659,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -1.9842697582816982,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 4,
+      "estimates": [
+        {
+          "rayleigh": -1.9415005780842876,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -1.9415007912471083,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 5,
+      "estimates": [
+        {
+          "rayleigh": -2.015626325402309,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -2.0156265492232706,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 6,
+      "estimates": [
+        {
+          "rayleigh": -1.9887355744430124,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -1.9887358035930447,
+          "step": 0.0005
+        }
+      ]
+    },
+    {
+      "direction_index": 7,
+      "estimates": [
+        {
+          "rayleigh": -1.9991993465140467,
+          "step": 0.001
+        },
+        {
+          "rayleigh": -1.9991995685586517,
+          "step": 0.0005
+        }
+      ]
+    }
+  ],
+  "sampled_quotient_dimension": 1452,
+  "space": "X=H2 weighted coordinates sqrt(2)|k|^2 at L=2pi",
+  "total_wall_seconds": 284.3208814137615
+}

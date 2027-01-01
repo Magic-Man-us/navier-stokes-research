@@ -1,0 +1,37 @@
+{
+  "schema_version": "b203-euler-invariant-residual-gap-summary-v1",
+  "verdict": "EXACT_STATE_DEPENDENT_EULER_INVARIANT_RESIDUAL_GAP_ONLY",
+  "mathematical_sha256": "ad73d1b2ef5581b5ac5b08d70832f5a738f5a695fc1605da7a5a87381e4c4eb2",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/euler_invariant_residual_gap.py",
+      "sha256": "6cf5a12e78295d632e58eb6c42772f2ec348d9a5a77f83593d55740c7cb2a4d6"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b203-euler-invariant-residual-gap.md",
+      "sha256": "97cbd526d3032c6518b81266bc3975b645e42a9489952d428c7761f59f5afabc"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b203-euler-invariant-residual-gap.md",
+      "sha256": "1dd94417e2c8491fef11b1eb0d7609efcab71575dbecd9f9b386c1b850e22c34"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b203-euler-invariant-residual-gap/README.md",
+      "sha256": "d45494e3aaed927c81ae123dad133c77093f72a1ec7b7a4979f53db17ce50ba5"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b203-euler-invariant-residual-gap/b203-certificate.json",
+      "sha256": "730f7bbe614c1ce7c22874d01b70918e97f857daf00ab7be1c3d43290a4f8684"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b203_euler_invariant_residual_gap.py",
+      "sha256": "22737dea0b6ddd2cbb263d07facf185e35d0a74643f6382a5628d9ae22583655"
+    }
+  ]
+}

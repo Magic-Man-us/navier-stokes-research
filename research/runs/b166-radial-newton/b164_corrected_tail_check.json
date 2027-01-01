@@ -1,0 +1,44 @@
+{
+  "a_one": 0.49797462808568604,
+  "a_two": 0.7620390225332001,
+  "dissipation": 3.3329322585496897,
+  "grid_size": 256,
+  "input_allowance": 3.747361011431834e-10,
+  "interpolation_allowance": 0.04859247285676347,
+  "m_frobenius_upper": 0.5802363134013603,
+  "m_operator_upper": 0.5472225315501099,
+  "maximum_rss_kib": 2592744,
+  "parameters_sha256": "46fc4fb472bde8392a31e064559120e96124990d2ca03182ba54441262ddca79",
+  "q8_frobenius_passes": true,
+  "q8_frobenius_upper": 0.9405458271328493,
+  "q8_operator_passes": true,
+  "q8_operator_upper": 0.8870314674816133,
+  "roundoff_allowance": {
+    "gamma": 1.4901183398341236e-06,
+    "norm_allowance": 2.842170943040401e-14,
+    "operation_budget_per_transform_upper": 13421772800.0,
+    "total": 4.79662927003061e-06,
+    "transform_allowance": 4.796629241608899e-06
+  },
+  "sampled_gradient_frobenius": 0.1553444412988569,
+  "sampled_gradient_frobenius_index": [
+    85,
+    143,
+    140
+  ],
+  "sampled_gradient_operator": 0.1223306594476066,
+  "sampled_gradient_operator_index": [
+    85,
+    143,
+    140
+  ],
+  "sampled_omega": 0.18814730112086686,
+  "sampled_omega_index": [
+    213,
+    143,
+    140
+  ],
+  "stretching": 0.04283612661234761,
+  "truth_boundary": "floating grid with explicit engineering roundoff allowance; no interval theorem",
+  "wall_seconds": 15.843661003746092
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "pressure-riccati-localized-dangerous-storage-no-go-summary-v1",
+  "scope": "dangerous_region_locally_L2_bounded_endpoint_storage_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_riccati_localized_dangerous_storage_no_go.py",
+      "sha256": "f5d9ccf604646a0cf3b672479c78297473b990cb1912e826009e4e36fdf36da9"
+    },
+    {
+      "role": "source_certificate",
+      "path": "research/runs/pressure-riccati-dangerous-subquadratic-storage-no-go/pressure-riccati-dangerous-subquadratic-storage-no-go.json",
+      "sha256": "1aecaf04c14ca6dd7c0600c20d301d5a572a1d136a6055ec55a60a78b3f78e98"
+    },
+    {
+      "role": "source_summary",
+      "path": "research/runs/pressure-riccati-dangerous-subquadratic-storage-no-go/pressure-riccati-dangerous-subquadratic-storage-no-go-summary.json",
+      "sha256": "dad3810836978edc95f63493a9ab63f1601e7b189c6a3dbaba545d8e863dc6a7"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-riccati-localized-dangerous-storage-no-go.md",
+      "sha256": "43ded8fbcb55a82a73722e445f1ae8027e69411ce0881385a65f3cdb254f8e95"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-riccati-localized-dangerous-storage-no-go.md",
+      "sha256": "011a6dd9cd5d1572fbf61ff41d14e42b5cac60210942adad4e2b152e88e54ee2"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-riccati-localized-dangerous-storage-no-go/README.md",
+      "sha256": "14cfdfb95178a80d747808c962a7a009ffe01261f03eaab1875a3cf4d5baf672"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-riccati-localized-dangerous-storage-no-go/pressure-riccati-localized-dangerous-storage-no-go.json",
+      "sha256": "6ffa234e93aedc07e4208475e962d5ae3c1ad28a5ff68545701a6e25b3be51bf"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_riccati_localized_dangerous_storage_no_go.py",
+      "sha256": "5bcf9c600876ef373b2a40184bb22163ac2ef5ad5bdf253e1b36ee2dfc5cde5c"
+    }
+  ],
+  "mathematical_sha256": "76204b35f812762f9c566af28ace851de9115ce014e7ce75982346d626191a68",
+  "evidence_kind": "analytic_theorem_with_machine_replayed_source_and_covariance",
+  "conclusion": "for_theta<201_no_fixed_endpoint_storage_uniformly_bounded_on_one_local_L2_ball_repairs_the_dangerous_region_bound",
+  "next_gate": "derivative_sensitive_or_history_storage_with_true_pressure_Tao_filter",
+  "truth_boundary": {
+    "periodic_source_replayed": true,
+    "periodic_pressure_source_zero_mode_replayed": true,
+    "localized_covariance_machine_replayed": true,
+    "periodic_to_compact_localization_analytic": true,
+    "expanding_torus_pressure_limit_analytic": true,
+    "uniform_local_interval_analytic": true,
+    "finite_compact_witness_constructed": false,
+    "numerical_localization_scale_certified": false,
+    "numerical_pressure_convergence_rate_certified": false,
+    "numerical_common_interval_certified": false,
+    "true_three_dimensional_periodic_trajectory": true,
+    "dangerous_region_locally_L2_bounded_storage_refuted": true,
+    "arbitrary_quadratic_locally_L2_bounded_storage_refuted": true,
+    "storage_unbounded_on_every_local_L2_ball_refuted": false,
+    "derivative_sensitive_storage_refuted": false,
+    "frequency_dependent_storage_refuted": false,
+    "history_term_refuted": false,
+    "threshold_equality_refuted": false,
+    "theta_at_least_201_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "continuation_norm_controlled": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "LOCALIZED_DANGEROUS_LOCAL_L2_BALL_STORAGE_NO_GO_ONLY"
+  }
+}

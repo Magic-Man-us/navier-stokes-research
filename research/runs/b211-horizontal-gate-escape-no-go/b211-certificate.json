@@ -1,0 +1,1083 @@
+{
+  "schema_version": "b211-horizontal-gate-escape-no-go-v1",
+  "verdict": "EXACT_HORIZONTAL_GATE_ESCAPE_AND_INVERSE_NO_GO_ONLY",
+  "target_source_sha256": "155d3fda6cf0e9b1e93aaa7e4d4b2c7485c22c77f06e1e64238c53597e1002e1",
+  "mathematics": {
+    "dependency": {
+      "b208_commit": "e5a9941",
+      "b208_tag": "breakthrough-208-shear-kernel-taylor-obstruction",
+      "b208_verdict": "EXACT_SHEAR_KERNEL_QUADRATIC_AND_CUBIC_TAYLOR_OBSTRUCTION_ONLY",
+      "b208_mathematical_sha256": "b1860a38e0192dc91d55c051b602296b93d9b1ce21f65e32333f6b01da1bc998",
+      "b208_artifacts": [
+        {
+          "role": "python_source",
+          "path": "src/ns_persistence/certification/shear_kernel_rigidity.py",
+          "sha256": "e80b0af066b9c39e7180a49e9a8da0c17b4eb34ba1885ba180edc0e78754caca"
+        },
+        {
+          "role": "proof",
+          "path": "proofs/b208-shear-kernel-rigidity.md",
+          "sha256": "0b009aa3b9f58a27784d53990ad5d5b7d1057e591ffc0a75ae413519092ad439"
+        },
+        {
+          "role": "research_record",
+          "path": "research/b208-shear-kernel-rigidity.md",
+          "sha256": "73643aecd1948ff773003765e42d3013463df53fb1ed6e04b582f9c362a74311"
+        },
+        {
+          "role": "evidence_readme",
+          "path": "research/runs/b208-shear-kernel-rigidity/README.md",
+          "sha256": "957e22660938edb9da17d8b0faa2966c14565095979848d74256d7c58a4b3b65"
+        },
+        {
+          "role": "certificate",
+          "path": "research/runs/b208-shear-kernel-rigidity/b208-certificate.json",
+          "sha256": "a67c7a93ede319ccf498d47bf561afe8ba8f8aec75ab0a03d1f17368d5cc56bb"
+        },
+        {
+          "role": "summary",
+          "path": "research/runs/b208-shear-kernel-rigidity/b208-summary.json",
+          "sha256": "b35f651afccc78699e73bb07799ff23310ff964c65e6b17dbffe5ce258b0c135"
+        },
+        {
+          "role": "test",
+          "path": "tests/test_b208_shear_kernel_rigidity.py",
+          "sha256": "55d000642544cae47f5e8d26076e04bb19189d55b176217415ebcd128ebe23df"
+        }
+      ],
+      "b210_commit": "c383908",
+      "b210_tag": "breakthrough-210-finite-mode-eigenstate-isolation",
+      "b210_verdict": "EXACT_FIXED_FINITE_MODE_NONZERO_BETA_ISOLATION_AND_FREQUENCY_ESCAPE_ONLY",
+      "b210_mathematical_sha256": "0df2093a41e7797ece5a1b56218a508165a394665d147b5d236f2de2d6497a93",
+      "b210_artifacts": [
+        {
+          "role": "python_source",
+          "path": "src/ns_persistence/certification/finite_mode_nonzero_beta_isolation.py",
+          "sha256": "bd58fdf82e45dd014e4cbb866b834c07b5b542863c350aea09f34d41e76fc470"
+        },
+        {
+          "role": "proof",
+          "path": "proofs/b210-finite-mode-nonzero-beta-isolation.md",
+          "sha256": "6c725f9879e265ff66d4b3f0a511acd90fa5bf618921a7f53dddb671fa7a40cc"
+        },
+        {
+          "role": "research_record",
+          "path": "research/b210-finite-mode-nonzero-beta-isolation.md",
+          "sha256": "ff4aba468598e9856b5400e49d4066d8da33da82c03f12fe343d2dc8d9db0ab2"
+        },
+        {
+          "role": "evidence_readme",
+          "path": "research/runs/b210-finite-mode-nonzero-beta-isolation/README.md",
+          "sha256": "124d766ef7cabd1807c6f0fe33a12f2d248f7eb6b5b561ba191f77c68e13cb1a"
+        },
+        {
+          "role": "certificate",
+          "path": "research/runs/b210-finite-mode-nonzero-beta-isolation/b210-certificate.json",
+          "sha256": "c95609499a1f8409a2c2e7e0e6fd522c736b5097e7f05787131d56294fc7ab8b"
+        },
+        {
+          "role": "summary",
+          "path": "research/runs/b210-finite-mode-nonzero-beta-isolation/b210-summary.json",
+          "sha256": "adcecefc87ad11c5ca874855611bad15120d17504f19779e4bdba4275f41e4dd"
+        },
+        {
+          "role": "test",
+          "path": "tests/test_b210_finite_mode_nonzero_beta_isolation.py",
+          "sha256": "401dccfb82f691d01626c169763eddb475a2442283df51e7889cfb268bf3d740"
+        }
+      ]
+    },
+    "setting": {
+      "equation": "F(v,beta)=N(v)-beta*(L-lambda(v))*v_with_N=-P((v_dot_grad)v)_L=-Delta_lambda(v)=inner(v,Lv)/inner(v,v)",
+      "base": "v0=(cos(z)+cos(2z))*e1_lambda0=5/2",
+      "spaces": "X=H^(s+2)_sigma_0_Y=H^s_sigma_0_for_fixed_s>3/2",
+      "projection": "Pi_h_is_full_xy_average_and_Q=I-Pi_h_so_Pi_h_v_is_a_horizontal_shear",
+      "norm": "L2_norm_and_inner_product_are_normalized_by_(2pi)^(-3)"
+    },
+    "horizontal_gate": {
+      "shear_split": "v=S+r_with_S=Pi_h_v_and_r=Qv",
+      "identity": "Pi_h*N(v)=Pi_h*N(r)_because_N(S)=0_and_each_cross_term_has_nonzero_horizontal_wavevector",
+      "g0": "g0=(L-5/2)*v0=(3/2)*(cos(2z)-cos(z))*e1",
+      "ell": "ell(y)=inner(Pi_h*y,g0)/norm(g0)^2_with_norm(g0)^2=9/4",
+      "integration_by_parts": "inner(N(r),g0)=inner((r_dot_grad)g0,r)=average(g0_prime*r3*r1)",
+      "sharp_bound": "norm(g0_prime)_infinity<=9/2_and_abs(r1*r3)<=half*(r1^2+r3^2)_give_abs(ell(N(r)))<=norm(r)_L2^2",
+      "neighborhood": "U={v_nonzero:ell((L-lambda(v))*v)>1/2}_is_open_and_contains_v0",
+      "conclusion": "every_root_with_ell((L-lambda(v))*v)>=1/2_satisfies_abs(beta)<=2*norm(Q(v-v0))_L2^2"
+    },
+    "high_pair": {
+      "modes": "p1=(N,0,-N)_q1=(-N,0,N+1)_p2=(0,N,-N)_q2=(0,-N,N+2)",
+      "polarizations": "a_p1=(1,0,1)_a_q1=(1,0,N/(N+1))_a_p2=(0,1,1)_a_q2=e1",
+      "coefficients": "r_p1=A1*a_p1_r_q1=-i*A1*a_q1_r_p2=A2*a_p2_r_q2=+i*A2*a_q2_plus_conjugates",
+      "divergence_free_and_Hermitian": true,
+      "normalized_nonzero_outputs": [
+        {
+          "mode": {
+            "first": -10,
+            "second": 0,
+            "third": 11
+          },
+          "first": {
+            "real": {
+              "numerator": -121,
+              "denominator": 1326
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -55,
+              "denominator": 663
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": -5,
+            "third": 10
+          },
+          "first": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -20,
+              "denominator": 3
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -20,
+              "denominator": 3
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -20,
+              "denominator": 3
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": -5,
+            "third": 11
+          },
+          "first": {
+            "real": {
+              "numerator": -1276,
+              "denominator": 171
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": -1925,
+              "denominator": 342
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -2035,
+              "denominator": 342
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": -5,
+            "third": 12
+          },
+          "first": {
+            "real": {
+              "numerator": 19,
+              "denominator": 97
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": -175,
+              "denominator": 97
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -65,
+              "denominator": 97
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": -5,
+            "third": 13
+          },
+          "first": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 655,
+              "denominator": 1314
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 875,
+              "denominator": 657
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 925,
+              "denominator": 1314
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": 5,
+            "third": -2
+          },
+          "first": {
+            "real": {
+              "numerator": 149,
+              "denominator": 27
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 175,
+              "denominator": 27
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 65,
+              "denominator": 27
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": 5,
+            "third": -1
+          },
+          "first": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -1565,
+              "denominator": 306
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -875,
+              "denominator": 153
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -925,
+              "denominator": 306
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": -5,
+            "second": 5,
+            "third": 1
+          },
+          "first": {
+            "real": {
+              "numerator": -56,
+              "denominator": 51
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": -25,
+              "denominator": 34
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -185,
+              "denominator": 102
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 0,
+            "second": -10,
+            "third": 12
+          },
+          "first": {
+            "real": {
+              "numerator": 2,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 0,
+            "second": 0,
+            "third": -2
+          },
+          "first": {
+            "real": {
+              "numerator": 2,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 0,
+            "second": 0,
+            "third": -1
+          },
+          "first": {
+            "real": {
+              "numerator": -11,
+              "denominator": 6
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 0,
+            "second": 0,
+            "third": 1
+          },
+          "first": {
+            "real": {
+              "numerator": -11,
+              "denominator": 6
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 0,
+            "second": 0,
+            "third": 2
+          },
+          "first": {
+            "real": {
+              "numerator": 2,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 0,
+            "second": 10,
+            "third": -12
+          },
+          "first": {
+            "real": {
+              "numerator": 2,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": -5,
+            "third": -1
+          },
+          "first": {
+            "real": {
+              "numerator": -56,
+              "denominator": 51
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": -25,
+              "denominator": 34
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -185,
+              "denominator": 102
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": -5,
+            "third": 1
+          },
+          "first": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 1565,
+              "denominator": 306
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 875,
+              "denominator": 153
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 925,
+              "denominator": 306
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": -5,
+            "third": 2
+          },
+          "first": {
+            "real": {
+              "numerator": 149,
+              "denominator": 27
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 175,
+              "denominator": 27
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 65,
+              "denominator": 27
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": 5,
+            "third": -13
+          },
+          "first": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -655,
+              "denominator": 1314
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -875,
+              "denominator": 657
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -925,
+              "denominator": 1314
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": 5,
+            "third": -12
+          },
+          "first": {
+            "real": {
+              "numerator": 19,
+              "denominator": 97
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": -175,
+              "denominator": 97
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -65,
+              "denominator": 97
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": 5,
+            "third": -11
+          },
+          "first": {
+            "real": {
+              "numerator": -1276,
+              "denominator": 171
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": -1925,
+              "denominator": 342
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -2035,
+              "denominator": 342
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 5,
+            "second": 5,
+            "third": -10
+          },
+          "first": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 20,
+              "denominator": 3
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 20,
+              "denominator": 3
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 20,
+              "denominator": 3
+            }
+          }
+        },
+        {
+          "mode": {
+            "first": 10,
+            "second": 0,
+            "third": -11
+          },
+          "first": {
+            "real": {
+              "numerator": -121,
+              "denominator": 1326
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "second": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "third": {
+            "real": {
+              "numerator": -55,
+              "denominator": 663
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        }
+      ],
+      "horizontal_output_modes": [
+        {
+          "first": 0,
+          "second": 0,
+          "third": -2
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": -1
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 1
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 2
+        }
+      ],
+      "horizontal_formula": "N(r)_plus_or_minus_e3=-C_N*A1^2*e1_N(r)_plus_or_minus_2e3=2*A2^2*e1_C_N=(2N+1)/(N+1)",
+      "zero_output": "N(r)_0=0_exactly",
+      "nonhorizontal_mode": {
+        "first": 5,
+        "second": 5,
+        "third": -10
+      },
+      "nonhorizontal_formula": "N(r)_(N,N,-2N)=(4i/3)*N*A1*A2*(1,1,1)_and_no_shear_cross_term_has_this_horizontal_wavevector",
+      "full_convolution_enumerated": true
+    },
+    "projected_family": {
+      "sample_N": 5,
+      "decay_exponent_d": 8,
+      "a1": {
+        "numerator": 6103515626,
+        "denominator": 6103515625
+      },
+      "C_N": {
+        "numerator": 11,
+        "denominator": 6
+      },
+      "H1": {
+        "numerator": 133,
+        "denominator": 18
+      },
+      "D1": {
+        "numerator": 7321,
+        "denominator": 18
+      },
+      "E1": {
+        "numerator": 1553,
+        "denominator": 4
+      },
+      "E2": {
+        "numerator": 333,
+        "denominator": 1
+      },
+      "A1_squared": {
+        "numerator": 223517417962646484378,
+        "denominator": 630734575737379491329193115234375
+      },
+      "A2_squared": {
+        "numerator": 134277343761,
+        "denominator": 413358211555249023437500
+      },
+      "beta": {
+        "numerator": 89518229174,
+        "denominator": 103339552888812255859375
+      },
+      "rayleigh_quotient": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "horizontal_residual_e3": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "horizontal_residual_2e3": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "nonhorizontal_residual_squared_factor": {
+        "numerator": 40017766891121864320190429687544,
+        "denominator": 2607193161928619495903711222126730717718601226806640625
+      },
+      "exact_definition": "S_N=5/2_a1=1+N^(-2d+2)_A1^2=(3/4)*(a1^2-1)/(E1+C_N*E2/(2a1))_A2^2=C_N*A1^2/(2a1)_beta=(8/3)*A2^2",
+      "asymptotic_ledger": "A1^2~(3/56)N^(-2d)_A2^2~(3/56)N^(-2d)_beta~(1/7)N^(-2d)_norm(r)_H^(s+2)=Theta(N^(s+2-d))",
+      "convergence_condition": "any_integer_d>s+2_gives_v_N_to_v0_in_X_and_beta_N_to_zero_and_d=s+4_when_integral_gives_norm(r)=Theta(N^-2)",
+      "projected_equation_only": true,
+      "full_root": false
+    },
+    "sequential_no_go": {
+      "hypothesis": "exact_roots_(v_j,beta_j)_to_(v0,0)_in_X_times_R_with_beta_j_nonzero_r_j=Q(v_j-v0)_epsilon_j=norm(r_j)_X",
+      "epsilon_positive": "eventually_epsilon_j>0_because_epsilon=0_and_beta_nonzero_force_a_horizontal_single_Stokes_shell_but_lambda_near_5/2_lies_strictly_between_2_and_4",
+      "normalized_equation": "DN0*q_j+Q*B(Pi_h(v_j)-v0,q_j)+epsilon_j*Q*N(q_j)=beta_j*(L-lambda(v_j))*q_j",
+      "compactness": "q_j_weakly_compact_in_X_and_Rellich_strong_in_H^(s+1)_so_every_subsequence_has_a_limit_in_ker(DN0)_intersect_range(Q)",
+      "kernel_use": "B208_gives_each_limit_h=H(y,z)*e1_with_zero_y_mean_and_therefore_N(h)=0",
+      "nonlinear_limit": "continuity_H^(s+1)_to_H^s_gives_Pi_h*N(q_j)_to_zero",
+      "exact_scalar_equation": "epsilon_j^2*ell(Pi_h*N(q_j))=beta_j*ell((L-lambda(v_j))*v_j)",
+      "conclusion": "beta_j/epsilon_j^2_to_zero"
+    },
+    "inverse_no_go": {
+      "toroidal_packet": "h_delta=(0,phi((z-pi)/delta)*sin(x),0)_is_divergence_free_and_N(h_delta)=0",
+      "exact_linearization": "DN(v0)h_delta=(0,-f(z)*phi((z-pi)/delta)*cos(x),0)_with_f=cos(z)+cos(2z)",
+      "double_zero": "f(pi+x)=-(3/2)*x^2+O(x^4)",
+      "quasimode_ratio": "for_nonzero_smooth_compactly_supported_phi_the_H^s_output_over_H^(s+2)_input_ratio_is_Theta(delta^4)",
+      "compact_operator": "DN(v0):H^(s+2)_streamwise_nonzero_to_H^s_factors_through_H^(s+1)_and_is_compact",
+      "nonclosed_range": "B208_injectivity_on_streamwise_nonzero_blocks_plus_infinite_dimension_imply_the_compact_range_is_not_closed_and_no_bounded_inverse_exists",
+      "fourier_witness": "h_N=cos(Nx)*e2_has_N(h_N)=0_and_inverse_ratio_Theta(N^-1)",
+      "fourier_ratio_squared": "N^2*((1+N^2+1)^s+(1+N^2+4)^s)/(2*(1+N^2)^(s+2))",
+      "sampled_inequalities_role": "none_needed_the_theorem_is_analytic_not_numerical"
+    },
+    "abstract_model": {
+      "spaces": "X=ell2_1_with_norm_X^2=sum_n_n^2*x_n^2_and_Y=R_times_ell2",
+      "polynomial": "G0(x,beta)=beta-sum_n_n^2*x_n^2_and_Gn(x,beta)=(1-n*beta)*x_n",
+      "degree": 2,
+      "escaping_roots": "beta_n=1/n_and_x^(n)=n^(-3/2)*e_n_are_exact_roots_with_norm_X=n^(-1/2)_to_zero",
+      "fixed_support": "on_each_fixed_finite_coordinate_set_nonzero_beta_roots_have_beta_in_{1/n}_and_are_isolated_away_from_beta=0",
+      "analytic_branch": "every_real_analytic_root_branch_through_(0,0)_has_beta_identically_zero_and_then_x_identically_zero",
+      "logical_conclusion": "fixed_support_isolation_plus_analytic_branch_rigidity_do_not_by_themselves_exclude_escaping_infinite_dimensional_root_sequences"
+    },
+    "tail_envelope": {
+      "definitions": "A0=sum_k_abs(v_k)_and_T1(R)=sum_(abs(k)>=R)_abs(k)*abs(v_k)",
+      "hypothesis": "beta_nonzero_exact_root_and_(2R)^2>=2*lambda(v)",
+      "inequality": "T1(2R)<=4*A0/(abs(beta)*R)*T1(R)",
+      "dyadic_choice": "R0_also_at_least_8*A0/abs(beta)_gives_T1(2^j*R0)<=2^(-j*(j+1)/2)*T1(R0)",
+      "boundary": "the_onset_R0_is_order_1/abs(beta)_and_degenerates_as_beta_to_zero_so_the_bound_is_compatible_with_frequency_escape"
+    },
+    "heuristic": {
+      "critical_layer": "pure_poloidal_width_delta_balancing_suggests_beta~delta^4_but_horizontal_stress_suggests_beta~epsilon^2*delta^(2s+5)",
+      "incompatibility": "equating_the_two_pure_layer_scales_would_require_1~epsilon^2*delta^(2s+1)_which_fails_as_epsilon_and_delta_go_to_zero",
+      "loophole": "a_mixed_low_kernel_component_and_high_frequency_correction_can_balance_cross_terms_and_is_not_excluded",
+      "theorem_status": "heuristic_only_not_used_in_any_certified_theorem"
+    },
+    "truth": {
+      "horizontal_identity_and_quadratic_bound_certified": true,
+      "projected_high_pair_family_certified": true,
+      "nonhorizontal_residual_nonzero_certified": true,
+      "high_pair_full_root_certified": false,
+      "sequential_superquadratic_beta_certified": true,
+      "uniform_inverse_certified": false,
+      "no_uniform_inverse_certified": true,
+      "nonhorizontal_equations_solved": false,
+      "exact_nonzero_beta_root_constructed": false,
+      "infinite_support_root_excluded": false,
+      "branch_existence_certified": false,
+      "continuation_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "ae72191a85c89558f03745b26bf8657655551ef6246aaccd90ed77bece8dec18"
+}

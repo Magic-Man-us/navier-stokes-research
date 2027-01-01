@@ -1,0 +1,8 @@
+{
+  "prime": 1000000007,
+  "target_pairs": 169,
+  "samples": 676000,
+  "positive_stretching": 325642,
+  "modular_zero_candidates": 0,
+  "exact_zero_candidates": []
+}

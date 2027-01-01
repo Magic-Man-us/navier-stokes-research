@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+from pathlib import Path
+
+import b23_four_shell_metric_search as four
+import b24_modular as modular
+import b24_observables as observables
+
+type Candidate = tuple[int, int, int, int, int]
+
+PRIME = 1_000_000_007
+
+
+def endpoint_c(first: int, second: int, seed: int) -> tuple[int, int]:
+    field = modular.shape(first, second, seed, PRIME)
+    norm = modular.inner(field, field, PRIME)
+    nonlinear = modular.nonlinear(field, PRIME)
+    stretching = modular.inner(field, nonlinear, PRIME)
+    if stretching == 0:
+        return stretching, 0
+    lambda_field = modular.field_lambda(field, PRIME)
+    dissipation = modular.inner(field, lambda_field, PRIME)
+    z_bar = modular.field_add(
+        (
+            modular.field_scale(
+                nonlinear,
+                norm * pow(stretching, -1, PRIME) % PRIME,
+                PRIME,
+            ),
+            modular.field_scale(
+                lambda_field,
+                -norm * pow(dissipation, -1, PRIME) % PRIME,
+                PRIME,
+            ),
+        ),
+        PRIME,
+    )
+    action = (
+        norm
+        * modular.stretching_derivative(field, z_bar, PRIME)
+        * pow(stretching, -1, PRIME)
+        - 2
+        * norm
+        * modular.inner(lambda_field, z_bar, PRIME)
+        * pow(dissipation, -1, PRIME)
+        - modular.inner(field, z_bar, PRIME)
+    ) % PRIME
+    return stretching, action * pow(norm, -1, PRIME) % PRIME
+
+
+def chunks(values: range, size: int) -> list[list[int]]:
+    rows = list(values)
+    return [rows[index : index + size] for index in range(0, len(rows), size)]
+
+
+def evaluate(task: tuple[int, int, list[int]]) -> tuple[int, int, list[Candidate]]:
+    first, second, seeds = task
+    positive = 0
+    candidates: list[Candidate] = []
+    for seed in seeds:
+        try:
+            stretching, c_value = endpoint_c(first, second, seed)
+        except AssertionError:
+            continue
+        signed_stretching = stretching if stretching <= PRIME // 2 else stretching - PRIME
+        if signed_stretching <= 0:
+            continue
+        positive += 1
+        if c_value == 0:
+            candidates.append((first, second, seed, signed_stretching, c_value))
+    return len(seeds), positive, candidates
+
+
+def encode(value: Fraction) -> list[int]:
+    return [value.numerator, value.denominator]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--per-target", type=int, default=4000)
+    parser.add_argument("--seed-base", type=int, default=60_000_000)
+    parser.add_argument("--output", default="/tmp/b25_four_shell_c_zero.json")
+    arguments = parser.parse_args()
+    target_pairs = [
+        (first, second)
+        for first in range(-12, 13, 2)
+        for second in range(-12, 13, 2)
+        if min(four.targets(first, second).values()) > 0
+    ]
+    tasks: list[tuple[int, int, list[int]]] = []
+    chunk_size = max(1, arguments.per_target // arguments.workers)
+    for target_index, (first, second) in enumerate(target_pairs):
+        start = arguments.seed_base + target_index * arguments.per_target
+        tasks.extend(
+            (first, second, part)
+            for part in chunks(range(start, start + arguments.per_target), chunk_size)
+        )
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        rows = list(executor.map(evaluate, tasks))
+    modular_candidates = [candidate for _, _, found in rows for candidate in found]
+    exact_candidates: list[dict[str, object]] = []
+    for first, second, seed, _, _ in modular_candidates:
+        q, stretching, dissipation, _, c_value, _ = observables.exact_light_observables(
+            first, second, seed
+        )
+        if c_value == 0:
+            exact_candidates.append(
+                {
+                    "first": first,
+                    "second": second,
+                    "seed": seed,
+                    "q": encode(q),
+                    "S": encode(stretching),
+                    "D": encode(dissipation),
+                    "C": encode(c_value),
+                }
+            )
+    document = {
+        "prime": PRIME,
+        "target_pairs": len(target_pairs),
+        "samples": sum(row[0] for row in rows),
+        "positive_stretching": sum(row[1] for row in rows),
+        "modular_zero_candidates": len(modular_candidates),
+        "exact_zero_candidates": exact_candidates,
+    }
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    print(json.dumps(document, indent=2))
+
+
+if __name__ == "__main__":
+    main()

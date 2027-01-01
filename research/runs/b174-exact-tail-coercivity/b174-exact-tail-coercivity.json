@@ -1,0 +1,145 @@
+{
+  "schema_version": "b174-exact-tail-coercivity-v1",
+  "source": {
+    "artifacts": [
+      {
+        "role": "b168_summary",
+        "path": "research/runs/b168-directed-tail/b168-summary.json",
+        "sha256": "e037d8f80f26aec92f653fd873d9a6278d67b84ff9be58dff7ec936db94fb90e"
+      },
+      {
+        "role": "b168_python_source",
+        "path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+        "sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815"
+      },
+      {
+        "role": "b168_cpp_source",
+        "path": "research/runs/b168-directed-tail/b168-direct-scan.cpp",
+        "sha256": "01fd71f28cbae633e5d389e1289957c30f8c76a5df859e71f035c38119306353"
+      },
+      {
+        "role": "b168_certificate",
+        "path": "research/runs/b168-directed-tail/b168-directed-tail-multiplier.json",
+        "sha256": "435f5672483dcd7c137bdcb84d755cb92cc0ea8dba402b5cc6fad128f73bb3f7"
+      },
+      {
+        "role": "b170_summary",
+        "path": "research/runs/b170-canonical-center/b170-summary.json",
+        "sha256": "51bcae41757fca29ea64b94ff4cd972fd72f6945e3040307c7fcc2f8bdfe28a8"
+      },
+      {
+        "role": "b170_python_source",
+        "path": "src/ns_persistence/certification/stationary_center_bridge.py",
+        "sha256": "dbfd19a0c9a043609e7d22e3f90d8f2ab130163ed7f439b0409723024738e6b6"
+      },
+      {
+        "role": "b170_cpp_source",
+        "path": "research/runs/b170-canonical-center/b170-direct-triad-scan.cpp",
+        "sha256": "1b9e0d9c0fabc343c699c36474a2b16312f09793196e27b9ff8814c84ce9a46e"
+      },
+      {
+        "role": "b170_certificate",
+        "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+        "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+      }
+    ],
+    "b168_schema_version": "b168-directed-tail-multiplier-v1",
+    "b170_schema_version": "b170-canonical-center-bridge-v1",
+    "b168_summary_locks_multiplier": true,
+    "b170_summary_locks_center_bridge": true,
+    "dependencies_reconstructed_from_frozen_bytes": true
+  },
+  "endpoints": {
+    "cutoff": 12,
+    "cutoff_squared": 144,
+    "multiplier_upper": {
+      "numerator": 47638013,
+      "denominator": 45200000
+    },
+    "dissipation_upper": {
+      "numerator": 1666467,
+      "denominator": 500000
+    },
+    "enstrophy_upper": {
+      "numerator": 1194791,
+      "denominator": 1000000
+    },
+    "stretching_lower": {
+      "numerator": 10709,
+      "denominator": 250000
+    },
+    "multiplier_endpoint_role": "upper",
+    "dissipation_endpoint_role": "upper",
+    "enstrophy_endpoint_role": "upper",
+    "stretching_endpoint_role": "lower",
+    "center_support": "strict_rho12",
+    "tail_support": "all_signed_modes_with_|k|>=12"
+  },
+  "factors": {
+    "full_negative_hessian": "-D2logTheta=-4*D2S/S+4*DS_tensor_DS/S^2+3*D2e/e-3*De_tensor_De/e^2+3*D2D/D-3*DD_tensor_DD/D^2",
+    "pure_tail_disjointness": "De(v12)[t]=DD(v12)[t]=0",
+    "enstrophy_second_variation": "D2e[t,t]=||t||_E^2",
+    "dissipation_second_variation": "D2D[t,t]=2*||t||_X^2",
+    "stretching_second_variation_bound": "abs(D2S(v12)[t,t])<=2*M*||t||_E^2",
+    "tail_fourier_weight": "||t||_E^2<=||t||_X^2/K^2",
+    "favorable_rank_one_term": "4*DS(v12)[t]^2/S^2>=0",
+    "favorable_rank_one_dropped_as_complete_square": true,
+    "stretching_log_factor": 4,
+    "stretching_hessian_factor": 2,
+    "enstrophy_log_factor": 3,
+    "enstrophy_hessian_factor": 1,
+    "dissipation_log_factor": 3,
+    "dissipation_hessian_factor": 2,
+    "final_stretching_loss_factor": 8,
+    "final_enstrophy_factor": 3,
+    "final_dissipation_factor": 6,
+    "pre_tail_conversion_bound": "Q(t)>=6/D*||t||_X^2+(3/e-8*M/S)*||t||_E^2",
+    "endpoint_combination": "C_lo=3/e_hi-8*M_hi/S_lo",
+    "combined_coefficient_sign": "C_lo<0",
+    "negative_tail_conversion": "C_lo*||t||_E^2>=C_lo*||t||_X^2/K^2",
+    "tail_conversion_applied_only_after_combining": true,
+    "coercivity_formula": "6/D_hi+C_lo/K^2"
+  },
+  "coercivity": {
+    "dissipation_contribution": {
+      "numerator": 1000000,
+      "denominator": 555489
+    },
+    "combined_e_coefficient_lower": {
+      "numerator": -280956994951415,
+      "denominator": 1445836900547
+    },
+    "combined_e_coefficient_strictly_negative": true,
+    "combined_tail_contribution": {
+      "numerator": -280956994951415,
+      "denominator": 208200513678768
+    },
+    "lower_bound": {
+      "numerator": 5792443723355714785,
+      "denominator": 12850343904767239728
+    },
+    "target": {
+      "numerator": 11,
+      "denominator": 25
+    },
+    "strict_margin": {
+      "numerator": 3457310131453232617,
+      "denominator": 321258597619180993200
+    },
+    "strict_target_proved": true
+  },
+  "truth": {
+    "analytic_pure_tail_coercivity_at_v12_certified": true,
+    "exact_restricted_residual_certified": false,
+    "low_block_coercivity_certified": false,
+    "low_collar_cross_bound_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "ward_multiplier_elimination_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "b172_dependency_used": false,
+    "verdict": "EXACT_V12_PURE_TAIL_COERCIVITY_ONLY"
+  },
+  "mathematical_sha256": "6375186a1ed8ef4a4921b8c2de8c0abb214db387d77f26d3fb2d4e68bf62c95f"
+}

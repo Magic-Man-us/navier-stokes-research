@@ -1,0 +1,45 @@
+{
+  "schema_version": "b175-exact-stationary-shape-root-summary-v1",
+  "scope": "one_full_stationary_shape_and_fixed_slice_local_coercivity",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_shape_root.py",
+      "sha256": "db9c90de462679ae5303eab88db86f9253195eb00420ac7616f1f29eb019da30"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b175-exact-stationary-shape-root.md",
+      "sha256": "4f72c75c0669def53741ee7a3f2b1517962e1e667a2658c53e914ca988675953"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b175-exact-stationary-shape-root/README.md",
+      "sha256": "fb531320cc8c783c94ef4739ee0b491752139549a29dd67f47f3af670f90991f"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b175-exact-stationary-shape-root/b175-exact-stationary-shape-root.json",
+      "sha256": "03ed25ef00ad8c0a8c6e9c9aca96808e1849cb4b2dc2026d259fb4735f69b1f7"
+    }
+  ],
+  "mathematical_sha256": "43fb042749017f833315b72e89af28150ba2bb8916047263378108d429a934c7",
+  "center_coercivity": "1667/20000",
+  "root_radius": "3/250000000000",
+  "extended_radius": "1917/1000000000000",
+  "truth_boundary": {
+    "exact_stationary_shape_exists": true,
+    "fixed_slice_root_unique_in_certified_ball": true,
+    "fixed_slice_local_coercivity_certified": true,
+    "full_stationary_shape_equation_certified": true,
+    "ward_multiplier_elimination_certified": true,
+    "quotient_local_maximality_certified": false,
+    "global_maximality_certified": false,
+    "sharp_constant_certified": false,
+    "navier_stokes_stationary_solution_certified": false,
+    "navier_stokes_trajectory_theorem_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "ONE_EXACT_FULL_STATIONARY_SHAPE_ROOT"
+  }
+}

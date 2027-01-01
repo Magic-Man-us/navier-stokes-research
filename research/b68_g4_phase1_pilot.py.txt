@@ -1,0 +1,1849 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import logging
+import math
+import os
+import pickle
+import platform
+import subprocess
+import sys
+import threading
+from bisect import bisect_left
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from decimal import Decimal
+from fractions import Fraction
+from itertools import islice
+from pathlib import Path
+from time import perf_counter_ns, process_time_ns
+from typing import Annotated, Literal, Protocol, Self, cast
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator, model_validator
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+TESTS_ROOT = REPOSITORY_ROOT / "tests"
+SOURCE_PROOF_PATH = REPOSITORY_ROOT / "proofs/b67-cubic-stretching-two-cutoff-window.md"
+SOURCE_TEST_PATH = REPOSITORY_ROOT / "tests/test_b67_cubic_stretching_two_cutoff_window.py"
+HARNESS_ROOT = Path("/tmp/b68-g4-pilot")  # noqa: S108 -- user-fixed isolated pilot root
+RESULTS_ROOT = HARNESS_ROOT / "results"
+RAW_LEDGER_NAME = "raw-events.jsonl"
+SUMMARY_NAME = "pilot-summary.json"
+DENSITY_TABLE_NAME = "bucket-density-table.json"
+CANONICAL_SUFFIX = ".representatives.exact"
+FREEZE_MANIFEST_PATH = HARNESS_ROOT / "freeze-manifest.json"
+
+if str(TESTS_ROOT) not in sys.path:
+    sys.path.insert(0, str(TESTS_ROOT))
+if str(REPOSITORY_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
+
+import b57_two_scale_p4_generator as tail_generator  # noqa: E402
+import test_balanced_multiseed_second_jet_obstruction as b42  # noqa: E402
+import test_finite_support_clean_edge_obstruction as exact  # noqa: E402
+import test_moving_normal_residual_sign_obstruction as moving  # noqa: E402
+
+sys.set_int_max_str_digits(0)
+
+type Rational = Fraction
+type LatticeCoordinate = int
+type Mode = tuple[LatticeCoordinate, LatticeCoordinate, LatticeCoordinate]
+type ExactVector = exact.ExactVector
+type ExactField = exact.ExactField
+type ModeValue = tuple[Mode, ExactVector]
+type FieldItems = tuple[ModeValue, ...]
+type FieldSeries = tuple[ExactField, ExactField, ExactField, ExactField, ExactField]
+type ItemSeries = tuple[FieldItems, FieldItems, FieldItems, FieldItems, FieldItems]
+type CurlSeries = tuple[ExactField, ExactField, ExactField, ExactField, ExactField]
+type PairIndex = tuple[int, int]
+type PairCounts = tuple[int, int, int]
+type StageClock = tuple[int, int]
+type SelectionReason = Literal["first", "last", "median", "dense-1", "dense-2"]
+type FreezeEntryKey = tuple[Literal["harness", "repository"], str]
+
+type Sha256Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+type GitCommit = Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
+type PositiveCount = Annotated[int, Field(gt=0)]
+type NonnegativeCount = Annotated[int, Field(ge=0)]
+type PositiveBytes = Annotated[int, Field(gt=0)]
+type NonnegativeBytes = Annotated[int, Field(ge=0)]
+type PositiveSeconds = Annotated[Decimal, Field(gt=0)]
+type NonnegativeSeconds = Annotated[Decimal, Field(ge=0)]
+type EventName = Annotated[str, Field(min_length=1, max_length=80)]
+
+
+def validate_relative_source_path(value: str) -> str:
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError("source paths must stay below their declared root")
+    return value
+
+
+type RelativeSourcePath = Annotated[
+    str,
+    Field(min_length=1, max_length=256),
+    AfterValidator(validate_relative_source_path),
+]
+
+
+class DigestWriter(Protocol):
+    def update(self, payload: bytes) -> object: ...
+
+
+LOGGER = logging.getLogger("b68_g4_pilot")
+GIBIBYTE = 1024**3
+KIBIBYTE = 1024
+DILATION = 4_394
+BUCKET_KEY_LIMIT = 8_192
+EXPECTED_BUCKET_COUNT = 114
+EXPECTED_SELECTED_BUCKET_COUNT = 5
+G4_COMPONENT_COUNT = 3
+EXPECTED_REPRESENTATIVE_COUNT = 932_105
+EXPECTED_ZERO_RECORD_COUNT = 4_441
+EXPECTED_REPRESENTATIVE_PAIR_SUMS = (7_507_654, 19_128_389, 13_980_121)
+EXPECTED_SMALL_WITNESS_SUPPORT = 12
+EXPECTED_SMALL_WITNESS_ZERO_RECORDS = 20
+EXPECTED_SMALL_WITNESS_DIGEST = "c9f434822aa22a443b53ccddda6b742b086324dee1492dfba81601d45d94707f"
+EXPECTED_SMALL_WITNESS_NORM_DIGEST = (
+    "fcf0418526477390fdfa9c5679f5abdfb3c257875863c2c03db17a868bfbad0f"
+)
+TELEMETRY_INTERVAL_SECONDS = Decimal("0.25")
+START_AVAILABLE_GATE_BYTES = 96 * GIBIBYTE
+ABORT_AVAILABLE_GATE_BYTES = 32 * GIBIBYTE
+PILOT_PSS_GATE_BYTES = 48 * GIBIBYTE
+PILOT_RSS_GATE_BYTES = 72 * GIBIBYTE
+DEEP_SIZE_SAMPLE_ITEMS = 2_048
+PICKLE_PROTOCOL = 5
+CHECKPOINT_LEFT_MODES = 1
+EXPECTED_FREEZE_ENTRY_KEYS: tuple[FreezeEntryKey, ...] = (
+    ("harness", "b68_g4_pilot.py"),
+    ("harness", "test_b68_g4_pilot.py"),
+    ("harness", "python-design.md"),
+    ("harness", "python-findings.md"),
+    ("repository", "tests/b57_two_scale_p4_generator.py"),
+    ("repository", "tests/test_balanced_multiseed_second_jet_obstruction.py"),
+    ("repository", "tests/test_finite_support_clean_edge_obstruction.py"),
+    ("repository", "tests/test_moving_normal_residual_sign_obstruction.py"),
+)
+
+
+class FrozenModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, validate_default=True)
+
+
+class SourceLocks(FrozenModel):
+    repository_head: GitCommit
+    b67_packet_commit: GitCommit
+    b67_proof_digest: Sha256Digest
+    b67_test_digest: Sha256Digest
+
+
+class CoefficientLock(FrozenModel):
+    order: Annotated[int, Field(ge=0, le=4)]
+    support: PositiveCount
+    digest: Sha256Digest
+
+
+class ComponentInventory(FrozenModel):
+    name: Literal["c0_c4", "c1_c3", "c2_c2_unordered"]
+    pair_records: PositiveCount
+    zero_records: PositiveCount
+    signed_envelope: PositiveCount
+    representatives: PositiveCount
+
+
+class PerformanceContract(FrozenModel):
+    workload: Literal["cold-c0-c4-plus-five-representative-buckets"]
+    worker_count: Literal[1]
+    selected_bucket_count: Literal[5]
+    bucket_key_limit: Literal[8192]
+    memory_is_primary: Literal[True]
+    wall_cpu_are_secondary: Literal[True]
+    raw_results_retained: Literal[True]
+    start_available_gate_bytes: PositiveBytes
+    abort_available_gate_bytes: PositiveBytes
+    pss_gate_bytes: PositiveBytes
+    rss_gate_bytes: PositiveBytes
+    swap_growth_forbidden: Literal[True]
+    resume_supported: Literal[False]
+    failed_directory_policy: Literal["incomplete-negative-evidence-requires-fresh-output"]
+    cache_state: Literal["cold-local-recurrence-no-global-cache-mutation"]
+
+    @model_validator(mode="after")
+    def gates_are_frozen(self) -> Self:
+        observed = (
+            self.start_available_gate_bytes,
+            self.abort_available_gate_bytes,
+            self.pss_gate_bytes,
+            self.rss_gate_bytes,
+        )
+        expected = (
+            START_AVAILABLE_GATE_BYTES,
+            ABORT_AVAILABLE_GATE_BYTES,
+            PILOT_PSS_GATE_BYTES,
+            PILOT_RSS_GATE_BYTES,
+        )
+        if observed != expected:
+            raise ValueError("the predeclared Phase-1 memory gates changed")
+        return self
+
+
+class PilotRequest(FrozenModel):
+    output_directory: Path
+    worker_count: Literal[1] = 1
+
+    @field_validator("output_directory")
+    @classmethod
+    def output_is_a_new_results_child(cls, value: Path) -> Path:
+        resolved = value.resolve(strict=False)
+        if resolved.parent != RESULTS_ROOT or resolved == RESULTS_ROOT:
+            raise ValueError("output_directory must be a direct child of the fixed results root")
+        if resolved.exists() or resolved.is_symlink():
+            raise ValueError("output_directory must not already exist")
+        return resolved
+
+
+class MemorySnapshot(FrozenModel):
+    total_bytes: PositiveBytes
+    available_bytes: PositiveBytes
+    swap_total_bytes: NonnegativeBytes
+    swap_used_bytes: NonnegativeBytes
+
+
+class ProcessTreeSnapshot(FrozenModel):
+    process_count: PositiveCount
+    rss_bytes: NonnegativeBytes
+    pss_bytes: NonnegativeBytes
+
+
+class ProcessRollup(FrozenModel):
+    pid: PositiveCount
+    rss_bytes: NonnegativeBytes
+    pss_bytes: NonnegativeBytes
+
+
+class RuntimeProbe(FrozenModel):
+    memory: MemorySnapshot
+    process_tree: ProcessTreeSnapshot
+    scratch_bytes: NonnegativeBytes
+
+
+class RuntimeProbeCallable(Protocol):
+    def __call__(self, output_directory: Path) -> RuntimeProbe: ...
+
+
+class SizeSample(FrozenModel):
+    object_kind: EventName
+    item_count: NonnegativeCount
+    sampled_items: NonnegativeCount
+    shallow_bytes: NonnegativeBytes
+    sampled_deep_bytes: NonnegativeBytes
+    estimated_deep_bytes: NonnegativeBytes
+    pickle_scope: Literal["bounded-sample-only"]
+    bounded_sample_pickle_bytes: NonnegativeBytes
+
+
+class BucketBoundary(FrozenModel):
+    index: NonnegativeCount
+    lower: Mode
+    upper_exclusive: Mode | None
+    key_count: PositiveCount
+
+    @model_validator(mode="after")
+    def ordered_and_bounded(self) -> Self:
+        if self.key_count > BUCKET_KEY_LIMIT:
+            raise ValueError("a bucket exceeds the 8,192 representative-key limit")
+        if self.upper_exclusive is not None and self.lower >= self.upper_exclusive:
+            raise ValueError("bucket boundaries are not strictly ordered")
+        return self
+
+
+class BucketDensity(FrozenModel):
+    boundary: BucketBoundary
+    component_pair_counts: tuple[NonnegativeCount, NonnegativeCount, NonnegativeCount]
+    total_pair_count: NonnegativeCount
+
+    @model_validator(mode="after")
+    def total_matches_components(self) -> Self:
+        if sum(self.component_pair_counts) != self.total_pair_count:
+            raise ValueError("bucket density total does not match its components")
+        return self
+
+
+class DensityTable(FrozenModel):
+    schema_version: Literal["b68-density-table-v1"] = "b68-density-table-v1"
+    rows: tuple[BucketDensity, ...]
+    component_sums: tuple[PositiveCount, PositiveCount, PositiveCount]
+    selected_indices: tuple[
+        NonnegativeCount,
+        NonnegativeCount,
+        NonnegativeCount,
+        NonnegativeCount,
+        NonnegativeCount,
+    ]
+
+    @model_validator(mode="after")
+    def exact_schedule_and_sums(self) -> Self:
+        if len(self.rows) != EXPECTED_BUCKET_COUNT:
+            raise ValueError("the density table must contain all 114 buckets")
+        if tuple(row.boundary.index for row in self.rows) != tuple(range(EXPECTED_BUCKET_COUNT)):
+            raise ValueError("density-table bucket indices are not complete and ordered")
+        if sum(row.boundary.key_count for row in self.rows) != EXPECTED_REPRESENTATIVE_COUNT:
+            raise ValueError("density-table bucket keys do not cover the representative envelope")
+        observed_sums = tuple(
+            sum(row.component_pair_counts[component] for row in self.rows)
+            for component in range(G4_COMPONENT_COUNT)
+        )
+        if observed_sums != EXPECTED_REPRESENTATIVE_PAIR_SUMS:
+            raise ValueError("density-table component sums changed")
+        if self.component_sums != EXPECTED_REPRESENTATIVE_PAIR_SUMS:
+            raise ValueError("density-table frozen component sums changed")
+        derived = tuple(density.boundary.index for density, _ in select_pilot_buckets(self.rows))
+        if self.selected_indices != derived:
+            raise ValueError("selected pilot buckets were not derived from the density table")
+        return self
+
+
+class FreezeEntry(FrozenModel):
+    root: Literal["harness", "repository"]
+    path: RelativeSourcePath
+    digest: Sha256Digest
+
+
+class FreezeManifest(FrozenModel):
+    schema_version: Literal["b68-phase1-freeze-v1"]
+    entries: tuple[FreezeEntry, ...]
+    allowed_untracked_paths: tuple[RelativeSourcePath, ...]
+    allowed_untracked_prefixes: tuple[RelativeSourcePath, ...]
+
+
+class ExecutionFreeze(FrozenModel):
+    manifest: FreezeManifest
+    manifest_digest: Sha256Digest
+    tracked_worktree_clean: Literal[True]
+    observed_untracked_paths: tuple[RelativeSourcePath, ...]
+
+
+class ZeroPassResult(FrozenModel):
+    record_count: NonnegativeCount
+    value: ExactVector
+
+
+class TelemetryEvent(FrozenModel):
+    event_type: Literal["telemetry"] = "telemetry"
+    monotonic_ns: PositiveCount
+    wall_elapsed_seconds: NonnegativeSeconds
+    process_cpu_seconds: NonnegativeSeconds
+    memory: MemorySnapshot
+    process_tree: ProcessTreeSnapshot
+    scratch_bytes: NonnegativeBytes
+
+
+class StageEvent(FrozenModel):
+    event_type: Literal["stage"] = "stage"
+    name: EventName
+    status: Literal["start", "complete", "aborted"]
+    wall_seconds: NonnegativeSeconds
+    cpu_seconds: NonnegativeSeconds
+    support: NonnegativeCount | None = None
+    digest: Sha256Digest | None = None
+
+
+class StructureEvent(FrozenModel):
+    event_type: Literal["retained-structure"] = "retained-structure"
+    coefficient_order: Annotated[int, Field(ge=0, le=4)]
+    support: PositiveCount
+    digest: Sha256Digest
+    field: SizeSample
+    curl: SizeSample
+    items: SizeSample
+
+
+class ProjectionEvent(FrozenModel):
+    event_type: Literal["projection-coexistence"] = "projection-coexistence"
+    bucket_index: NonnegativeCount
+    raw: SizeSample
+    projected: SizeSample
+    coexistence_estimated_bytes: NonnegativeBytes
+
+
+class GateAbortEvent(FrozenModel):
+    event_type: Literal["gate-abort"] = "gate-abort"
+    reason: EventName
+    available_bytes: NonnegativeBytes
+    swap_used_bytes: NonnegativeBytes
+    tree_rss_bytes: NonnegativeBytes
+    tree_pss_bytes: NonnegativeBytes
+
+
+class EnvironmentEvent(FrozenModel):
+    event_type: Literal["environment"] = "environment"
+    source_locks: SourceLocks
+    execution_freeze: ExecutionFreeze
+    contract: PerformanceContract
+    python_version: Annotated[str, Field(min_length=1)]
+    platform_name: Annotated[str, Field(min_length=1)]
+    cpu_count: PositiveCount
+
+
+class BucketResult(FrozenModel):
+    event_type: Literal["bucket-result"] = "bucket-result"
+    boundary: BucketBoundary
+    selection_reason: Literal["first", "last", "median", "dense-1", "dense-2"]
+    component_pair_counts: tuple[NonnegativeCount, NonnegativeCount, NonnegativeCount]
+    raw_key_count: NonnegativeCount
+    projected_support: NonnegativeCount
+    signed_digest: Sha256Digest
+    adapted_norm_squared: Rational
+    canonical_artifact_digest: Sha256Digest
+    wall_seconds: NonnegativeSeconds
+    cpu_seconds: NonnegativeSeconds
+
+
+class PilotSummary(FrozenModel):
+    completed: Literal[True]
+    source_locks: SourceLocks
+    execution_freeze: ExecutionFreeze
+    coefficient_locks: tuple[CoefficientLock, ...]
+    component_inventory: tuple[ComponentInventory, ...]
+    contract: PerformanceContract
+    zero_pass: ZeroPassResult
+    bucket_count: PositiveCount
+    density_table_digest: Sha256Digest
+    density_component_sums: tuple[PositiveCount, PositiveCount, PositiveCount]
+    selected_results: tuple[BucketResult, ...]
+    peak_tree_rss_bytes: NonnegativeBytes
+    peak_tree_pss_bytes: NonnegativeBytes
+    minimum_available_bytes: NonnegativeBytes
+    launch_swap_used_bytes: NonnegativeBytes
+    peak_swap_used_bytes: NonnegativeBytes
+    scratch_high_water_bytes: NonnegativeBytes
+    raw_ledger_digest: Sha256Digest
+
+    @model_validator(mode="after")
+    def phase_one_gates_close(self) -> Self:
+        if self.bucket_count != EXPECTED_BUCKET_COUNT:
+            raise ValueError("the exact 8,192-mode bucket count changed")
+        if len(self.selected_results) != EXPECTED_SELECTED_BUCKET_COUNT:
+            raise ValueError("the five-bucket Phase-1 selection changed")
+        if self.density_component_sums != EXPECTED_REPRESENTATIVE_PAIR_SUMS:
+            raise ValueError("the summary density component sums changed")
+        if not self.execution_freeze.tracked_worktree_clean:
+            raise ValueError("the source worktree was not tracked-clean")
+        if self.zero_pass.record_count != EXPECTED_ZERO_RECORD_COUNT:
+            raise ValueError("the dedicated zero-pass count changed")
+        if self.zero_pass.value != exact.ZERO_VECTOR:
+            raise ValueError("the dedicated zero pass did not cancel exactly")
+        if self.peak_tree_rss_bytes >= self.contract.rss_gate_bytes:
+            raise ValueError("the pilot tree RSS gate failed")
+        if self.peak_tree_pss_bytes >= self.contract.pss_gate_bytes:
+            raise ValueError("the pilot tree PSS gate failed")
+        if self.minimum_available_bytes < self.contract.abort_available_gate_bytes:
+            raise ValueError("the pilot crossed the MemAvailable abort gate")
+        if self.peak_swap_used_bytes > self.launch_swap_used_bytes:
+            raise ValueError("swap use grew during the pilot")
+        return self
+
+
+SEALED_SOURCE_LOCKS = SourceLocks(
+    repository_head="80a8e11d4e3849c367827d88b00eebf92ec485d6",
+    b67_packet_commit="132aae3ae776114304b7f78ce68adea3c262f161",
+    b67_proof_digest="8c8b48831c5f637bb61d0cc9b54716d32c1ad6bf14c193bc2657b0714f1ba862",
+    b67_test_digest="1ded1d4883bee82423070f863da9bdae186c40701b3c0b76b8e15add56dfdae4",
+)
+COEFFICIENT_LOCKS = tuple(
+    CoefficientLock(order=order, support=support, digest=digest)
+    for order, support, digest in (
+        (0, 44, "2a0cd26a1536110f4619a73a2c13ff88b9571a0d16ef08eecbcb1f78275ba608"),
+        (1, 658, "d6b2f9295fe8163b04738881a88fb8bebdf633078cd21dc908b1c73897b009df"),
+        (2, 7_478, "1e63f625c5c7ef14c7ff4c4d8a218ccd6e9b8b0895fd551ca10fa505491e1555"),
+        (3, 58_142, "585f81d801464b84fd30108fafb530b09c2357680ac509047ba2135c7c346b7a"),
+        (4, 341_258, "20884b8a3761ae3c615426421d82fb6bf4612cf37627d70e65e5f455ca668b64"),
+    )
+)
+COMPONENT_INVENTORY = (
+    ComponentInventory(
+        name="c0_c4",
+        pair_records=15_015_352,
+        zero_records=44,
+        signed_envelope=1_864_210,
+        representatives=932_105,
+    ),
+    ComponentInventory(
+        name="c1_c3",
+        pair_records=38_257_436,
+        zero_records=658,
+        signed_envelope=1_840_408,
+        representatives=920_204,
+    ),
+    ComponentInventory(
+        name="c2_c2_unordered",
+        pair_records=27_963_981,
+        zero_records=3_739,
+        signed_envelope=1_774_590,
+        representatives=887_295,
+    ),
+)
+PHASE_ONE_CONTRACT = PerformanceContract(
+    workload="cold-c0-c4-plus-five-representative-buckets",
+    worker_count=1,
+    selected_bucket_count=5,
+    bucket_key_limit=8192,
+    memory_is_primary=True,
+    wall_cpu_are_secondary=True,
+    raw_results_retained=True,
+    start_available_gate_bytes=START_AVAILABLE_GATE_BYTES,
+    abort_available_gate_bytes=ABORT_AVAILABLE_GATE_BYTES,
+    pss_gate_bytes=PILOT_PSS_GATE_BYTES,
+    rss_gate_bytes=PILOT_RSS_GATE_BYTES,
+    swap_growth_forbidden=True,
+    resume_supported=False,
+    failed_directory_policy="incomplete-negative-evidence-requires-fresh-output",
+    cache_state="cold-local-recurrence-no-global-cache-mutation",
+)
+
+
+class RawLedgerWriter:
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._lock = threading.Lock()
+
+    @property
+    def path(self) -> Path:
+        return self._path
+
+    def append(self, event: BaseModel) -> None:
+        line = event.model_dump_json() + "\n"
+        with self._lock, self._path.open("a", encoding="utf-8") as stream:
+            stream.write(line)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+
+def fsync_directory(path: Path) -> None:
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def atomic_write_bytes(path: Path, payload: bytes) -> None:
+    temporary = path.with_name(f".{path.name}.tmp")
+    with temporary.open("xb") as stream:
+        stream.write(payload)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+    fsync_directory(path.parent)
+
+
+def atomic_write_model(path: Path, model: BaseModel) -> None:
+    atomic_write_bytes(path, (model.model_dump_json(indent=2) + "\n").encode())
+
+
+class ExactBinaryAccumulator:
+    def __init__(self) -> None:
+        self._levels: list[Rational | None] = []
+
+    def add(self, value: Rational) -> None:
+        level = 0
+        carry = value
+        while level < len(self._levels) and self._levels[level] is not None:
+            stored = self._levels[level]
+            if stored is None:
+                raise RuntimeError("the exact sum level changed during accumulation")
+            carry = stored + carry
+            self._levels[level] = None
+            level += 1
+        if level == len(self._levels):
+            self._levels.append(carry)
+        else:
+            self._levels[level] = carry
+
+    def total(self) -> Rational:
+        return sum((value for value in self._levels if value is not None), start=Fraction())
+
+
+class CountingPickleSink:
+    def __init__(self) -> None:
+        self.bytes_written = 0
+
+    def write(self, payload: bytes) -> int:
+        self.bytes_written += len(payload)
+        return len(payload)
+
+
+class TelemetryMonitor:
+    def __init__(
+        self,
+        writer: RawLedgerWriter,
+        output_directory: Path,
+        probe: RuntimeProbeCallable | None = None,
+    ) -> None:
+        self._writer = writer
+        self._output_directory = output_directory
+        self._stop = threading.Event()
+        self._aborted = threading.Event()
+        self._state_lock = threading.Lock()
+        self._reason: str | None = None
+        self._probe = probe or runtime_probe
+        self._launch_ns = perf_counter_ns()
+        self._launch_cpu_ns = process_time_ns()
+        self._launch_memory = read_memory_snapshot()
+        self._peak_rss = 0
+        self._peak_pss = 0
+        self._minimum_available = self._launch_memory.available_bytes
+        self._peak_swap_used = self._launch_memory.swap_used_bytes
+        self._scratch_high_water = 0
+        self._thread = threading.Thread(target=self._run, name="b68-telemetry", daemon=True)
+
+    @property
+    def launch_memory(self) -> MemorySnapshot:
+        return self._launch_memory
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._thread.join()
+        try:
+            self._sample()
+        except Exception as error:
+            self._reason = "final-telemetry-sample-failure"
+            self._aborted.set()
+            raise RuntimeError("Phase-1 final telemetry sample failed") from error
+        self._raise_if_aborted()
+
+    def checkpoint(self) -> None:
+        if not self._stop.is_set() and not self._thread.is_alive():
+            raise RuntimeError("Phase-1 telemetry monitor stopped unexpectedly")
+        self._raise_if_aborted()
+
+    def _raise_if_aborted(self) -> None:
+        if not self._aborted.is_set():
+            return
+        reason = self._reason or "unspecified-memory-gate"
+        raise RuntimeError(f"Phase-1 monitor aborted: {reason}")
+
+    def summary_values(self) -> tuple[int, int, int, int, int]:
+        with self._state_lock:
+            return (
+                self._peak_rss,
+                self._peak_pss,
+                self._minimum_available,
+                self._peak_swap_used,
+                self._scratch_high_water,
+            )
+
+    def _run(self) -> None:
+        try:
+            self._sample()
+            while not self._stop.wait(float(TELEMETRY_INTERVAL_SECONDS)):
+                self._sample()
+        except Exception:
+            self._reason = "telemetry-monitor-failure"
+            self._aborted.set()
+            LOGGER.exception("B68 Phase-1 telemetry monitor failed")
+
+    def _sample(self) -> None:
+        probe = self._probe(self._output_directory)
+        memory = probe.memory
+        tree = probe.process_tree
+        scratch = probe.scratch_bytes
+        now = perf_counter_ns()
+        self._writer.append(
+            TelemetryEvent(
+                monotonic_ns=now,
+                wall_elapsed_seconds=nanoseconds_to_seconds(now - self._launch_ns),
+                process_cpu_seconds=nanoseconds_to_seconds(process_time_ns() - self._launch_cpu_ns),
+                memory=memory,
+                process_tree=tree,
+                scratch_bytes=scratch,
+            )
+        )
+        with self._state_lock:
+            self._peak_rss = max(self._peak_rss, tree.rss_bytes)
+            self._peak_pss = max(self._peak_pss, tree.pss_bytes)
+            self._minimum_available = min(self._minimum_available, memory.available_bytes)
+            self._peak_swap_used = max(self._peak_swap_used, memory.swap_used_bytes)
+            self._scratch_high_water = max(self._scratch_high_water, scratch)
+        reason = memory_abort_reason(memory, tree, self._launch_memory.swap_used_bytes)
+        if reason is not None and not self._aborted.is_set():
+            self._reason = reason
+            self._aborted.set()
+            self._writer.append(
+                GateAbortEvent(
+                    reason=reason,
+                    available_bytes=memory.available_bytes,
+                    swap_used_bytes=memory.swap_used_bytes,
+                    tree_rss_bytes=tree.rss_bytes,
+                    tree_pss_bytes=tree.pss_bytes,
+                )
+            )
+
+
+def nanoseconds_to_seconds(value: int) -> Decimal:
+    return Decimal(value) / Decimal(1_000_000_000)
+
+
+def sha256_path(path: Path) -> Sha256Digest:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def git_output(arguments: tuple[str, ...]) -> str:
+    completed = subprocess.run(  # noqa: S603 -- argv is sealed module-owned data
+        ("git", "-C", str(REPOSITORY_ROOT), *arguments),
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return completed.stdout.strip()
+
+
+def observe_source_locks() -> SourceLocks:
+    return SourceLocks(
+        repository_head=git_output(("rev-parse", "HEAD")),
+        b67_packet_commit=git_output(
+            (
+                "log",
+                "-1",
+                "--format=%H",
+                "--",
+                str(SOURCE_PROOF_PATH.relative_to(REPOSITORY_ROOT)),
+                str(SOURCE_TEST_PATH.relative_to(REPOSITORY_ROOT)),
+            )
+        ),
+        b67_proof_digest=sha256_path(SOURCE_PROOF_PATH),
+        b67_test_digest=sha256_path(SOURCE_TEST_PATH),
+    )
+
+
+def verify_source_locks() -> SourceLocks:
+    observed = observe_source_locks()
+    if observed != SEALED_SOURCE_LOCKS:
+        raise RuntimeError("the sealed B67 commit or source bytes changed")
+    return observed
+
+
+def freeze_entry_path(entry: FreezeEntry) -> Path:
+    root = HARNESS_ROOT if entry.root == "harness" else REPOSITORY_ROOT
+    resolved = (root / entry.path).resolve(strict=True)
+    if not resolved.is_relative_to(root.resolve()):
+        raise RuntimeError("a freeze-manifest entry escaped its declared root")
+    return resolved
+
+
+def verify_manifest_entries(manifest: FreezeManifest) -> None:
+    observed_keys = tuple((entry.root, entry.path) for entry in manifest.entries)
+    if observed_keys != EXPECTED_FREEZE_ENTRY_KEYS:
+        raise RuntimeError("freeze manifest entries are incomplete, reordered, or unexpected")
+    for entry in manifest.entries:
+        if sha256_path(freeze_entry_path(entry)) != entry.digest:
+            raise RuntimeError(f"freeze manifest digest changed for {entry.root}:{entry.path}")
+
+
+def observed_worktree_status(manifest: FreezeManifest) -> tuple[RelativeSourcePath, ...]:
+    status = git_output(("status", "--porcelain=v1", "--untracked-files=all"))
+    untracked: list[RelativeSourcePath] = []
+    allowed_paths = set(manifest.allowed_untracked_paths)
+    allowed_prefixes = manifest.allowed_untracked_prefixes
+    for line in status.splitlines():
+        if not line:
+            continue
+        if not line.startswith("?? "):
+            raise RuntimeError("freeze manifest requires a tracked-clean repository worktree")
+        path = line[3:]
+        if path not in allowed_paths and not any(
+            path.startswith(prefix) for prefix in allowed_prefixes
+        ):
+            raise RuntimeError(f"freeze manifest rejects untracked path: {path}")
+        untracked.append(path)
+    return tuple(sorted(untracked))
+
+
+def verify_freeze_manifest() -> ExecutionFreeze:
+    try:
+        manifest = FreezeManifest.model_validate_json(FREEZE_MANIFEST_PATH.read_text())
+    except (OSError, ValueError) as error:
+        raise RuntimeError("freeze manifest is missing or invalid") from error
+    verify_manifest_entries(manifest)
+    return ExecutionFreeze(
+        manifest=manifest,
+        manifest_digest=sha256_path(FREEZE_MANIFEST_PATH),
+        tracked_worktree_clean=True,
+        observed_untracked_paths=observed_worktree_status(manifest),
+    )
+
+
+def read_memory_snapshot() -> MemorySnapshot:
+    values: dict[str, int] = {}
+    with Path("/proc/meminfo").open(encoding="utf-8") as stream:
+        for line in stream:
+            name, raw = line.split(":", maxsplit=1)
+            if name in {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}:
+                values[name] = int(raw.split()[0]) * KIBIBYTE
+    required = {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}
+    if set(values) != required:
+        raise RuntimeError("/proc/meminfo omitted a required memory counter")
+    return MemorySnapshot.model_validate(
+        {
+            "total_bytes": values["MemTotal"],
+            "available_bytes": values["MemAvailable"],
+            "swap_total_bytes": values["SwapTotal"],
+            "swap_used_bytes": values["SwapTotal"] - values["SwapFree"],
+        }
+    )
+
+
+def process_parent_id(pid: int) -> int | None:
+    status = Path("/proc") / str(pid) / "status"
+    try:
+        with status.open(encoding="utf-8") as stream:
+            for line in stream:
+                if line.startswith("PPid:"):
+                    return int(line.split()[1])
+    except (FileNotFoundError, PermissionError, ProcessLookupError):
+        return None
+    return None
+
+
+def descendant_processes(root_pid: int) -> set[int]:
+    parents: dict[int, int] = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        parent = process_parent_id(pid)
+        if parent is not None:
+            parents[pid] = parent
+    result = {root_pid}
+    changed = True
+    while changed:
+        changed = False
+        for pid, parent in parents.items():
+            if parent in result and pid not in result:
+                result.add(pid)
+                changed = True
+    return result
+
+
+def process_rollup(pid: int) -> ProcessRollup:
+    counters: dict[str, int] = {}
+    path = Path("/proc") / str(pid) / "smaps_rollup"
+    try:
+        with path.open(encoding="utf-8") as stream:
+            for line in stream:
+                if line.startswith("Rss:"):
+                    counters["rss_bytes"] = int(line.split()[1]) * KIBIBYTE
+                elif line.startswith("Pss:"):
+                    counters["pss_bytes"] = int(line.split()[1]) * KIBIBYTE
+    except (FileNotFoundError, PermissionError, ProcessLookupError) as error:
+        raise RuntimeError(f"required smaps_rollup is unreadable for pid {pid}") from error
+    if set(counters) != {"rss_bytes", "pss_bytes"}:
+        raise RuntimeError(f"required RSS/PSS counters are incomplete for pid {pid}")
+    return ProcessRollup(pid=pid, **counters)
+
+
+def read_process_tree(root_pid: int) -> ProcessTreeSnapshot:
+    processes = descendant_processes(root_pid)
+    rss = 0
+    pss = 0
+    for pid in processes:
+        rollup = process_rollup(pid)
+        rss += rollup.rss_bytes
+        pss += rollup.pss_bytes
+    return ProcessTreeSnapshot(process_count=len(processes), rss_bytes=rss, pss_bytes=pss)
+
+
+def directory_size(path: Path) -> int:
+    total = 0
+    for entry in path.rglob("*"):
+        if entry.is_file() and not entry.is_symlink():
+            total += entry.stat().st_size
+    return total
+
+
+def runtime_probe(output_directory: Path) -> RuntimeProbe:
+    return RuntimeProbe(
+        memory=read_memory_snapshot(),
+        process_tree=read_process_tree(os.getpid()),
+        scratch_bytes=directory_size(output_directory),
+    )
+
+
+def memory_abort_reason(
+    memory: MemorySnapshot,
+    tree: ProcessTreeSnapshot,
+    launch_swap_used_bytes: int,
+) -> str | None:
+    if memory.available_bytes < ABORT_AVAILABLE_GATE_BYTES:
+        return "memavailable-below-32-gib"
+    if memory.swap_used_bytes > launch_swap_used_bytes:
+        return "swap-growth"
+    if tree.pss_bytes >= PILOT_PSS_GATE_BYTES:
+        return "tree-pss-at-or-above-48-gib"
+    if tree.rss_bytes >= PILOT_RSS_GATE_BYTES:
+        return "tree-rss-at-or-above-72-gib"
+    return None
+
+
+def start_clock() -> StageClock:
+    return perf_counter_ns(), process_time_ns()
+
+
+def complete_stage(
+    writer: RawLedgerWriter,
+    name: str,
+    clock: StageClock,
+    support: int | None = None,
+    digest: Sha256Digest | None = None,
+) -> None:
+    wall_start, cpu_start = clock
+    writer.append(
+        StageEvent(
+            name=name,
+            status="complete",
+            wall_seconds=nanoseconds_to_seconds(perf_counter_ns() - wall_start),
+            cpu_seconds=nanoseconds_to_seconds(process_time_ns() - cpu_start),
+            support=support,
+            digest=digest,
+        )
+    )
+
+
+def scale_vector(value: ExactVector, factor: Rational | int) -> ExactVector:
+    return exact._vector_scale(value, (Fraction(factor), Fraction()))
+
+
+def make_vector(values: tuple[Rational, Rational, Rational]) -> ExactVector:
+    return (
+        (values[0], Fraction()),
+        (values[1], Fraction()),
+        (values[2], Fraction()),
+    )
+
+
+def pair_contribution(
+    left: tuple[Mode, ExactVector, ExactVector],
+    right: tuple[Mode, ExactVector, ExactVector],
+) -> tuple[Mode, ExactVector]:
+    left_mode, left_value, left_curl = left
+    right_mode, right_value, right_curl = right
+    mode = exact._add_modes(left_mode, right_mode)
+    mode_squared = exact._mode_squared(mode)
+    left_squared = exact._mode_squared(left_mode)
+    right_squared = exact._mode_squared(right_mode)
+    first = exact._vector_cross(right_value, left_curl)
+    second = exact._vector_cross(left_value, right_curl)
+    product = exact._vector_cross(left_value, right_value)
+    product_curl = exact._vector_scale(
+        exact._vector_cross(exact._mode_vector(mode), product),
+        exact.IMAGINARY_UNIT,
+    )
+    contribution = exact._vector_add(
+        exact._vector_add(
+            scale_vector(first, mode_squared - right_squared),
+            scale_vector(second, mode_squared - left_squared),
+        ),
+        scale_vector(product_curl, left_squared - right_squared),
+    )
+    return mode, contribution
+
+
+def diagonal_contribution(mode: Mode, value: ExactVector, curl: ExactVector) -> ModeValue:
+    output_mode = exact._add_modes(mode, mode)
+    contribution = scale_vector(
+        exact._vector_cross(value, curl),
+        3 * exact._mode_squared(mode),
+    )
+    return output_mode, contribution
+
+
+def subtract_mode(left: Mode, right: Mode) -> Mode:
+    return left[0] - right[0], left[1] - right[1], left[2] - right[2]
+
+
+def mode_in_boundary(mode: Mode, boundary: BucketBoundary) -> bool:
+    return mode >= boundary.lower and (
+        boundary.upper_exclusive is None or mode < boundary.upper_exclusive
+    )
+
+
+def iter_bisect_mixed_pairs(
+    left: ExactField,
+    right: ExactField,
+    boundary: BucketBoundary,
+) -> Iterator[PairIndex]:
+    left_items = tuple(sorted(left.items()))
+    right_items = tuple(sorted(right.items()))
+    yield from iter_bisect_mixed_items(left_items, right_items, boundary)
+
+
+def iter_bisect_mixed_items(
+    left_items: Sequence[ModeValue],
+    right_items: Sequence[ModeValue],
+    boundary: BucketBoundary,
+) -> Iterator[PairIndex]:
+    left_modes = tuple(mode for mode, _ in left_items)
+    right_modes = tuple(mode for mode, _ in right_items)
+    for left_index, left_mode in enumerate(left_modes):
+        start = bisect_left(right_modes, subtract_mode(boundary.lower, left_mode))
+        stop = (
+            len(right_modes)
+            if boundary.upper_exclusive is None
+            else bisect_left(right_modes, subtract_mode(boundary.upper_exclusive, left_mode))
+        )
+        for right_index in range(start, stop):
+            mode = exact._add_modes(left_mode, right_modes[right_index])
+            if mode != exact.ZERO_MODE and exact._is_representative(mode):
+                yield left_index, right_index
+
+
+def iter_bisect_self_pairs(field: ExactField, boundary: BucketBoundary) -> Iterator[PairIndex]:
+    items = tuple(sorted(field.items()))
+    yield from iter_bisect_self_items(items, boundary)
+
+
+def iter_bisect_self_items(
+    items: Sequence[ModeValue],
+    boundary: BucketBoundary,
+) -> Iterator[PairIndex]:
+    modes = tuple(mode for mode, _ in items)
+    for left_index, left_mode in enumerate(modes):
+        start = max(left_index, bisect_left(modes, subtract_mode(boundary.lower, left_mode)))
+        stop = (
+            len(modes)
+            if boundary.upper_exclusive is None
+            else bisect_left(modes, subtract_mode(boundary.upper_exclusive, left_mode))
+        )
+        for right_index in range(start, stop):
+            mode = exact._add_modes(left_mode, modes[right_index])
+            if mode != exact.ZERO_MODE and exact._is_representative(mode):
+                yield left_index, right_index
+
+
+def bisect_mixed_pairs(
+    left: ExactField,
+    right: ExactField,
+    boundary: BucketBoundary,
+) -> tuple[PairIndex, ...]:
+    return tuple(iter_bisect_mixed_pairs(left, right, boundary))
+
+
+def bisect_self_pairs(field: ExactField, boundary: BucketBoundary) -> tuple[PairIndex, ...]:
+    return tuple(iter_bisect_self_pairs(field, boundary))
+
+
+def naive_mixed_pairs(
+    left: ExactField,
+    right: ExactField,
+    boundary: BucketBoundary,
+) -> tuple[PairIndex, ...]:
+    pairs: list[PairIndex] = []
+    for left_index, left_mode in enumerate(sorted(left)):
+        for right_index, right_mode in enumerate(sorted(right)):
+            mode = exact._add_modes(left_mode, right_mode)
+            if (
+                mode != exact.ZERO_MODE
+                and exact._is_representative(mode)
+                and mode_in_boundary(mode, boundary)
+            ):
+                pairs.append((left_index, right_index))
+    return tuple(pairs)
+
+
+def naive_self_pairs(field: ExactField, boundary: BucketBoundary) -> tuple[PairIndex, ...]:
+    pairs: list[PairIndex] = []
+    modes = tuple(sorted(field))
+    for left_index, left_mode in enumerate(modes):
+        for right_index in range(left_index, len(modes)):
+            mode = exact._add_modes(left_mode, modes[right_index])
+            if (
+                mode != exact.ZERO_MODE
+                and exact._is_representative(mode)
+                and mode_in_boundary(mode, boundary)
+            ):
+                pairs.append((left_index, right_index))
+    return tuple(pairs)
+
+
+def count_mixed_pairs(left: ExactField, right: ExactField, boundary: BucketBoundary) -> int:
+    left_items = tuple(sorted(left.items()))
+    right_items = tuple(sorted(right.items()))
+    return count_mixed_items(left_items, right_items, boundary)
+
+
+def count_mixed_items(
+    left_items: Sequence[ModeValue],
+    right_items: Sequence[ModeValue],
+    boundary: BucketBoundary,
+) -> int:
+    right_modes = tuple(mode for mode, _ in right_items)
+    total = 0
+    for left_mode, _ in left_items:
+        start = bisect_left(right_modes, subtract_mode(boundary.lower, left_mode))
+        stop = (
+            len(right_modes)
+            if boundary.upper_exclusive is None
+            else bisect_left(right_modes, subtract_mode(boundary.upper_exclusive, left_mode))
+        )
+        total += stop - start
+    return total
+
+
+def count_self_pairs(field: ExactField, boundary: BucketBoundary) -> int:
+    items = tuple(sorted(field.items()))
+    return count_self_items(items, boundary)
+
+
+def count_self_items(items: Sequence[ModeValue], boundary: BucketBoundary) -> int:
+    modes = tuple(mode for mode, _ in items)
+    total = 0
+    for left_index, left_mode in enumerate(modes):
+        start = max(left_index, bisect_left(modes, subtract_mode(boundary.lower, left_mode)))
+        stop = (
+            len(modes)
+            if boundary.upper_exclusive is None
+            else bisect_left(modes, subtract_mode(boundary.upper_exclusive, left_mode))
+        )
+        total += max(stop - start, 0)
+    return total
+
+
+def project_raw(
+    raw: ExactField,
+    monitor: TelemetryMonitor | None = None,
+) -> ExactField:
+    projected: ExactField = {}
+    for index, (mode, value) in enumerate(raw.items()):
+        transverse = exact._project_mode(mode, value)
+        if transverse != exact.ZERO_VECTOR:
+            projected[mode] = transverse
+        if monitor is not None and index % DEEP_SIZE_SAMPLE_ITEMS == 0:
+            monitor.checkpoint()
+    return projected
+
+
+def merge_field(target: ExactField, partial: Mapping[Mode, ExactVector]) -> None:
+    for mode, value in partial.items():
+        exact._field_add_mode(target, mode, value)
+
+
+def prepare_fields(fields: FieldSeries) -> tuple[ItemSeries, CurlSeries]:
+    items = cast("ItemSeries", tuple(tuple(sorted(field.items())) for field in fields))
+    curls = cast("CurlSeries", tuple(exact._field_curl(field) for field in fields))
+    return items, curls
+
+
+def contract_prepared_bucket(
+    items: ItemSeries,
+    curls: CurlSeries,
+    boundary: BucketBoundary,
+    monitor: TelemetryMonitor | None = None,
+) -> tuple[ExactField, PairCounts, ExactField]:
+    raw: ExactField = {}
+    pair_counts: list[int] = []
+    for left_order, right_order in ((0, 4), (1, 3)):
+        count = 0
+        previous_left = -1
+        for left_index, right_index in iter_bisect_mixed_items(
+            items[left_order], items[right_order], boundary
+        ):
+            if monitor is not None and left_index != previous_left:
+                monitor.checkpoint()
+                previous_left = left_index
+            left_mode, left_value = items[left_order][left_index]
+            right_mode, right_value = items[right_order][right_index]
+            output_mode, value = pair_contribution(
+                (left_mode, left_value, curls[left_order][left_mode]),
+                (right_mode, right_value, curls[right_order][right_mode]),
+            )
+            exact._field_add_mode(raw, output_mode, value)
+            count += 1
+        pair_counts.append(count)
+        if monitor is not None:
+            monitor.checkpoint()
+    self_count = 0
+    previous_left = -1
+    for left_index, right_index in iter_bisect_self_items(items[2], boundary):
+        if monitor is not None and left_index != previous_left:
+            monitor.checkpoint()
+            previous_left = left_index
+        left_mode, left_value = items[2][left_index]
+        right_mode, right_value = items[2][right_index]
+        if left_index == right_index:
+            output_mode, value = diagonal_contribution(
+                left_mode,
+                left_value,
+                curls[2][left_mode],
+            )
+        else:
+            output_mode, value = pair_contribution(
+                (left_mode, left_value, curls[2][left_mode]),
+                (right_mode, right_value, curls[2][right_mode]),
+            )
+        exact._field_add_mode(raw, output_mode, value)
+        self_count += 1
+    pair_counts.append(self_count)
+    if monitor is not None:
+        monitor.checkpoint()
+    projected = project_raw(raw, monitor)
+    if len(pair_counts) != G4_COMPONENT_COUNT:
+        raise RuntimeError("the g4 contraction component count changed")
+    counts = pair_counts[0], pair_counts[1], pair_counts[2]
+    return projected, counts, raw
+
+
+def contract_bucket(fields: FieldSeries, boundary: BucketBoundary) -> ExactField:
+    items, curls = prepare_fields(fields)
+    projected, _, _ = contract_prepared_bucket(items, curls, boundary)
+    return projected
+
+
+def contract_all_buckets(
+    fields: FieldSeries,
+    boundaries: Sequence[BucketBoundary],
+) -> ExactField:
+    representatives: ExactField = {}
+    items, curls = prepare_fields(fields)
+    for boundary in boundaries:
+        partial, _, _ = contract_prepared_bucket(items, curls, boundary)
+        merge_field(representatives, partial)
+    return representatives
+
+
+def naive_g4_representatives(fields: FieldSeries) -> ExactField:
+    items, curls = prepare_fields(fields)
+    raw: ExactField = {}
+    for left_order, right_order in ((0, 4), (1, 3)):
+        for left_mode, left_value in items[left_order]:
+            for right_mode, right_value in items[right_order]:
+                mode = exact._add_modes(left_mode, right_mode)
+                if mode == exact.ZERO_MODE or not exact._is_representative(mode):
+                    continue
+                output_mode, value = pair_contribution(
+                    (left_mode, left_value, curls[left_order][left_mode]),
+                    (right_mode, right_value, curls[right_order][right_mode]),
+                )
+                exact._field_add_mode(raw, output_mode, value)
+    for left_index, (left_mode, left_value) in enumerate(items[2]):
+        for right_index in range(left_index, len(items[2])):
+            right_mode, right_value = items[2][right_index]
+            mode = exact._add_modes(left_mode, right_mode)
+            if mode == exact.ZERO_MODE or not exact._is_representative(mode):
+                continue
+            if left_index == right_index:
+                output_mode, value = diagonal_contribution(
+                    left_mode,
+                    left_value,
+                    curls[2][left_mode],
+                )
+            else:
+                output_mode, value = pair_contribution(
+                    (left_mode, left_value, curls[2][left_mode]),
+                    (right_mode, right_value, curls[2][right_mode]),
+                )
+            exact._field_add_mode(raw, output_mode, value)
+    return project_raw(raw)
+
+
+def full_hermitian(representatives: ExactField) -> ExactField:
+    full: ExactField = {}
+    for mode, value in sorted(representatives.items()):
+        if not exact._is_representative(mode):
+            raise ValueError("a result escaped the representative half-space")
+        exact._set_hermitian_mode(full, mode, value)
+    return full
+
+
+def update_record_digest(digest: DigestWriter, mode: Mode, value: ExactVector) -> None:
+    digest.update(f"{mode[0]},{mode[1]},{mode[2]}:".encode())
+    for real, imaginary in value:
+        digest.update(
+            (
+                f"{real.numerator}/{real.denominator},"
+                f"{imaginary.numerator}/{imaginary.denominator};"
+            ).encode()
+        )
+
+
+def signed_digest(representatives: Sequence[ModeValue]) -> Sha256Digest:
+    ordered = tuple(representatives)
+    if tuple(sorted(ordered)) != ordered:
+        raise ValueError("representative digest input must be sorted by mode")
+    digest = hashlib.sha256()
+    for mode, value in reversed(ordered):
+        if not exact._is_representative(mode):
+            raise ValueError("signed digest input escaped the representative half-space")
+        update_record_digest(digest, exact._negate_mode(mode), exact._vector_conjugate(value))
+    for mode, value in ordered:
+        update_record_digest(digest, mode, value)
+    return digest.hexdigest()
+
+
+def adapted_norm_term(mode: Mode, value: ExactVector) -> Rational:
+    factor = Fraction(DILATION**2, DILATION**2 + exact._mode_squared(mode))
+    weighted = exact._vector_scale(value, (factor, Fraction()))
+    norm = cast(
+        "Rational",
+        moving._real(exact._vector_dot(exact._vector_conjugate(weighted), weighted)),
+    )
+    return 2 * norm
+
+
+def balanced_sum(values: Sequence[Rational]) -> Rational:
+    current = list(values)
+    while len(current) > 1:
+        current = [
+            current[index] + current[index + 1] if index + 1 < len(current) else current[index]
+            for index in range(0, len(current), 2)
+        ]
+    return current[0] if current else Fraction()
+
+
+def online_adapted_norm(representatives: Iterable[ModeValue]) -> Rational:
+    accumulator = ExactBinaryAccumulator()
+    for mode, value in representatives:
+        accumulator.add(adapted_norm_term(mode, value))
+    return accumulator.total()
+
+
+def in_memory_adapted_norm(representatives: Iterable[ModeValue]) -> Rational:
+    return balanced_sum(tuple(adapted_norm_term(mode, value) for mode, value in representatives))
+
+
+def dedicated_zero_pass(items: ItemSeries, curls: CurlSeries) -> ZeroPassResult:
+    value = exact.ZERO_VECTOR
+    count = 0
+    for left_order, right_order in ((0, 4), (1, 3)):
+        right_lookup = dict(items[right_order])
+        for left_mode, left_value in items[left_order]:
+            right_mode = exact._negate_mode(left_mode)
+            right_value = right_lookup.get(right_mode)
+            if right_value is None:
+                continue
+            _, contribution = pair_contribution(
+                (left_mode, left_value, curls[left_order][left_mode]),
+                (right_mode, right_value, curls[right_order][right_mode]),
+            )
+            value = exact._vector_add(value, contribution)
+            count += 1
+    c2_lookup = {mode: (index, value) for index, (mode, value) in enumerate(items[2])}
+    for left_index, (left_mode, left_value) in enumerate(items[2]):
+        right_mode = exact._negate_mode(left_mode)
+        found = c2_lookup.get(right_mode)
+        if found is None:
+            continue
+        right_index, right_value = found
+        if right_index < left_index:
+            continue
+        _, contribution = pair_contribution(
+            (left_mode, left_value, curls[2][left_mode]),
+            (right_mode, right_value, curls[2][right_mode]),
+        )
+        value = exact._vector_add(value, contribution)
+        count += 1
+    return ZeroPassResult(record_count=count, value=value)
+
+
+def build_representative_envelope(
+    left: ExactField,
+    right: ExactField,
+    monitor: TelemetryMonitor | None = None,
+) -> tuple[Mode, ...]:
+    representatives: set[Mode] = set()
+    for left_index, left_mode in enumerate(sorted(left)):
+        for right_mode in right:
+            mode = exact._add_modes(left_mode, right_mode)
+            if mode != exact.ZERO_MODE and exact._is_representative(mode):
+                representatives.add(mode)
+        if monitor is not None and left_index % CHECKPOINT_LEFT_MODES == 0:
+            monitor.checkpoint()
+    return tuple(sorted(representatives))
+
+
+def boundaries_from_modes(modes: Sequence[Mode]) -> tuple[BucketBoundary, ...]:
+    ordered = tuple(modes)
+    if not ordered or tuple(sorted(set(ordered))) != ordered:
+        raise ValueError("bucket modes must be a nonempty sorted unique sequence")
+    boundaries: list[BucketBoundary] = []
+    for index, start in enumerate(range(0, len(ordered), BUCKET_KEY_LIMIT)):
+        stop = min(start + BUCKET_KEY_LIMIT, len(ordered))
+        upper = ordered[stop] if stop < len(ordered) else None
+        boundaries.append(
+            BucketBoundary(
+                index=index,
+                lower=ordered[start],
+                upper_exclusive=upper,
+                key_count=stop - start,
+            )
+        )
+    return tuple(boundaries)
+
+
+def small_witness_fields() -> FieldSeries:
+    c0 = exact._witness_field()
+    lambda_c0 = moving._lambda(c0)
+    c1 = moving._add(c0, moving._scale(lambda_c0, Fraction(1, 3)))
+    c2 = moving._add(c0, moving._scale(lambda_c0, Fraction(-2, 5)))
+    c3 = moving._add(c0, moving._scale(lambda_c0, Fraction(7, 11)))
+    c4 = moving._add(c0, moving._scale(lambda_c0, Fraction(-13, 17)))
+    return c0, c1, c2, c3, c4
+
+
+def small_witness_boundaries(fields: FieldSeries) -> tuple[BucketBoundary, ...]:
+    modes = build_representative_envelope(fields[0], fields[4])
+    chunk = max(1, math.ceil(len(modes) / 3))
+    boundaries: list[BucketBoundary] = []
+    for index, start in enumerate(range(0, len(modes), chunk)):
+        stop = min(start + chunk, len(modes))
+        boundaries.append(
+            BucketBoundary(
+                index=index,
+                lower=modes[start],
+                upper_exclusive=modes[stop] if stop < len(modes) else None,
+                key_count=stop - start,
+            )
+        )
+    return tuple(boundaries)
+
+
+def stock_g4(fields: FieldSeries) -> ExactField:
+    c0, c1, c2, c3, c4 = fields
+    gradient = moving._add(
+        moving._stretching_gradient_derivative(c0, c4),
+        moving._stretching_gradient_derivative(c1, c3),
+        moving._stretching_gradient(c2),
+    )
+    return moving._lambda(gradient)
+
+
+def single_worker_linearized(
+    left: ExactField,
+    right: ExactField,
+    monitor: TelemetryMonitor,
+) -> ExactField:
+    right_curl = exact._field_curl(right)
+    raw: ExactField = {}
+    for left_index, (left_mode, left_value) in enumerate(sorted(left.items())):
+        left_curl = exact._vector_scale(
+            exact._vector_cross(exact._mode_vector(left_mode), left_value),
+            exact.IMAGINARY_UNIT,
+        )
+        for right_mode, right_value in right.items():
+            mode = exact._add_modes(left_mode, right_mode)
+            exact._field_add_mode(
+                raw,
+                mode,
+                exact._vector_cross(left_value, right_curl[right_mode]),
+            )
+            exact._field_add_mode(raw, mode, exact._vector_cross(right_value, left_curl))
+        if left_index % CHECKPOINT_LEFT_MODES == 0:
+            monitor.checkpoint()
+    projected = project_raw(raw, monitor)
+    monitor.checkpoint()
+    return projected
+
+
+def scale_field_in_place(field: ExactField, factor: Rational) -> None:
+    scalar = (factor, Fraction())
+    for mode in tuple(field):
+        value = exact._vector_scale(field[mode], scalar)
+        if value == exact.ZERO_VECTOR:
+            del field[mode]
+        else:
+            field[mode] = value
+
+
+def verify_coefficient_locks(fields: FieldSeries) -> None:
+    observed = tuple(
+        CoefficientLock(
+            order=order,
+            support=len(field),
+            digest=tail_generator._field_digest(field),
+        )
+        for order, field in enumerate(fields)
+    )
+    if observed != COEFFICIENT_LOCKS:
+        raise RuntimeError("the cold c0-c4 supports or exact digests changed")
+
+
+def reconstruct_coefficients_one_worker(
+    monitor: TelemetryMonitor,
+    writer: RawLedgerWriter,
+) -> FieldSeries:
+    clock = start_clock()
+    initial = tail_generator._initial()
+    first = b42._actual_first(initial)
+    monitor.checkpoint()
+    second = b42._actual_second(initial, first)
+    monitor.checkpoint()
+    third = moving._add(
+        single_worker_linearized(first, first, monitor),
+        single_worker_linearized(initial, second, monitor),
+        moving._scale(moving._lambda(second), Fraction(-1)),
+    )
+    monitor.checkpoint()
+    fourth = moving._add(
+        moving._scale(single_worker_linearized(first, second, monitor), Fraction(3)),
+        single_worker_linearized(initial, third, monitor),
+        moving._scale(moving._lambda(third), Fraction(-1)),
+    )
+    derivatives = [initial, first, second, third, fourth]
+    for order, derivative in enumerate(derivatives):
+        factor = Fraction(1, DILATION ** (2 * order + 1) * math.factorial(order))
+        scale_field_in_place(derivative, factor)
+    fields = cast("FieldSeries", tuple(derivatives))
+    verify_coefficient_locks(fields)
+    complete_stage(
+        writer,
+        "cold-one-worker-c0-c4-recurrence",
+        clock,
+        support=sum(len(field) for field in fields),
+        digest=sha256_coefficient_locks(fields),
+    )
+    return fields
+
+
+def sha256_coefficient_locks(fields: FieldSeries) -> Sha256Digest:
+    digest = hashlib.sha256()
+    for order, field in enumerate(fields):
+        field_digest = tail_generator._field_digest(field)
+        digest.update(f"{order}:{len(field)}:{field_digest};".encode())
+    return digest.hexdigest()
+
+
+def pickle_size(value: object) -> int:
+    sink = CountingPickleSink()
+    pickler = pickle.Pickler(sink, protocol=PICKLE_PROTOCOL)
+    pickler.dump(value)
+    return sink.bytes_written
+
+
+def sampled_object_graph_size(value: object, seen: set[int] | None = None) -> int:
+    visited = seen if seen is not None else set()
+    identity = id(value)
+    if identity in visited:
+        return 0
+    visited.add(identity)
+    total = sys.getsizeof(value)
+    if isinstance(value, Fraction):
+        return (
+            total
+            + sampled_object_graph_size(value.numerator, visited)
+            + sampled_object_graph_size(value.denominator, visited)
+        )
+    if isinstance(value, tuple):
+        return total + sum(sampled_object_graph_size(item, visited) for item in value)
+    return total
+
+
+def sampled_size(value: Mapping[object, object] | Sequence[object], kind: str) -> SizeSample:
+    shallow = sys.getsizeof(value)
+    if isinstance(value, Mapping):
+        sample_iterator: Iterator[object] = iter(value.items())
+    else:
+        sample_iterator = iter(value)
+    sample = tuple(islice(sample_iterator, DEEP_SIZE_SAMPLE_ITEMS))
+    sampled_deep = sampled_object_graph_size(sample)
+    item_count = len(value)
+    sampled_count = len(sample)
+    estimated = shallow
+    if sampled_count:
+        estimated += sampled_deep * item_count // sampled_count
+    return SizeSample(
+        object_kind=kind,
+        item_count=item_count,
+        sampled_items=sampled_count,
+        shallow_bytes=shallow,
+        sampled_deep_bytes=sampled_deep,
+        estimated_deep_bytes=estimated,
+        pickle_scope="bounded-sample-only",
+        bounded_sample_pickle_bytes=pickle_size(sample),
+    )
+
+
+def record_retained_structures(
+    fields: FieldSeries,
+    items: ItemSeries,
+    curls: CurlSeries,
+    writer: RawLedgerWriter,
+    monitor: TelemetryMonitor,
+) -> None:
+    for order in range(5):
+        writer.append(
+            StructureEvent(
+                coefficient_order=order,
+                support=len(fields[order]),
+                digest=tail_generator._field_digest(fields[order]),
+                field=sampled_size(fields[order], f"c{order}-field"),
+                curl=sampled_size(curls[order], f"c{order}-curl"),
+                items=sampled_size(items[order], f"c{order}-items"),
+            )
+        )
+        monitor.checkpoint()
+
+
+def bucket_densities(
+    items: ItemSeries,
+    boundaries: Sequence[BucketBoundary],
+    monitor: TelemetryMonitor,
+) -> tuple[BucketDensity, ...]:
+    results: list[BucketDensity] = []
+    for boundary in boundaries:
+        counts = (
+            count_mixed_items(items[0], items[4], boundary),
+            count_mixed_items(items[1], items[3], boundary),
+            count_self_items(items[2], boundary),
+        )
+        results.append(
+            BucketDensity(
+                boundary=boundary,
+                component_pair_counts=counts,
+                total_pair_count=sum(counts),
+            )
+        )
+        monitor.checkpoint()
+    return tuple(results)
+
+
+def select_pilot_buckets(
+    densities: Sequence[BucketDensity],
+) -> tuple[tuple[BucketDensity, SelectionReason], ...]:
+    first_index = 0
+    last_index = len(densities) - 1
+    median_index = len(densities) // 2
+    fixed = {first_index, last_index, median_index}
+    remaining = sorted(
+        (density for density in densities if density.boundary.index not in fixed),
+        key=lambda density: (-density.total_pair_count, density.boundary.index),
+    )
+    selected: tuple[tuple[BucketDensity, SelectionReason], ...] = (
+        (densities[first_index], "first"),
+        (densities[last_index], "last"),
+        (densities[median_index], "median"),
+        (remaining[0], "dense-1"),
+        (remaining[1], "dense-2"),
+    )
+    if len({density.boundary.index for density, _ in selected}) != EXPECTED_SELECTED_BUCKET_COUNT:
+        raise RuntimeError("the representative five-bucket selection is not distinct")
+    return selected
+
+
+def make_density_table(densities: Sequence[BucketDensity]) -> DensityTable:
+    rows = tuple(densities)
+    selections = select_pilot_buckets(rows)
+    selected_indices = cast(
+        "tuple[int, int, int, int, int]",
+        tuple(density.boundary.index for density, _ in selections),
+    )
+    return DensityTable(
+        rows=rows,
+        component_sums=EXPECTED_REPRESENTATIVE_PAIR_SUMS,
+        selected_indices=selected_indices,
+    )
+
+
+def canonical_record_bytes(mode: Mode, value: ExactVector) -> bytes:
+    components = "".join(
+        (f"{real.numerator}/{real.denominator},{imaginary.numerator}/{imaginary.denominator};")
+        for real, imaginary in value
+    )
+    return f"{mode[0]},{mode[1]},{mode[2]}:{components}\n".encode()
+
+
+def write_canonical_representatives(path: Path, representatives: Sequence[ModeValue]) -> None:
+    temporary = path.with_name(f".{path.name}.tmp")
+    with temporary.open("xb") as stream:
+        for mode, value in representatives:
+            stream.write(canonical_record_bytes(mode, value))
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+    fsync_directory(path.parent)
+
+
+def run_selected_bucket(
+    selection: tuple[BucketDensity, SelectionReason],
+    items: ItemSeries,
+    curls: CurlSeries,
+    monitor: TelemetryMonitor,
+    writer: RawLedgerWriter,
+) -> BucketResult:
+    density, reason = selection
+    clock = start_clock()
+    projected, counts, raw = contract_prepared_bucket(items, curls, density.boundary, monitor)
+    if counts != density.component_pair_counts:
+        raise RuntimeError(
+            "the contracted bucket pair counts changed from the exact density prepass"
+        )
+    ordered = tuple(sorted(projected.items()))
+    raw_size = sampled_size(raw, f"bucket-{density.boundary.index}-raw")
+    projected_size = sampled_size(projected, f"bucket-{density.boundary.index}-projected")
+    writer.append(
+        ProjectionEvent(
+            bucket_index=density.boundary.index,
+            raw=raw_size,
+            projected=projected_size,
+            coexistence_estimated_bytes=(
+                raw_size.estimated_deep_bytes + projected_size.estimated_deep_bytes
+            ),
+        )
+    )
+    artifact = writer.path.parent / f"bucket-{density.boundary.index:03d}{CANONICAL_SUFFIX}"
+    write_canonical_representatives(artifact, ordered)
+    wall_start, cpu_start = clock
+    result = BucketResult(
+        boundary=density.boundary,
+        selection_reason=reason,
+        component_pair_counts=counts,
+        raw_key_count=len(raw),
+        projected_support=len(projected),
+        signed_digest=signed_digest(ordered),
+        adapted_norm_squared=online_adapted_norm(ordered),
+        canonical_artifact_digest=sha256_path(artifact),
+        wall_seconds=nanoseconds_to_seconds(perf_counter_ns() - wall_start),
+        cpu_seconds=nanoseconds_to_seconds(process_time_ns() - cpu_start),
+    )
+    writer.append(result)
+    return result
+
+
+def initialize_output(request: PilotRequest) -> RawLedgerWriter:
+    RESULTS_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    request.output_directory.mkdir(mode=0o700)
+    return RawLedgerWriter(request.output_directory / RAW_LEDGER_NAME)
+
+
+def run_cold_pilot(request: PilotRequest) -> PilotSummary:
+    execution_freeze = verify_freeze_manifest()
+    source_locks = verify_source_locks()
+    writer = initialize_output(request)
+    launch_memory = read_memory_snapshot()
+    tree = read_process_tree(os.getpid())
+    writer.append(
+        EnvironmentEvent(
+            source_locks=source_locks,
+            execution_freeze=execution_freeze,
+            contract=PHASE_ONE_CONTRACT,
+            python_version=platform.python_version(),
+            platform_name=platform.platform(),
+            cpu_count=os.cpu_count() or 1,
+        )
+    )
+    if launch_memory.available_bytes < START_AVAILABLE_GATE_BYTES:
+        writer.append(
+            GateAbortEvent(
+                reason="launch-memavailable-below-96-gib",
+                available_bytes=launch_memory.available_bytes,
+                swap_used_bytes=launch_memory.swap_used_bytes,
+                tree_rss_bytes=tree.rss_bytes,
+                tree_pss_bytes=tree.pss_bytes,
+            )
+        )
+        raise RuntimeError("Phase-1 launch requires at least 96 GiB MemAvailable")
+    monitor = TelemetryMonitor(writer, request.output_directory)
+    monitor.start()
+    try:
+        fields = reconstruct_coefficients_one_worker(monitor, writer)
+        monitor.checkpoint()
+        items, curls = prepare_fields(fields)
+        record_retained_structures(fields, items, curls, writer, monitor)
+        monitor.checkpoint()
+        zero_pass = dedicated_zero_pass(items, curls)
+        if zero_pass.record_count != EXPECTED_ZERO_RECORD_COUNT:
+            raise RuntimeError("the dedicated exact zero-pass record count changed")
+        if zero_pass.value != exact.ZERO_VECTOR:
+            raise RuntimeError("the dedicated exact zero-pass sum did not vanish")
+        envelope = build_representative_envelope(fields[0], fields[4], monitor)
+        if len(envelope) != EXPECTED_REPRESENTATIVE_COUNT:
+            raise RuntimeError("the c0+c4 representative envelope changed")
+        boundaries = boundaries_from_modes(envelope)
+        if len(boundaries) != EXPECTED_BUCKET_COUNT:
+            raise RuntimeError("the exact 8,192-mode bucket count changed")
+        densities = bucket_densities(items, boundaries, monitor)
+        density_table = make_density_table(densities)
+        density_path = request.output_directory / DENSITY_TABLE_NAME
+        atomic_write_model(density_path, density_table)
+        density_table = DensityTable.model_validate_json(density_path.read_text())
+        density_digest = sha256_path(density_path)
+        selections = select_pilot_buckets(density_table.rows)
+        results = tuple(
+            run_selected_bucket(selection, items, curls, monitor, writer)
+            for selection in selections
+        )
+        monitor.checkpoint()
+    finally:
+        monitor.stop()
+    peak_rss, peak_pss, minimum_available, peak_swap, scratch_high_water = monitor.summary_values()
+    raw_digest = sha256_path(writer.path)
+    summary = PilotSummary(
+        completed=True,
+        source_locks=source_locks,
+        execution_freeze=execution_freeze,
+        coefficient_locks=COEFFICIENT_LOCKS,
+        component_inventory=COMPONENT_INVENTORY,
+        contract=PHASE_ONE_CONTRACT,
+        zero_pass=zero_pass,
+        bucket_count=len(boundaries),
+        density_table_digest=density_digest,
+        density_component_sums=density_table.component_sums,
+        selected_results=results,
+        peak_tree_rss_bytes=peak_rss,
+        peak_tree_pss_bytes=peak_pss,
+        minimum_available_bytes=minimum_available,
+        launch_swap_used_bytes=monitor.launch_memory.swap_used_bytes,
+        peak_swap_used_bytes=peak_swap,
+        scratch_high_water_bytes=scratch_high_water,
+        raw_ledger_digest=raw_digest,
+    )
+    summary_path = request.output_directory / SUMMARY_NAME
+    atomic_write_model(summary_path, summary)
+    return summary
+
+
+def parse_request(arguments: Sequence[str] | None = None) -> PilotRequest:
+    parser = argparse.ArgumentParser(prog="b68-g4-pilot")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    cold = subparsers.add_parser("cold-pilot")
+    cold.add_argument("--output-directory", required=True, type=Path)
+    cold.add_argument("--worker-count", type=int, default=1)
+    namespace = parser.parse_args(arguments)
+    if namespace.command != "cold-pilot":
+        raise RuntimeError("unsupported Phase-1 command")
+    return PilotRequest.model_validate(
+        {
+            "output_directory": namespace.output_directory,
+            "worker_count": namespace.worker_count,
+        }
+    )
+
+
+def main(arguments: Sequence[str] | None = None) -> int:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s %(message)s",
+    )
+    request = parse_request(arguments)
+    try:
+        summary = run_cold_pilot(request)
+    except Exception:
+        LOGGER.exception("B68 Phase-1 cold pilot failed closed")
+        return 1
+    LOGGER.info(
+        "B68 Phase-1 cold pilot completed output=%s rss=%s pss=%s",
+        request.output_directory,
+        summary.peak_tree_rss_bytes,
+        summary.peak_tree_pss_bytes,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

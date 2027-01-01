@@ -1,0 +1,42 @@
+{
+  "schema_version": "b167-fixed-slice-radii-v1",
+  "scope": "floating_hypothetical_radii_no_certificate",
+  "cubic_embedding_rational": "143/500",
+  "global_hessian_lipschitz": 2438914.5941475607,
+  "final_rho16_residual": 8.708719587109944e-13,
+  "denominator_radius_floor": 0.014858214860421604,
+  "truncation": {
+    "radius": 12,
+    "x_squared_distance": 3.628397654995411e-18,
+    "x_distance": 1.904835335401832e-9,
+    "rho14_x_squared_outside": 8.994547971585504e-22,
+    "global_hessian_lipschitz": 2438914.5941475607,
+    "hessian_transfer": 0.004645730698959492,
+    "directed": false
+  },
+  "rho10_correction": {
+    "raw_coefficient_squared_outside": 8.638494373410507e-19,
+    "x_squared_outside": 1.8580666546338423e-14,
+    "x_distance": 1.3631091866148662e-7,
+    "hessian_transfer": 0.3324506888651608,
+    "lesson": "raw coefficient norm is not the X norm"
+  },
+  "hypothetical": {
+    "low_coercivity": 0.1,
+    "beta_upper": 0.2,
+    "tail_coercivity": 1.0651251324742954,
+    "two_by_two_coercivity": 0.060196190660214643,
+    "transferred_coercivity": 0.055550459961255155,
+    "low_schur_before_transfer": 0.062445727003850114,
+    "low_schur_after_transfer": 0.057635479164205715,
+    "beta_ceiling_for_positive_transferred_coercivity": 0.31799565793433676,
+    "residual": 8.708719587109944e-13,
+    "inverse_bound": 18.001651123995575,
+    "y": 1.5677133174386e-11,
+    "z2": 43904489.64506565,
+    "corrected_half_factor_discriminant": 0.9986234069377617,
+    "lower_radius": 1.568253214931251e-11,
+    "contraction_ceiling": 2.2776713909767272e-8,
+    "premise_is_directed": false
+  }
+}

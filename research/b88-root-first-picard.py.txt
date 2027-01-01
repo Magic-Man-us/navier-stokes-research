@@ -1,0 +1,178 @@
+from __future__ import annotations
+
+import logging
+import sys
+from collections import defaultdict
+from math import exp, pi, sqrt
+from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+
+import test_b56_attenuated_two_scale_launch as b56  # noqa: E402
+import test_finite_support_clean_edge_obstruction as exact  # noqa: E402
+
+type Mode = tuple[int, int, int]
+type ComplexVector = tuple[complex, complex, complex]
+type ComplexField = dict[Mode, ComplexVector]
+
+TORUS_VOLUME = (2 * pi) ** 3
+TIMES = (
+    1e-13,
+    3e-13,
+    1e-12,
+    3e-12,
+    1e-11,
+    3e-11,
+    1e-10,
+    3e-10,
+    1e-9,
+    3e-9,
+    1e-8,
+    3e-8,
+    1e-7,
+    3e-7,
+    1e-6,
+    3e-6,
+    1e-5,
+    3e-5,
+    1e-4,
+    3e-4,
+    1e-3,
+    3e-3,
+    1e-2,
+)
+
+
+def mode_squared(mode: Mode) -> int:
+    return sum(component * component for component in mode)
+
+
+def complex_vector(value: exact.ExactVector) -> ComplexVector:
+    return tuple(
+        complex(float(component[0]), float(component[1])) for component in value
+    )
+
+
+def scale_vector(value: ComplexVector, scalar: float) -> ComplexVector:
+    return tuple(scalar * component for component in value)
+
+
+def add_vector(left: ComplexVector, right: ComplexVector) -> ComplexVector:
+    return tuple(
+        left_component + right_component
+        for left_component, right_component in zip(left, right, strict=True)
+    )
+
+
+def etd_factor(output_rate: int, input_rate: int, time: float) -> float:
+    if output_rate == input_rate:
+        return time * exp(-output_rate * time)
+    return (exp(-input_rate * time) - exp(-output_rate * time)) / (
+        output_rate - input_rate
+    )
+
+
+def pair_ledger(
+    launch: exact.ExactField,
+) -> tuple[tuple[Mode, int, int, ComplexVector], ...]:
+    curl = exact._field_curl(launch)
+    rows: list[tuple[Mode, int, int, ComplexVector]] = []
+    for left_mode, left_value in launch.items():
+        for right_mode, right_value in curl.items():
+            output_mode = exact._add_modes(left_mode, right_mode)
+            unprojected = exact._vector_cross(left_value, right_value)
+            projected = exact._project_mode(output_mode, unprojected)
+            if projected == exact.ZERO_VECTOR:
+                continue
+            rows.append(
+                (
+                    output_mode,
+                    mode_squared(output_mode),
+                    mode_squared(left_mode) + mode_squared(right_mode),
+                    complex_vector(projected),
+                )
+            )
+    return tuple(rows)
+
+
+def heat_field(launch: exact.ExactField, time: float) -> ComplexField:
+    return {
+        mode: scale_vector(complex_vector(value), exp(-mode_squared(mode) * time))
+        for mode, value in launch.items()
+    }
+
+
+def first_duhamel(
+    rows: tuple[tuple[Mode, int, int, ComplexVector], ...], time: float
+) -> ComplexField:
+    result: defaultdict[Mode, ComplexVector] = defaultdict(
+        lambda: (0j, 0j, 0j)
+    )
+    for mode, output_rate, input_rate, value in rows:
+        contribution = scale_vector(value, etd_factor(output_rate, input_rate, time))
+        result[mode] = add_vector(result[mode], contribution)
+    return dict(result)
+
+
+def add_fields(left: ComplexField, right: ComplexField) -> ComplexField:
+    result = dict(left)
+    for mode, value in right.items():
+        result[mode] = add_vector(result.get(mode, (0j, 0j, 0j)), value)
+    return result
+
+
+def h1_seminorm(field: ComplexField, horizontal_mean: bool | None) -> float:
+    total = 0.0
+    for mode, value in field.items():
+        is_horizontal_mean = mode[0] == 0 and mode[1] == 0
+        if horizontal_mean is not None and is_horizontal_mean != horizontal_mean:
+            continue
+        total += mode_squared(mode) * sum(abs(component) ** 2 for component in value)
+    return sqrt(TORUS_VOLUME * total)
+
+
+def shear_field(time: float) -> ComplexField:
+    first = exp(-time)
+    second = (2 / 9) * exp(-4 * time)
+    return {
+        (0, 0, 1): (first, 0j, 0j),
+        (0, 0, -1): (first, 0j, 0j),
+        (0, 0, 2): (second, 0j, 0j),
+        (0, 0, -2): (second, 0j, 0j),
+    }
+
+
+def subtract_fields(left: ComplexField, right: ComplexField) -> ComplexField:
+    return add_fields(
+        left,
+        {mode: scale_vector(value, -1.0) for mode, value in right.items()},
+    )
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    launch = b56._composite(b56.AMPLITUDE)
+    rows = pair_ledger(launch)
+    logging.info("nonzero ordered pair rows=%d", len(rows))
+    logging.info(
+        "time fixed_shear_H1 nonmean_H1 mean_H1 first_duhamel_H1 support"
+    )
+    for time in TIMES:
+        heat = heat_field(launch, time)
+        duhamel = first_duhamel(rows, time)
+        first_picard = add_fields(heat, duhamel)
+        fixed_difference = subtract_fields(first_picard, shear_field(time))
+        logging.info(
+            "%.1e %.12e %.12e %.12e %.12e %d",
+            time,
+            h1_seminorm(fixed_difference, None),
+            h1_seminorm(first_picard, False),
+            h1_seminorm(first_picard, True),
+            h1_seminorm(duhamel, None),
+            len(first_picard),
+        )
+
+
+if __name__ == "__main__":
+    main()

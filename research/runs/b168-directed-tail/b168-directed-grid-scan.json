@@ -1,0 +1,19 @@
+{
+  "schema_version": "b168-directed-grid-scan-v1",
+  "method": "direct_24_cubed_checked_integer_interval_accumulation",
+  "grid_size": 24,
+  "grid_points": 13824,
+  "representatives": 3561,
+  "coefficient_scale": 4722366482869645213696,
+  "root_scale": 72057594037927936,
+  "norm_output_scale": 18014398509481984,
+  "gradient_squared_upper_numerator": 7777091808298357474934550696155,
+  "gradient_squared_upper_denominator": 324518553658426726783156020576256,
+  "gradient_witness": [8, 13, 13],
+  "gradient_gate_39_over_250": true,
+  "omega_squared_upper_numerator": 11430580209956878934534523706444,
+  "omega_squared_upper_denominator": 324518553658426726783156020576256,
+  "omega_witness": [20, 13, 13],
+  "omega_gate_189_over_1000": true,
+  "interval_product_count": 295363584
+}

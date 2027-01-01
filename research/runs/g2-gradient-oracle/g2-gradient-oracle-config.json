@@ -1,0 +1,86 @@
+{
+  "schema_version": "g2-gradient-oracle-config-v2",
+  "run_id": "g2-gradient-oracle",
+  "dealias_convention": "strict_componentwise_one_third",
+  "integrations": [
+    {
+      "grid_size": 32,
+      "viscosity": 0.01,
+      "side_length": 1.0,
+      "seed": 0,
+      "active_bandwidth": 1,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "final_time": 0.02,
+      "time_step": 0.0005,
+      "step_count": 40,
+      "run_id": "g2-dt-5e-4"
+    },
+    {
+      "grid_size": 32,
+      "viscosity": 0.01,
+      "side_length": 1.0,
+      "seed": 0,
+      "active_bandwidth": 1,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "final_time": 0.02,
+      "time_step": 0.00025,
+      "step_count": 80,
+      "run_id": "g2-dt-2p5e-4"
+    },
+    {
+      "grid_size": 32,
+      "viscosity": 0.01,
+      "side_length": 1.0,
+      "seed": 0,
+      "active_bandwidth": 1,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "final_time": 0.02,
+      "time_step": 0.000125,
+      "step_count": 160,
+      "run_id": "g2-dt-1p25e-4"
+    }
+  ],
+  "nonlinear_initial_parameters": {
+    "genuinely_3d_energy_fraction": 0.2,
+    "new_mode_energy_share": 0.4,
+    "relative_phase_radians": 0.75,
+    "vertical_helicity": "+",
+    "oblique_helicity": "-"
+  },
+  "nonlinear_direction_parameters": {
+    "genuinely_3d_energy_fraction": 0.35,
+    "new_mode_energy_share": 0.25,
+    "relative_phase_radians": 1.25,
+    "vertical_helicity": "-",
+    "oblique_helicity": "+"
+  },
+  "target_initial_enstrophy": 100.0,
+  "finite_difference_epsilons": [
+    0.001,
+    0.0003,
+    0.0001,
+    0.00003,
+    0.00001
+  ],
+  "primary_epsilon": 0.0001,
+  "semantic_report_replay_relative_tolerance": 1e-12,
+  "raw_scientific_gate_stability_relative_radius": 1e-14,
+  "exact_reference_floor": 5.684341886080802e-14,
+  "difference_floor": 5.684341886080802e-14,
+  "temporal_order_minimum": 3.5,
+  "exact_fine_error_ceiling": 1e-10,
+  "difference_fine_error_ceiling": 1e-6,
+  "shear_normalization_tolerance": 1e-13,
+  "initial_enstrophy_tolerance": 1e-12,
+  "structural_tolerance": 1e-12,
+  "polarization_tolerance": 1e-12,
+  "jvp_primary_tolerance": 1e-10,
+  "jvp_sweep_tolerance": 1e-9,
+  "primary_derivative_tolerance": 1e-6,
+  "adjacent_derivative_tolerance": 0.00001,
+  "derivative_identity_tolerance": 1e-12,
+  "nonvacuity_fraction": 1e-10
+}

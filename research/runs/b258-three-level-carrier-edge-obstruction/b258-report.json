@@ -1,0 +1,276 @@
+{
+  "schema_version": "b258-three-level-carrier-edge-obstruction-v1",
+  "verdict": "THREE_LEVEL_XI_ONE_VERTICAL_CARRIER_EDGE_OBSTRUCTION_CERTIFIED",
+  "payload": {
+    "dependencies": {
+      "plan_sha256": "956ea871757c8447846ebedf719eb4d701ebb3511da9adf04a657ef45d00ba03",
+      "proof_sha256": "6a5eb836285892df79fe2fc2d8bb8c25143ffc0e6f9ae681f0c336d8d83e76a0",
+      "b209_proof_sha256": "5778891fc1b5ad0ed6cd8e51c5e5cfeb5d54d935d7c8e0fece178ae42fe77f21",
+      "b210_proof_sha256": "6c725f9879e265ff66d4b3f0a511acd90fa5bf618921a7f53dddb671fa7a40cc",
+      "b257_proof_sha256": "5ee5a91f04b3d06fba0ae7dd63698ca2cdd10d90a66b6b934eb5faca2be9e0fa",
+      "b257_source_sha256": "c28217ab4737810e7d4c7c6126e2a68def1e7d735ede942073462c23be0121d7",
+      "b257_report_sha256": "91ffe2c819e1e541d7b53f81fd9eb85f267dd6904bc79c689d0cbf915762d8d4"
+    },
+    "support_shape": {
+      "scope": "three_positive_xi_one_y_independent_poloidal_modes_with_real_completion",
+      "all_three_positive_streamfunction_coefficients_nonzero": true,
+      "common_positive_horizontal_wavevector": "(xi,eta)=(1,0)",
+      "required_positive_flux_frequencies": [
+        1,
+        2
+      ],
+      "frequency_one_flux_coefficient_nonzero": true,
+      "frequency_two_flux_coefficient_nonzero": true,
+      "no_other_nonzero_vertical_flux_frequencies": true,
+      "consecutive_vertical_levels": "M,M+1,M+2",
+      "admissible_adjacent_gaps": [
+        1,
+        1
+      ],
+      "rejected_gap_patterns": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "rejected_patterns_create_frequency_three": true,
+      "endpoint_sum_for_rejected_patterns_is_odd_and_nonzero": true
+    },
+    "flux": {
+      "coefficient_formula": "F_hat(2)=-2*(M+1)*phi_2*conjugate(phi_0)",
+      "target_coefficient_over_beta": {
+        "real": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "imaginary": {
+          "numerator": 3,
+          "denominator": 8
+        }
+      },
+      "forbidden_carrier": -1,
+      "endpoint_product_formula": "phi_2*conjugate(phi_0)=-3*i*beta/(16*(M+1))",
+      "endpoint_magnitude_product_formula": "abs(phi_0)*abs(phi_2)=3*abs(beta)/(16*abs(M+1))",
+      "middle_coefficient_affects_edge_bound": false
+    },
+    "edges": {
+      "linearization_formula": "DN(f*e1)w_hat(1,0,m+r)=P_(1,0,m+r)[f_r*phi_m*(m-r,0,-1)]",
+      "lower_output": "(1,0,M-2)_only_from_(m=M,r=-2)",
+      "upper_output": "(1,0,M+4)_only_from_(m=M+2,r=2)",
+      "lower_edge_vector_formula": "phi_0*(3-M^2)*(-(M-2),0,1)/(2*(1+(M-2)^2))",
+      "upper_edge_vector_formula": "-phi_2*(M^2+4*M+1)*(-(M+4),0,1)/(2*(1+(M+4)^2))",
+      "lower_edge_squared_factor_formula": "(M^2-3)^2/(4*((M-2)^2+1))",
+      "upper_edge_squared_factor_formula": "(M^2+4*M+1)^2/(4*((M+4)^2+1))",
+      "integer_lower_numerator_never_zero": true,
+      "integer_upper_numerator_never_zero": true,
+      "minimizing_carriers": [
+        {
+          "carrier": -2,
+          "offset": -1,
+          "square": 1,
+          "endpoint_product_over_beta": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 3,
+              "denominator": 16
+            }
+          },
+          "lower_edge_squared_factor": {
+            "numerator": 1,
+            "denominator": 68
+          },
+          "upper_edge_squared_factor": {
+            "numerator": 9,
+            "denominator": 20
+          },
+          "integer_ratio": {
+            "numerator": 9,
+            "denominator": 85
+          },
+          "cleared_difference": 0
+        },
+        {
+          "carrier": 0,
+          "offset": 1,
+          "square": 1,
+          "endpoint_product_over_beta": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -3,
+              "denominator": 16
+            }
+          },
+          "lower_edge_squared_factor": {
+            "numerator": 9,
+            "denominator": 20
+          },
+          "upper_edge_squared_factor": {
+            "numerator": 1,
+            "denominator": 68
+          },
+          "integer_ratio": {
+            "numerator": 9,
+            "denominator": 85
+          },
+          "cleared_difference": 0
+        }
+      ]
+    },
+    "integer_minimum": {
+      "ratio_formula": "R(x)=(x^2-8*x+4)^2/(x*(x^2-16*x+100))_for_x=(M+1)^2",
+      "denominator_positive_identity": "x^2-16*x+100=(x-8)^2+36_positive",
+      "minimum_ratio": {
+        "numerator": 9,
+        "denominator": 85
+      },
+      "cleared_polynomial_coefficients": [
+        1360,
+        -6340,
+        6264,
+        -1369,
+        85
+      ],
+      "linear_factor_coefficients": [
+        -1,
+        1
+      ],
+      "cubic_factor_coefficients": [
+        -1360,
+        4980,
+        -1284,
+        85
+      ],
+      "exact_factorization": "85*(x^2-8*x+4)^2-9*x*(x^2-16*x+100)=(x-1)*(85*x^3-1284*x^2+4980*x-1360)",
+      "proof_gates": [
+        {
+          "square": 1,
+          "ratio": {
+            "numerator": 9,
+            "denominator": 85
+          },
+          "cleared_difference": 0,
+          "cubic": 2421,
+          "cubic_first_derivative": 2667,
+          "cubic_second_derivative": -2058
+        },
+        {
+          "square": 4,
+          "ratio": {
+            "numerator": 9,
+            "denominator": 13
+          },
+          "cleared_difference": 10368,
+          "cubic": 3456,
+          "cubic_first_derivative": -1212,
+          "cubic_second_derivative": -528
+        },
+        {
+          "square": 9,
+          "ratio": {
+            "numerator": 169,
+            "denominator": 333
+          },
+          "cleared_difference": 11368,
+          "cubic": 1421,
+          "cubic_first_derivative": 2523,
+          "cubic_second_derivative": 2022
+        }
+      ],
+      "second_derivative_formula": "cubic_second_derivative=510*x-2568",
+      "second_derivative_positive_for_x_at_least_nine": true,
+      "equality_squares": [
+        1
+      ],
+      "equality_carriers": [
+        -2,
+        0
+      ],
+      "c_m_fourth_power_formula": "C_M^4=(9/4096)*R((M+1)^2)",
+      "uniform_constant_fourth_power": {
+        "numerator": 81,
+        "denominator": 348160
+      },
+      "uniform_bound": "max(E_minus,E_plus)>=3*sqrt(abs(beta))/(8*85^(1/4))",
+      "endpoint_product_relaxation_constant_is_sharp": true
+    },
+    "canonical_comparison": {
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "square_root_beta": {
+        "numerator": 1,
+        "denominator": 10000
+      },
+      "fourth_root_upper_candidate": {
+        "numerator": 31,
+        "denominator": 10
+      },
+      "fourth_power_of_candidate": {
+        "numerator": 923521,
+        "denominator": 10000
+      },
+      "fourth_power_excess_over_85": {
+        "numerator": 73521,
+        "denominator": 10000
+      },
+      "strict_edge_rational_floor": {
+        "numerator": 3,
+        "denominator": 248000
+      },
+      "target_source_coefficient": {
+        "numerator": 3,
+        "denominator": 400000000
+      },
+      "floor_to_target_ratio": {
+        "numerator": 50000,
+        "denominator": 31
+      },
+      "ratio_minus_1600": {
+        "numerator": 400,
+        "denominator": 31
+      },
+      "comparison": "edge_floor/target=50000/31>1600"
+    },
+    "prior_boundary": {
+      "b209_result": "local_Banach_analytic_nonzero_beta_branches_already_excluded",
+      "b210_result": "nearby_finite_support_nonzero_beta_root_sequences_already_require_maximal_shell_escape",
+      "b209_result_reproved_here": false,
+      "b210_result_reproved_here": false
+    },
+    "truth": {
+      "exact_three_level_support_shape_proved": true,
+      "exact_frequency_two_flux_product_proved": true,
+      "unique_extreme_edge_coefficients_proved": true,
+      "endpoint_relaxation_integer_carrier_bound_proved": true,
+      "full_factorizer_sharpness_claimed": false,
+      "operator_ratio_bound_proved": false,
+      "coercivity_claimed": false,
+      "vertical_carrier_escape_for_scoped_ansatz_excluded": true,
+      "coefficient_euclidean_norm_only": true,
+      "hermitian_pair_l2_bound_claimed": false,
+      "growing_multi_mode_tails_excluded": false,
+      "horizontal_carrier_escape_excluded": false,
+      "critical_layer_localization_excluded": false,
+      "xi_two_shell_resonances_excluded": false,
+      "cancellation_by_additional_fields_excluded": false,
+      "stationary_root_constructed": false,
+      "full_stationary_root_excluded": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "f4d67df97a48343de1bbb4e2e2cf3c1a49d36806b800f7f219bc02c1a9c20953"
+}

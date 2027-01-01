@@ -1,0 +1,66 @@
+{
+  "schema_version": "b172-exact-low-block-summary-v1",
+  "scope": "exact_rho12_fixed_slice_low_block_only",
+  "mathematical_sha256": "0e384e70b2e9bc41f5477f5609d97b98e2536e1477bef8083ee0b5f68ef28009",
+  "artifacts": [
+    {
+      "path": "src/ns_persistence/certification/stationary_low_block.py",
+      "sha256": "ef668240294471e326d0c90b863b07459f18eee60f249c8545609ce40eb2cae4"
+    },
+    {
+      "path": "proofs/b172-exact-low-block-coercivity.md",
+      "sha256": "00b024fce9095710472d0bcd55edf403a2d908436395d9af28db78203c038462"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/README.md",
+      "sha256": "8479a1c42685e9e581de80eeacc6ea93eee7fbbe75bacd7b765a570d969e0567"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-direct-low-block.cpp",
+      "sha256": "b29f775fb77157674782cadc3c7206b2956f8399b98c02dd1940fe2df6bb550a"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-directed-cholesky.json",
+      "sha256": "d546e50708c5ed05f11db1a9b33f9e0e2a10e8eb6eb414c2efe4122b67c1a952"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-environment.json",
+      "sha256": "b5200c5cd6cfa0508ee2c77192b8aa59667053ce8642bbb74bc98506c8b4913a"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-exact-input.json",
+      "sha256": "166c6c98a1ac1a5ba2dfd6cb614a8aff9c1ac5a30d484690ff1b4ffc01c7f1f8"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-exact-low-block-coercivity.json",
+      "sha256": "ffdd4a71f83ce854ab0ce4b321bcd7d690ff6c7c6a110e7743a19d55c2a99251"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-fixed-center.txt",
+      "sha256": "407e68edc98dc936d45a02de690592b8d4d3c60d11fe1ca49e0029e09655bb24"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-fixed-directions.txt",
+      "sha256": "e35be72a06b73cf08885bd4ad457f4d7f24033534a4ec3e2c9bd157dafc67a3e"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-fixed-scalars.txt",
+      "sha256": "d57598b11da06c7c2eca74edce154ebb8199d22ced9d51814647b0b259814790"
+    },
+    {
+      "path": "research/runs/b172-exact-low-block/b172-resource-measurements.json",
+      "sha256": "9ad4eca12cf67b431daf497249ed3d9b1f224b93798063df7be57f773892f82b"
+    }
+  ],
+  "truth_boundary": {
+    "exact_low_block_coercivity_certified": true,
+    "exact_residual_certified": false,
+    "low_collar_cross_bound_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "global_maximality_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_RHO12_FIXED_SLICE_LOW_BLOCK_ONLY"
+  }
+}

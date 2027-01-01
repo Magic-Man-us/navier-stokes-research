@@ -1,0 +1,134 @@
+from __future__ import annotations
+
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+
+import b164_radial_newton_preflight as base
+import b166_nested_radial_newton as nested
+
+
+LOW_RADIUS = 12
+CONTAINER_RADIUS = 24
+GRID_SIZE = 76
+TAIL_STEPS = 60
+CROSS_ITERATIONS = 40
+PARAMETERS_PATH = Path("/tmp/b166_rho16_parameters.json")
+
+
+def center_parameters() -> np.ndarray:
+    source = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    source_support = nested.support(16)
+    source_rows = {
+        mode: source[4 * index : 4 * index + 4]
+        for index, mode in enumerate(source_support)
+    }
+    result = np.zeros(4 * len(base.LOW_SUPPORT), dtype=np.float64)
+    for index, mode in enumerate(base.LOW_SUPPORT):
+        if sum(component * component for component in mode) < LOW_RADIUS**2:
+            result[4 * index : 4 * index + 4] = source_rows[mode]
+    return base._normalized_parameters(result)
+
+
+def main() -> None:
+    started = time.perf_counter()
+    nested.configure(CONTAINER_RADIUS, GRID_SIZE, GRID_SIZE)
+    parameters = center_parameters()
+    shape = base.RawShapeOperator(
+        base.spectral(GRID_SIZE, active_bandwidth=CONTAINER_RADIUS),
+        parameters,
+    )
+    gauges = base.gauge_basis(parameters)
+    low_mask = np.repeat(
+        np.asarray(
+            [
+                sum(component * component for component in mode) < LOW_RADIUS**2
+                for mode in base.LOW_SUPPORT
+            ],
+            dtype=bool,
+        ),
+        4,
+    )
+
+    def low(vector: np.ndarray) -> np.ndarray:
+        result = np.zeros_like(vector)
+        result[low_mask] = vector[low_mask]
+        return base.project(result, gauges)
+
+    def tail(vector: np.ndarray) -> np.ndarray:
+        result = np.zeros_like(vector)
+        result[~low_mask] = vector[~low_mask]
+        return result
+
+    rng = np.random.default_rng(16710)
+    vector = low(rng.standard_normal(len(parameters)))
+    vector /= np.linalg.norm(vector)
+    singular_history: list[float] = []
+    for _ in range(CROSS_ITERATIONS):
+        image = tail(shape.hvp(vector))
+        adjoint_image = low(shape.hvp(image))
+        eigenvalue = float(np.dot(vector, adjoint_image))
+        singular_history.append(math.sqrt(max(eigenvalue, 0.0)))
+        vector = adjoint_image / np.linalg.norm(adjoint_image)
+
+    vector = tail(rng.standard_normal(len(parameters)))
+    vector /= np.linalg.norm(vector)
+    basis: list[np.ndarray] = []
+    diagonal: list[float] = []
+    off_diagonal: list[float] = []
+    previous = np.zeros_like(vector)
+    previous_beta = 0.0
+    for index in range(TAIL_STEPS):
+        basis.append(vector.copy())
+        residual = tail(shape.hvp(vector)) - previous_beta * previous
+        alpha = float(np.dot(vector, residual))
+        residual -= alpha * vector
+        for existing in basis:
+            residual -= float(np.dot(existing, residual)) * existing
+        residual = tail(residual)
+        beta = float(np.linalg.norm(residual))
+        diagonal.append(alpha)
+        if index < TAIL_STEPS - 1:
+            off_diagonal.append(beta)
+        if beta <= 1.0e-13:
+            break
+        previous = vector
+        previous_beta = beta
+        vector = residual / beta
+
+    tridiagonal = np.diag(np.asarray(diagonal))
+    for index, beta in enumerate(off_diagonal[: len(diagonal) - 1]):
+        tridiagonal[index, index + 1] = beta
+        tridiagonal[index + 1, index] = beta
+    tail_ritz = np.linalg.eigvalsh(tridiagonal)
+    print(
+        json.dumps(
+            {
+                "scope": "floating_power_and_ritz_no_certificate",
+                "container_representatives": len(base.LOW_SUPPORT),
+                "container_coordinates": len(parameters),
+                "low_coordinates": int(np.count_nonzero(low_mask)),
+                "tail_coordinates": int(np.count_nonzero(~low_mask)),
+                "gauge_rank": len(gauges),
+                "cross_iterations": len(singular_history),
+                "cross_singular_history": singular_history,
+                "cross_singular_lower_estimate": singular_history[-1],
+                "cross_value_is_upper_bound": False,
+                "tail_minimum_ritz": float(tail_ritz[0]),
+                "tail_maximum_ritz": float(tail_ritz[-1]),
+                "tail_steps": len(tail_ritz),
+                "wall_seconds": time.perf_counter() - started,
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

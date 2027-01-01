@@ -1,0 +1,55 @@
+{
+  "artifacts": {
+    "proofs/b171-exact-restricted-residual.md": "7ed2fa02cd41630474f49ef5daf806302c57f05bb27be04f813399856b2a607f",
+    "research/runs/b171-exact-restricted-residual/README.md": "fa7e53109d039c8caf0b669fc3c6771b9775ef122427e76bf3b14f212e234256",
+    "research/runs/b171-exact-restricted-residual/b171-direct-restricted-residual.cpp": "70f78febd324db7312cfcfaa814c444f03ab9059a00e131d2563e73065dcb1cc",
+    "research/runs/b171-exact-restricted-residual/b171-environment.json": "5bce2fdb96ce49e01094ce50132d33a97790cfd654d93d05120869b7badfc2d0",
+    "research/runs/b171-exact-restricted-residual/b171-exact-restricted-residual-certificate.json": "621827cbc393ffaf1e08d642a791236ce074e29560fd22457a5c6a8afd0f1391",
+    "research/runs/b171-exact-restricted-residual/b171-p112-derivatives.txt.gz": "f424644cd60fa8bfd7a4ba16ee1adba49885fdf2c3674ed64bb451a20c5eb75d",
+    "research/runs/b171-exact-restricted-residual/b171-p112-input.txt.gz": "f7e5ff238b3e4eb9d6e01a46b6b3276e5f14ede425809bb5dbcaa24c4f36091d",
+    "research/runs/b171-exact-restricted-residual/b171-p112-scan.json": "cc3f0b986df516b09c079710523b7771ac9fb89a429d4f76a11f74ec187fc7fa",
+    "research/runs/b171-exact-restricted-residual/b171-p128-derivatives.txt.gz": "3702ba4a2d9f57ffc09d9cb8655b9eded113a7231669fc1c4a3f2b9be97ef281",
+    "research/runs/b171-exact-restricted-residual/b171-p128-input.txt.gz": "975f6ff55abf93f028381bbdbe74eb0fcaab13ffbe32cdb4f5039fb6e5ec8d85",
+    "research/runs/b171-exact-restricted-residual/b171-p128-scan.json": "f0a9d02039aa9be0fba87d8c402996cbea9efc9e1b87606832eed46c70c60aa0",
+    "research/runs/b171-exact-restricted-residual/b171-p96-derivatives.txt.gz": "292a809cc4c0cef1d8eb49d0364d1925ac174a16da58ac0ce3ccf544b0092c9f",
+    "research/runs/b171-exact-restricted-residual/b171-p96-input.txt.gz": "af326191ff0bea349e08607f65b252d9695da3a0a39412932abc00e84fef040c",
+    "research/runs/b171-exact-restricted-residual/b171-p96-scan.json": "bb25b947674d4c48cee41df50d1309f64801a9bf4c4dfdf7422a2d991bdd2e37",
+    "src/ns_persistence/certification/stationary_restricted_residual.py": "9141e44a228c8ac8aaae3b3195813fda4d3925d958ba8962aa57ce0d2ca552bb"
+  },
+  "mathematical_sha256": "570a3a9669173cc9e0453ac302d4ec97127ebd6e6891cb951ed93d98a357cfef",
+  "precision_intervals": {
+    "P112": [
+      8.274182452221384e-13,
+      8.690660388996138e-13
+    ],
+    "P128": [
+      8.27418282370565e-13,
+      8.690659932494512e-13
+    ],
+    "P96": [
+      8.246610439299246e-13,
+      8.725075643405317e-13
+    ]
+  },
+  "schema_version": "b171-summary-v1",
+  "truth_boundary": {
+    "clay_problem_solved": false,
+    "exact_finite_restricted_residual_certified": true,
+    "full_unrestricted_residual_certified": false,
+    "hessian_coercivity_certified": false,
+    "local_maximality_certified": false,
+    "navier_stokes_trajectory_claim": false,
+    "nse_regularity_proved": false,
+    "sharp_constant_certified": false,
+    "stationary_root_certified": false,
+    "verdict": "EXACT_RESTRICTED_RESIDUAL_ONLY"
+  },
+  "uncompressed_payload_sha256": {
+    "b171-p112-derivatives.txt": "461e9392eb03fed3ef3af581ef60bf7e90f64810c85426f95848399503d0397f",
+    "b171-p112-input.txt": "9c50ed4c0a145bc513bb166a2b4a0d84fe77bdf54381075399693f658b83748b",
+    "b171-p128-derivatives.txt": "e00abf0fdcdc2c08367ca4b4631608e01a2d64c32722b2ba81efe740bebf7af5",
+    "b171-p128-input.txt": "74c4347d3796ccf22c614c9afea988aaff968dc8bac38ac35661555ac8247146",
+    "b171-p96-derivatives.txt": "0a84ebe2fd81133bdaa6918277444db6c6d5034d85ed0d247f8399eeb4b04846",
+    "b171-p96-input.txt": "d86deecc60df9f6e9bc3f1e283b2f03afd3fe1df5ddfae9460f3a9873b993774"
+  }
+}

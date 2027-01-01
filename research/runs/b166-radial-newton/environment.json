@@ -1,0 +1,205 @@
+{
+  "blas": {
+    "name": "scipy-openblas",
+    "openblas_configuration": "OpenBLAS 0.3.31.dev  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+    "version": "0.3.31.dev"
+  },
+  "packages": {
+    "numpy": "2.4.3",
+    "pydantic": "2.12.5",
+    "pydantic-core": "2.41.5",
+    "typing-extensions": "4.16.0"
+  },
+  "platform": {
+    "libc": [
+      "glibc",
+      "2.39"
+    ],
+    "machine": "x86_64",
+    "release": "7.0.0-28-generic",
+    "system": "Linux"
+  },
+  "python": {
+    "compiler": "Clang 21.1.4 ",
+    "implementation": "CPython",
+    "version": "3.14.3"
+  },
+  "schema_version": "b166-replay-environment-v1",
+  "source_snapshot": {
+    "file_count": 41,
+    "files": [
+      {
+        "path": "ns_persistence/__init__.py",
+        "sha256": "3172ab29115e925501591239b3b9f0b3a3761fd9f94b9d7cfb7aee5078878cb4"
+      },
+      {
+        "path": "ns_persistence/certification/__init__.py",
+        "sha256": "3c6dbc8a8e403b7bc9c77677d137c8ef51b02f4e6107d13cfdb285285a299213"
+      },
+      {
+        "path": "ns_persistence/certification/degree_three_storage.py",
+        "sha256": "14b2176a0c9bd9d4eaeb3d8e29f2da6d76da7cd5c12281249e8b59cf23a8a52c"
+      },
+      {
+        "path": "ns_persistence/certification/endpoint_restart.py",
+        "sha256": "10d2c52e3276713f30daceed0848bf38cb66f56c24758b6e5c6fe47dedd8cd13"
+      },
+      {
+        "path": "ns_persistence/certification/extended_correction_horizon.py",
+        "sha256": "d8dfd3705c2cbff09d8ca720d2d7c1a862508350e618655e2263ad206251112f"
+      },
+      {
+        "path": "ns_persistence/certification/first_feedback.py",
+        "sha256": "01f9880130e88e74ab6b0a709d69dd90f86ede5a0013b1b711504793dfde80a9"
+      },
+      {
+        "path": "ns_persistence/certification/fock_ladder_resummation.py",
+        "sha256": "d1297c950306fa7ba2b610c38c2eb53491f19fd84d87e72b004c87e0b0cc83fb"
+      },
+      {
+        "path": "ns_persistence/certification/fock_residual_obstruction.py",
+        "sha256": "b56ce9e48869b6cd7213f3f40cc8d7f0d483a13463605899d86bd826a69e3714"
+      },
+      {
+        "path": "ns_persistence/certification/genuinely_3d.py",
+        "sha256": "dde05de014b9dcd8c1a2306f3c9d278689c5d6786e4b48d39b83762b48fed422"
+      },
+      {
+        "path": "ns_persistence/certification/infinite_normal_form_quartic.py",
+        "sha256": "3ec94b9957e57a3981669892a54e60358aeb4b1addf7007069869ec2ab9d6a72"
+      },
+      {
+        "path": "ns_persistence/certification/intervals.py",
+        "sha256": "c51fe17ec80564ea2f27d89b24d138de433b0da2a0573dcc9a566bd09981b480"
+      },
+      {
+        "path": "ns_persistence/certification/jet_closed_heat_corrector_boundary.py",
+        "sha256": "85cd22fda3b107d8129fb2bd76673c7bd6e81b3fd3c6df1f23fb2c6076663ce1"
+      },
+      {
+        "path": "ns_persistence/certification/local_persistence.py",
+        "sha256": "0df82f9b7b814dd2484e6fdfa67523d5b173d138f3a25b388eb9e1c0b144f76e"
+      },
+      {
+        "path": "ns_persistence/certification/nonautonomous_affine_response_boundary.py",
+        "sha256": "17bfced8c532e4f9446ddad42d569bf3ee7ad8595aa34750d6b5840308218062"
+      },
+      {
+        "path": "ns_persistence/certification/projected_center_correction.py",
+        "sha256": "0c9dac6365ab2974c9e65464cbc640f3cb0663ebcc2bb05e524e2f4c4aa3f9a3"
+      },
+      {
+        "path": "ns_persistence/certification/projected_center_tail.py",
+        "sha256": "7f3c4078b09a65badacc18f89bb65ba6614bd284cb2393e42c7cb600e2340b50"
+      },
+      {
+        "path": "ns_persistence/certification/reachable_fock_jet_boundary.py",
+        "sha256": "46106fa4b2fffa7a54331d5e9960a7b38d45859d8edf74fd9476f855a38b6dd3"
+      },
+      {
+        "path": "ns_persistence/certification/resonance_boundary.py",
+        "sha256": "2697fd057914b55183e697f44ee3ca1b0dd9c6035e0f4ec3f97129f847bb58a2"
+      },
+      {
+        "path": "ns_persistence/certification/restart_basin_boundary.py",
+        "sha256": "9da5565075440bdffad6adea8b9a717d6889ee6a4a6bc9589b8509b480f62807"
+      },
+      {
+        "path": "ns_persistence/certification/second_feedback.py",
+        "sha256": "ba78c5ad9b2298eaf724e536cef85099884989c8f7f692b34ca0767c964be2b3"
+      },
+      {
+        "path": "ns_persistence/certification/sharper_correction_horizon.py",
+        "sha256": "a317e4300a892ef4ed4aef937835ce99198a277c0d1bd0a0fe1b4e8db8f9f35b"
+      },
+      {
+        "path": "ns_persistence/certification/signed_energy_adjoint.py",
+        "sha256": "ad97ad7252dcd23514e868650e54dbee1f3b87341ce4b3d2c19741365ce66903"
+      },
+      {
+        "path": "ns_persistence/certification/tail_allowance.py",
+        "sha256": "63106ebb79ec0ed8911982b7048a6db28eeb9b4702504eb6fd1d5d9b92bda793"
+      },
+      {
+        "path": "ns_persistence/diagnostics.py",
+        "sha256": "02212cdc8e1c22cd93f4271aa105dff52dc4dc6cb54c0737e2913fb7bffc9e71"
+      },
+      {
+        "path": "ns_persistence/experiments/__init__.py",
+        "sha256": "5384bfdb2df380b6557cc7a71d16891415bccaa87699406e236f752c6415389f"
+      },
+      {
+        "path": "ns_persistence/experiments/b122_spacetime_resource_pilot.py",
+        "sha256": "d3af98e8da019205dde7e31c5880c1cefec4889a2f957dc4c2b892dc15c23a80"
+      },
+      {
+        "path": "ns_persistence/experiments/dynamic_frame_observability.py",
+        "sha256": "0294b16adb3face60522aa23765b86b37a5fc07dafec853d6f104368e2c8d55b"
+      },
+      {
+        "path": "ns_persistence/experiments/full_bandwidth_stationarity.py",
+        "sha256": "35cc24f6b201e9d5b0fc3c93cfb9520b16a0359abf3bbe5f4c32a6b3bf39d9c2"
+      },
+      {
+        "path": "ns_persistence/experiments/reachable_contact_action_scout.py",
+        "sha256": "ead77327c3fc5b6f547f98499a8298efa95e3217ff70cccc2df3502c5ab2f37f"
+      },
+      {
+        "path": "ns_persistence/experiments/tangential_stationarity.py",
+        "sha256": "c5fb3adb723ff97d63a6c4aead70a54602755084f7eed05d0b911e6e0c2521b2"
+      },
+      {
+        "path": "ns_persistence/experiments/threshold_surface_shooting.py",
+        "sha256": "a9ab345328f0c2487d4aec7a0543511af385c174ad65505698ec55511cdf61e8"
+      },
+      {
+        "path": "ns_persistence/experiments/two_profile_contact_defect_gate.py",
+        "sha256": "9dc4712c76d5dfec47d63d9d1621f1f9c43ce2752d513ff920e7d83fb41fbce4"
+      },
+      {
+        "path": "ns_persistence/experiments/viability.py",
+        "sha256": "0de079308d89eca508631dfe4ae48ccf5750bc93c009b0f7047a2e31334564df"
+      },
+      {
+        "path": "ns_persistence/lattice.py",
+        "sha256": "facbbaf6fe23d829ce80f0c2ba046640850fc634cb5cbf5e4ecc33f1f52a5b45"
+      },
+      {
+        "path": "ns_persistence/mode_networks.py",
+        "sha256": "167aded3339fcee77788847dde2cdc7af1ea0fe37a4a42ece5b28a6a17122854"
+      },
+      {
+        "path": "ns_persistence/models.py",
+        "sha256": "8e6b754384d82a19afb3028b8e3e5e6801a21019ce9d1bd6f4e7755cca302462"
+      },
+      {
+        "path": "ns_persistence/optimizers.py",
+        "sha256": "12550c00b2fc2b8252915650bc9d02187e12fca10923e50ab2b6c4dda5d3eeff"
+      },
+      {
+        "path": "ns_persistence/sparse_diagnostics.py",
+        "sha256": "eff3bc65d228a9ab7bebbc10144c09880280d4a83c73fdf09ac6c3047378e483"
+      },
+      {
+        "path": "ns_persistence/spectral.py",
+        "sha256": "37201c33c531ca2962cc0559636c6a8c10f759a40ddbc94ba4dee75534929708"
+      },
+      {
+        "path": "ns_persistence/triads.py",
+        "sha256": "e5adf901ec348bc09d5f3e117f782afc3170aaa1366d6baa22cb5e43de803911"
+      },
+      {
+        "path": "ns_persistence/types.py",
+        "sha256": "6e834b200ebe584fe85f81b12c5d98ba1e7cee2c6b076e35347a47eceb65f416"
+      }
+    ],
+    "root": "source-snapshot"
+  },
+  "thread_environment": {
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  }
+}

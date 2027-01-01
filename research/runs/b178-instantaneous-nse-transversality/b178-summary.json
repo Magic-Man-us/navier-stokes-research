@@ -1,0 +1,52 @@
+{
+  "schema_version": "b178-instantaneous-nse-transversality-summary-v1",
+  "scope": "instantaneous_nse_transversality_at_b175_root_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_shape_nse_transversality.py",
+      "sha256": "ca1e779431acdd2fea3d79304d62962a775638e1e4a8f90b17afd39e472030e0"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b178-instantaneous-nse-transversality.md",
+      "sha256": "960dd4371b7279742b22c756cc8dd3b565bc3cfbccffec376cb4f50d4a5da545"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b178-instantaneous-nse-transversality/README.md",
+      "sha256": "daedd585614f9b5cdd1d06908c054f50acca88cd6aca21010199a4ca646867fd"
+    },
+    {
+      "role": "direct_verifier_source",
+      "path": "research/runs/b178-instantaneous-nse-transversality/b178-direct-transversality.py",
+      "sha256": "f763c6f367ff2065d7d2be388f698740de5a53ca3fd65ef49dac1bec94835aad"
+    },
+    {
+      "role": "direct_verifier_result",
+      "path": "research/runs/b178-instantaneous-nse-transversality/b178-direct-transversality.json",
+      "sha256": "1e1208737a5962b28ebc39a478f8c29b6ad437f0d7b675e39866092498656827"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b178-instantaneous-nse-transversality/b178-instantaneous-nse-transversality.json",
+      "sha256": "58ada4b35842a8cf92a4104e13fec9718be505008c57294cce8f3728c7d89f98"
+    }
+  ],
+  "mathematical_sha256": "137141e09387b4420ecf852e36bd12c11b14e08ab8a776b42da820d54e7ea22b",
+  "central_sigma_lower": "1/25",
+  "full_matrix_drift": "<27r",
+  "final_transversality_lower": ">1/26",
+  "truth_boundary": {
+    "b175_exact_stationary_shape_root_used": true,
+    "exact_instantaneous_nse_transversality_certified": true,
+    "amplitude_translation_tangency_excluded_at_b175_root": true,
+    "fixed_shape_trajectory_result_from_b177_reproved": false,
+    "short_time_nse_trajectory_control_proved": false,
+    "general_nse_trajectory_excluded": false,
+    "blowup_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_INSTANTANEOUS_NSE_TRANSVERSALITY_ONLY"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "schema_version": "b234-heat-layer-adjoint-scout-v1",
+  "verdict": "RECONNAISSANCE_ONLY",
+  "payload": {
+    "configuration": {
+      "run_label": "extended_ladder",
+      "heat_time": 0.01,
+      "delta": 0.01,
+      "beta": 1e-8,
+      "spectral_value": 2.5,
+      "phase_center": 0.7853981633974483,
+      "sine_terms": 96,
+      "vertical_grids": [
+        4096
+      ],
+      "cutoffs": [
+        {
+          "maximum_y_frequency": 5,
+          "maximum_z_frequency": 32
+        },
+        {
+          "maximum_y_frequency": 6,
+          "maximum_z_frequency": 40
+        },
+        {
+          "maximum_y_frequency": 7,
+          "maximum_z_frequency": 48
+        }
+      ]
+    },
+    "phase": {
+      "heat_time": 0.01,
+      "sine_terms": 96,
+      "mean_fprime_q": -0.0040702538842297825,
+      "normalization_mass": 0.0040702538842297825,
+      "winding_mean": -1.0,
+      "winding_error_from_minus_one": 0.0,
+      "plus_phase_root": 0.2176118123635467,
+      "minus_phase_root": 0.3253816275790896,
+      "plus_r4_at_b_equals_one": 0.0016346355606895234,
+      "minus_r4_at_b_equals_one": 0.00019714623598335,
+      "both_r4_positive_in_binary64": true
+    },
+    "grids": [
+      {
+        "vertical_grid": 4096,
+        "q_odd_symmetry_defect": 2.3592239273284576e-16,
+        "phase_reflection_defect": 3.933621027562342e-14,
+        "coefficient_reality_defect": 2.0935511366651044e-16,
+        "cutoffs": [
+          {
+            "maximum_y_frequency": 5,
+            "maximum_z_frequency": 32,
+            "matrix_dimension": 714,
+            "high_dimension": 706,
+            "smallest_full_singular_value": 4.566626326755182e-9,
+            "smallest_feshbach_singular_value": 4.993887366362169e-9,
+            "high_block_condition_number": 76733.65070375922,
+            "transport_skew_adjoint_defect": 1.736189015472661e-16,
+            "schur_solve_relative_residual": 4.7107390239741535e-14,
+            "aggregate_response_boundary_energy_fraction": 0.029813930137676296,
+            "aggregate_response_y_boundary_energy_fraction": 0.020401895324889542,
+            "aggregate_response_z_boundary_energy_fraction": 0.012112732449770347,
+            "near_null_response_boundary_energy_fraction": 0.10591702776968422,
+            "near_null_response_y_boundary_energy_fraction": 0.10586557600007278,
+            "near_null_response_z_boundary_energy_fraction": 0.00009348996187103425,
+            "change_from_previous_cutoff": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          },
+          {
+            "maximum_y_frequency": 6,
+            "maximum_z_frequency": 40,
+            "matrix_dimension": 1052,
+            "high_dimension": 1044,
+            "smallest_full_singular_value": 8.283865360623971e-8,
+            "smallest_feshbach_singular_value": 8.985714081433358e-8,
+            "high_block_condition_number": 106425.30521607806,
+            "transport_skew_adjoint_defect": 1.8095053444893896e-16,
+            "schur_solve_relative_residual": 5.503550130295638e-13,
+            "aggregate_response_boundary_energy_fraction": 0.11795305602614836,
+            "aggregate_response_y_boundary_energy_fraction": 0.11450782632410915,
+            "aggregate_response_z_boundary_energy_fraction": 0.00348916439928785,
+            "near_null_response_boundary_energy_fraction": 0.04139064420119849,
+            "near_null_response_y_boundary_energy_fraction": 0.03280338960567373,
+            "near_null_response_z_boundary_energy_fraction": 0.008749416833966735,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 0.9543334314091199
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          },
+          {
+            "maximum_y_frequency": 7,
+            "maximum_z_frequency": 48,
+            "matrix_dimension": 1454,
+            "high_dimension": 1446,
+            "smallest_full_singular_value": 2.441819114155545e-9,
+            "smallest_feshbach_singular_value": 2.697385284233486e-9,
+            "high_block_condition_number": 117980.94627953832,
+            "transport_skew_adjoint_defect": 1.9272826155522618e-16,
+            "schur_solve_relative_residual": 5.058852736290731e-14,
+            "aggregate_response_boundary_energy_fraction": 0.02675551103768852,
+            "aggregate_response_y_boundary_energy_fraction": 0.02418953921883998,
+            "aggregate_response_z_boundary_energy_fraction": 0.0036743027790238285,
+            "near_null_response_boundary_energy_fraction": 0.02704166765638852,
+            "near_null_response_y_boundary_energy_fraction": 0.026973100944580757,
+            "near_null_response_z_boundary_energy_fraction": 0.00006925690760725749,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 37.90235401942986
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          }
+        ]
+      }
+    ],
+    "truth": {
+      "explicit_periodic_heat_kernel_profile_used": true,
+      "exact_b218_compact_layer_used": false,
+      "b227_compact_layer_theorem_applied": false,
+      "binary64_used": true,
+      "outward_interval_arithmetic_used": false,
+      "infinite_fourier_tail_bound_certified": false,
+      "full_feshbach_residual_certified": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "744b5cbc492e3babbda24de4d03b9692c970f531b0ea3e76fd7fc23c0618ea6e"
+}

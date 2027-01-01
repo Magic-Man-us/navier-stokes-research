@@ -1,0 +1,13 @@
+{
+  "schema_version": "b168-directed-resource-measurements-v1",
+  "host_observation_not_mathematical_premise": true,
+  "compiler": "g++ 13.3.0",
+  "release_flags": "-std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wconversion -Werror",
+  "release_wall_seconds": 2.74,
+  "release_maximum_rss_kib": 4096,
+  "debug_flags": "-std=c++20 -O0 -g -fsanitize=undefined -fno-sanitize-recover=all -Wall -Wextra -Wconversion -Werror",
+  "debug_wall_seconds": 26.69,
+  "debug_maximum_rss_kib": 4264,
+  "release_debug_output_identical": true,
+  "release_debug_output_sha256": "72c9d1d6698d467c03578c30310685e4a1a384c0fcad72e5433c294ef7fae280"
+}

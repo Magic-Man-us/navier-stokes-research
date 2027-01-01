@@ -1,0 +1,188 @@
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+
+import b164_radial_newton_preflight as base
+import b166_nested_radial_newton as nested
+
+
+type Mode = tuple[int, int, int]
+type Field = dict[Mode, np.ndarray]
+
+VOLUME = (2.0 * math.pi) ** 3
+SQRT_VOLUME = math.sqrt(VOLUME)
+PARAMETERS_PATH = Path("/tmp/b166_rho16_parameters.json")
+MATRIX_PATH = Path("/tmp/b167_rho12_hessian.npy")
+
+
+def negative(mode: Mode) -> Mode:
+    return -mode[0], -mode[1], -mode[2]
+
+
+def subtract(left: Mode, right: Mode) -> Mode:
+    return left[0] - right[0], left[1] - right[1], left[2] - right[2]
+
+
+def curl(mode: Mode, value: np.ndarray) -> np.ndarray:
+    return 1j * np.cross(np.asarray(mode, dtype=np.float64), value)
+
+
+def project(mode: Mode, value: np.ndarray) -> np.ndarray:
+    square = float(sum(component * component for component in mode))
+    if square == 0.0:
+        return value
+    wave = np.asarray(mode, dtype=np.float64)
+    return value - wave * np.dot(wave, value) / square
+
+
+def enstrophy_inner(left: Field, right: Field) -> float:
+    total = 0.0j
+    for mode, left_value in left.items():
+        right_value = right.get(mode)
+        if right_value is not None:
+            total += np.vdot(curl(mode, left_value), curl(mode, right_value))
+    return float((VOLUME * total).real)
+
+
+def nonlinear_at(field: Field, targets: set[Mode]) -> Field:
+    result: Field = {}
+    for target in targets:
+        value = np.zeros(3, dtype=np.complex128)
+        for left_mode, left_value in field.items():
+            right_mode = subtract(target, left_mode)
+            right_value = field.get(right_mode)
+            if right_value is not None:
+                value += np.cross(left_value, curl(right_mode, right_value))
+        result[target] = project(target, value)
+    return result
+
+
+def linearized_at(field: Field, direction: Field, targets: set[Mode]) -> Field:
+    result: Field = {}
+    for target in targets:
+        value = np.zeros(3, dtype=np.complex128)
+        for direction_mode, direction_value in direction.items():
+            field_mode = subtract(target, direction_mode)
+            field_value = field.get(field_mode)
+            if field_value is not None:
+                value += np.cross(direction_value, curl(field_mode, field_value))
+                value += np.cross(field_value, curl(direction_mode, direction_value))
+        result[target] = project(target, value)
+    return result
+
+
+def center_field(parameters: np.ndarray) -> Field:
+    field: Field = {}
+    for index, mode in enumerate(base.LOW_SUPPORT):
+        first, second = base.TRANSVERSE_BASES[index]
+        offset = 4 * index
+        coefficient = (
+            complex(parameters[offset], parameters[offset + 1]) * first
+            + complex(parameters[offset + 2], parameters[offset + 3]) * second
+        ) / SQRT_VOLUME
+        field[mode] = coefficient
+        field[negative(mode)] = np.conjugate(coefficient)
+    return field
+
+
+def direction_field(coordinate: int) -> Field:
+    mode_index, component = divmod(coordinate, 4)
+    mode = base.LOW_SUPPORT[mode_index]
+    basis = base.TRANSVERSE_BASES[mode_index][component // 2]
+    phase = 1.0 if component % 2 == 0 else 1.0j
+    coefficient = phase * basis / (base.LOW_WEIGHTS[coordinate] * SQRT_VOLUME)
+    return {mode: coefficient, negative(mode): np.conjugate(coefficient)}
+
+
+def stretching_derivative(center: Field, direction: Field) -> float:
+    first = enstrophy_inner(direction, nonlinear_at(center, set(direction)))
+    second = enstrophy_inner(center, linearized_at(center, direction, set(center)))
+    return first + second
+
+
+def stretching_second(center: Field, left: Field, right: Field) -> float:
+    first = enstrophy_inner(left, linearized_at(center, right, set(left)))
+    second = enstrophy_inner(right, linearized_at(center, left, set(right)))
+    third = enstrophy_inner(center, linearized_at(left, right, set(center)))
+    return first + second + third
+
+
+def lambda_field(field: Field) -> Field:
+    return {
+        mode: sum(component * component for component in mode) * value
+        for mode, value in field.items()
+    }
+
+
+def main() -> None:
+    nested.configure(12, 40, 40)
+    source = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    rows = {
+        mode: source[4 * index : 4 * index + 4]
+        for index, mode in enumerate(nested.support(16))
+    }
+    parameters = base._normalized_parameters(
+        np.concatenate([rows[mode] for mode in base.LOW_SUPPORT])
+    )
+    center = center_field(parameters)
+    shape = base.RawShapeOperator(base.spectral(40, 12), parameters)
+    matrix = np.load(MATRIX_PATH, mmap_mode="r")
+    rng = np.random.default_rng(16781)
+    pairs = [(0, 0), (4, 4), (100, 100), (1000, 1000)]
+    pairs.extend(
+        (int(left), int(right))
+        for left, right in rng.integers(0, parameters.size, size=(16, 2))
+    )
+    derivatives: dict[int, float] = {}
+    directions: dict[int, Field] = {}
+    rows_out: list[dict[str, float | int]] = []
+    for left_index, right_index in pairs:
+        left = directions.setdefault(left_index, direction_field(left_index))
+        right = directions.setdefault(right_index, direction_field(right_index))
+        ds_left = derivatives.setdefault(left_index, stretching_derivative(center, left))
+        ds_right = derivatives.setdefault(right_index, stretching_derivative(center, right))
+        d2s = stretching_second(center, left, right)
+        de_left = enstrophy_inner(center, left)
+        de_right = enstrophy_inner(center, right)
+        d2e = enstrophy_inner(left, right)
+        dd_left = 2.0 * enstrophy_inner(left, lambda_field(center))
+        dd_right = 2.0 * enstrophy_inner(right, lambda_field(center))
+        d2d = 2.0 * enstrophy_inner(left, lambda_field(right))
+        direct = (
+            4.0 * (d2s / shape.s - ds_left * ds_right / shape.s**2)
+            - 3.0 * (d2e / shape.e - de_left * de_right / shape.e**2)
+            - 3.0 * (d2d / shape.d - dd_left * dd_right / shape.d**2)
+        )
+        frozen = float(matrix[left_index, right_index])
+        rows_out.append(
+            {
+                "left": left_index,
+                "right": right_index,
+                "direct": direct,
+                "frozen": frozen,
+                "absolute_error": abs(direct - frozen),
+            }
+        )
+    print(
+        json.dumps(
+            {
+                "scope": "selected_floating_entry_comparison_no_interval_enclosure",
+                "rows": rows_out,
+                "maximum_absolute_error": max(
+                    float(row["absolute_error"]) for row in rows_out
+                ),
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

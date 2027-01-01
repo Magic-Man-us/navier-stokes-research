@@ -1,0 +1,128 @@
+{
+  "schema_version": "b173-exact-low-collar-input-v1",
+  "low_radius": 12,
+  "head_radius": 6,
+  "collar_radius": 24,
+  "low_representatives": 3561,
+  "head_representatives": 447,
+  "collar_representatives": 25312,
+  "low_ambient_coordinates": 14244,
+  "low_free_coordinates": 14240,
+  "collar_coordinates": 101248,
+  "fixed_scale": 4503599627370496,
+  "bound_scale": 1152921504606846976,
+  "semantic_fixed_coordinates": [
+    {
+      "mode": [
+        0,
+        0,
+        1
+      ],
+      "component": 0,
+      "rho12_coordinate": 0
+    },
+    {
+      "mode": [
+        0,
+        1,
+        0
+      ],
+      "component": 2,
+      "rho12_coordinate": 90
+    },
+    {
+      "mode": [
+        1,
+        0,
+        0
+      ],
+      "component": 1,
+      "rho12_coordinate": 1745
+    },
+    {
+      "mode": [
+        1,
+        0,
+        0
+      ],
+      "component": 0,
+      "rho12_coordinate": 1744
+    }
+  ],
+  "dependencies": [
+    {
+      "role": "b168_summary",
+      "path": "research/runs/b168-directed-tail/b168-summary.json",
+      "sha256": "e037d8f80f26aec92f653fd873d9a6278d67b84ff9be58dff7ec936db94fb90e"
+    },
+    {
+      "role": "b168_certificate",
+      "path": "research/runs/b168-directed-tail/b168-directed-tail-multiplier.json",
+      "sha256": "435f5672483dcd7c137bdcb84d755cb92cc0ea8dba402b5cc6fad128f73bb3f7"
+    },
+    {
+      "role": "b170_summary",
+      "path": "research/runs/b170-canonical-center/b170-summary.json",
+      "sha256": "51bcae41757fca29ea64b94ff4cd972fd72f6945e3040307c7fcc2f8bdfe28a8"
+    },
+    {
+      "role": "b170_certificate",
+      "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+      "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+    },
+    {
+      "role": "b172_python_source",
+      "path": "src/ns_persistence/certification/stationary_low_block.py",
+      "sha256": "ef668240294471e326d0c90b863b07459f18eee60f249c8545609ce40eb2cae4"
+    },
+    {
+      "role": "b172_cpp_source",
+      "path": "research/runs/b172-exact-low-block/b172-direct-low-block.cpp",
+      "sha256": "b29f775fb77157674782cadc3c7206b2956f8399b98c02dd1940fe2df6bb550a"
+    },
+    {
+      "role": "b172_certificate",
+      "path": "research/runs/b172-exact-low-block/b172-exact-low-block-coercivity.json",
+      "sha256": "ffdd4a71f83ce854ab0ce4b321bcd7d690ff6c7c6a110e7743a19d55c2a99251"
+    },
+    {
+      "role": "b172_summary",
+      "path": "research/runs/b172-exact-low-block/b172-summary.json",
+      "sha256": "4456a7d9cad37a2d2bd3a14bcec06c0fea17ace9d4220fe5c728505d926c89ed"
+    },
+    {
+      "role": "b174_python_source",
+      "path": "src/ns_persistence/certification/stationary_tail_coercivity.py",
+      "sha256": "a6baa3abb509fc0850180b0a6b61c4558e4f14e14c67d021f74dc13971eb7a50"
+    },
+    {
+      "role": "b174_certificate",
+      "path": "research/runs/b174-exact-tail-coercivity/b174-exact-tail-coercivity.json",
+      "sha256": "d6e4fa060bb8d0657f7e09cf665e3f5fcf09513fca590fd7b43657e3366ca405"
+    },
+    {
+      "role": "b174_summary",
+      "path": "research/runs/b174-exact-tail-coercivity/b174-summary.json",
+      "sha256": "98866419ab9eb64b9929c80e30eedb0ebb0252795dfb53223e8b3667433563d4"
+    },
+    {
+      "role": "b172_center_table",
+      "path": "research/runs/b172-exact-low-block/b172-fixed-center.txt",
+      "sha256": "407e68edc98dc936d45a02de690592b8d4d3c60d11fe1ca49e0029e09655bb24"
+    },
+    {
+      "role": "b172_low_direction_table",
+      "path": "research/runs/b172-exact-low-block/b172-fixed-directions.txt",
+      "sha256": "e35be72a06b73cf08885bd4ad457f4d7f24033534a4ec3e2c9bd157dafc67a3e"
+    },
+    {
+      "role": "b172_scalar_table",
+      "path": "research/runs/b172-exact-low-block/b172-fixed-scalars.txt",
+      "sha256": "d57598b11da06c7c2eca74edce154ebb8199d22ced9d51814647b0b259814790"
+    }
+  ],
+  "collar_direction_table_path": "research/runs/b173-exact-low-collar/b173-fixed-collar-directions.txt",
+  "collar_direction_table_sha256": "7266dea6bab2b15d18a87e90e244d5c14666688ac93de1a686b5f0cda6545f5c",
+  "low_support_sha256": "2335f2ab3d4010548f4f1a857d2a820262ea64819c26771e862e7b9de7578796",
+  "collar_support_sha256": "6eadf117f18466e1a9f7e065bda6d2d762c6eb263f8f16ce927d40bb6993cdfa"
+}

@@ -1,0 +1,71 @@
+{
+  "schema_version": "pressure-riccati-dangerous-subquadratic-storage-no-go-summary-v1",
+  "scope": "dangerous_region_subquadratic_endpoint_storage_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_riccati_dangerous_subquadratic_storage_no_go.py",
+      "sha256": "1eaace4c848ea28047177ef1ba54780a5eb5b5463ef9bead31b7d4c3512afe32"
+    },
+    {
+      "role": "source_certificate",
+      "path": "research/runs/pressure-riccati-kinetic-storage-no-go/pressure-riccati-kinetic-storage-no-go.json",
+      "sha256": "4ededfe2ad02206c0285abd911bdf03c9d03451c2aba711ca54395d130221d0a"
+    },
+    {
+      "role": "source_summary",
+      "path": "research/runs/pressure-riccati-kinetic-storage-no-go/pressure-riccati-kinetic-storage-no-go-summary.json",
+      "sha256": "b85fc28c3e6b9c0f9116a8eb6f95f85e6b99dd2ebade04091103cf871097e545"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-riccati-dangerous-subquadratic-storage-no-go.md",
+      "sha256": "464dfef6eb24964b6c5924ca396a487173efb87bb8efd75c8139214ba9ed9b6a"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-riccati-dangerous-subquadratic-storage-no-go.md",
+      "sha256": "c971b5b3a8a3fa2c5aa649a24ca26526940a5e5406c7bf0810b17bcee1597efc"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-riccati-dangerous-subquadratic-storage-no-go/README.md",
+      "sha256": "23a75d8e9a8bc5d111f3aca7219a665bb33f39cee52bc2868224293bd60ed840"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-riccati-dangerous-subquadratic-storage-no-go/pressure-riccati-dangerous-subquadratic-storage-no-go.json",
+      "sha256": "1aecaf04c14ca6dd7c0600c20d301d5a572a1d136a6055ec55a60a78b3f78e98"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_riccati_dangerous_subquadratic_storage_no_go.py",
+      "sha256": "9e31455df318dafe1df9d4b5ff6b2fa4a96275201496c2221c424e8ceb747a87"
+    }
+  ],
+  "mathematical_sha256": "5997e9794f4f7f745db848afce2b0b8911c0e7fe546c71a7caed8ed91f41f077",
+  "conclusion": "for_theta<201_the_dangerous_region_bound_cannot_be_repaired_by_any_fixed_endpoint_storage_with_subquadratic_L2_ball_envelope",
+  "next_gate": "quadratic_or_derivative_sensitive_storage_and_true_pressure_Tao_filter",
+  "truth_boundary": {
+    "exact_same_torus_joint_covariance_certified": true,
+    "exact_positive_source_signs_certified": true,
+    "fixed_eta_local_continuity_explicit": true,
+    "true_three_dimensional_periodic_trajectory": true,
+    "dangerous_region_subquadratic_storage_refuted": true,
+    "arbitrary_quadratic_storage_refuted": false,
+    "superquadratic_storage_refuted": false,
+    "derivative_sensitive_storage_refuted": false,
+    "frequency_dependent_storage_refuted": false,
+    "history_term_refuted": false,
+    "threshold_equality_refuted": false,
+    "theta_at_least_201_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "continuation_norm_controlled": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "DANGEROUS_REGION_SUBQUADRATIC_STORAGE_NO_GO_ONLY"
+  }
+}

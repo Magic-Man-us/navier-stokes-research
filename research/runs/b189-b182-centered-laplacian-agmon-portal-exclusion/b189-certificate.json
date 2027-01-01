@@ -1,0 +1,133 @@
+{
+  "source": {
+    "sealed_b187_commit": "9d816efabed07f345d2073cc1f898984cfda44ed",
+    "sealed_b187_tag": "breakthrough-187-b182-near-saturation-portal",
+    "b187_mathematical_sha256": "c139e419d8bd5d610582958378ad23f9c6ca5c8bdc9dec27955b1f43dac061ed",
+    "b187_summary_verified": true,
+    "b187_certificate_parsed": true,
+    "dependencies": [
+      {
+        "role": "b187_source",
+        "path": "src/ns_persistence/certification/b182_near_saturation_portal.py",
+        "sha256": "2d20cfcf8268293bf9880ff026e00fb0a3ce7602cdac709dab7f015fbdbbb651"
+      },
+      {
+        "role": "b187_certificate",
+        "path": "research/runs/b187-b182-near-saturation-portal/b187-certificate.json",
+        "sha256": "5944000439d14318b2c7b5b400d1526a891fdf58d70e09e4771cef4d5cad1fa2"
+      },
+      {
+        "role": "b187_summary",
+        "path": "research/runs/b187-b182-near-saturation-portal/b187-summary.json",
+        "sha256": "472d310666993148ff92b5d8b70c16fc45937e6c05f966b60ed0d45531458d95"
+      }
+    ]
+  },
+  "agmon_lemma": {
+    "primary_source_vendored_locally": false,
+    "primary_source": "Lu_Lu_and_Charles_R_Doering_Limits_on_Enstrophy_Growth_Appendix_A_A7_A14",
+    "primary_source_doi": "10.1512/iumj.2008.57.3716",
+    "published_source_scope": "scalar_periodic_Agmon_estimate_A7_A14",
+    "input_status": "published_scalar_estimate_with_local_fixed_direction_vector_extension",
+    "fixed_direction_extension": "for_each_x_choose_fixed_e=u(x)/abs(u(x));_scalar_component_norms_are_bounded_by_vector_norms;_no_sqrt_3_loss",
+    "nonlinear_convention": "A=-Delta_and_N=-P[(u_dot_grad)u]",
+    "centered_identity": "S=<Au,N>=<(A-E/H)u,N>",
+    "centered_variance": "D-2*E^2/H>=0_implies_x>=E/H",
+    "normalized_conclusion": "Lambda^2<=(1-(E/H)/x)_with_x=D/(2E)_and_Lambda=abs(S)/((2^(5/4)/pi)*E^(3/4)*D^(3/4))"
+  },
+  "portal_input": {
+    "inherited_portal": "F=0_and_0<=sigma<1/3_and_theta>19/20",
+    "enstrophy_ratio": "rho=E/nu^2=(E_ref/nu^2)*exp(sigma)",
+    "positive_production": "theta>19/20_implies_E_prime>0",
+    "cubic_x_bound": "E_prime>0_implies_x<16*rho^2/pi^4"
+  },
+  "exact_comparisons": {
+    "reference_coarse_upper": {
+      "numerator": 1003,
+      "denominator": 250
+    },
+    "exponential_upper": {
+      "numerator": 67,
+      "denominator": 48
+    },
+    "portal_rho_upper": {
+      "numerator": 67201,
+      "denominator": 12000
+    },
+    "rho_coarse_upper": {
+      "numerator": 6,
+      "denominator": 1
+    },
+    "pi_coarse_lower": {
+      "numerator": 3,
+      "denominator": 1
+    },
+    "x_upper": {
+      "numerator": 64,
+      "denominator": 9
+    },
+    "lambda_squared_upper": {
+      "numerator": 55,
+      "denominator": 64
+    },
+    "lambda_fourth_upper": {
+      "numerator": 3025,
+      "denominator": 4096
+    },
+    "portal_theta_lower": {
+      "numerator": 19,
+      "denominator": 20
+    },
+    "rho_comparison": "(1003/250)*(67/48)=67201/12000<6",
+    "x_comparison": "x<16*rho^2/pi^4<16*6^2/3^4=64/9",
+    "centered_comparison": "Lambda^2<=1-(E/H)/x<=1-1/x<55/64",
+    "fourth_power_comparison": "Lambda^4<(55/64)^2=3025/4096<19/20"
+  },
+  "young_calculus": {
+    "inequality": "theta<=4*Lambda*q^(3/4)-3*q_for_q>0",
+    "derivative": "d/dq=3*Lambda*q^(-1/4)-3",
+    "optimizer": "q=Lambda^4_for_Lambda>0",
+    "zero_case": "Lambda=0_has_supremum_0_as_q_downarrow_0",
+    "supremum": "sup_q>0(4*Lambda*q^(3/4)-3*q)=Lambda^4"
+  },
+  "direct_sign_barrier": {
+    "portal_rho_squared_upper": {
+      "numerator": 4515974401,
+      "denominator": 144000000
+    },
+    "rational_intermediate": {
+      "numerator": 2187,
+      "denominator": 64
+    },
+    "minimum": {
+      "numerator": 27,
+      "denominator": 4
+    },
+    "definitions": "alpha=E/H_t=x/alpha_p=E*H/nu^4=rho^2/alpha",
+    "centered_domain": "t>1_from_D-2*E^2/H>0_when_E_prime>0",
+    "positive_production_envelope": "E_prime>0_implies_p>(pi^4/16)*t^3/(t-1)^2",
+    "calculus": "t^3/(t-1)^2>=27/4_for_t>1_with_minimum_at_t=3",
+    "portal_upper": "p<=rho^2<(67201/12000)^2<2187/64",
+    "pi_lower": "pi>3_implies_27*pi^4/64>2187/64",
+    "contradiction": "p>27*pi^4/64>2187/64>p"
+  },
+  "conclusion": {
+    "contradiction": "theta>19/20_and_theta<=Lambda^4<3025/4096<19/20",
+    "conclusion": "no_smooth_B182_preimage_exists",
+    "quantifier": "every_assumed_smooth_mean_zero_unforced_periodic_3D_NSE_B182_preimage_has_the_B187_portal_and_is_excluded"
+  },
+  "truth": {
+    "b187_portal_verified": true,
+    "centered_laplacian_identity_certified": true,
+    "exact_rational_comparisons_certified": true,
+    "direct_centered_sign_barrier_certified": true,
+    "cited_vector_agmon_lemma_reproved_from_primary_source": false,
+    "smooth_b182_preimage_excluded": true,
+    "arbitrary_smooth_nse_trajectory_excluded": false,
+    "arbitrary_continuation_or_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B182_SMOOTH_PREIMAGE_EXCLUSION_CONDITIONAL_ON_CITED_AGMON_LEMMA"
+  },
+  "schema_version": "b189-b182-centered-laplacian-agmon-portal-exclusion-v1",
+  "mathematical_sha256": "f9756471f74dd6c24fc19838586a5f0f19b4d43395546a97206a13b53bfc8424"
+}

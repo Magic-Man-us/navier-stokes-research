@@ -1,0 +1,104 @@
+{
+  "cap_refinement": {
+    "absolute_phi_drift": 1.2577115777746275e-19,
+    "original_b3_phi": 6.664363796528048e-09,
+    "relative_improvement_over_b3": 8.783422683340185e-05,
+    "relative_phi_drift": 1.8870535219100674e-11
+  },
+  "cap_rows": [
+    {
+      "dissipation_D": 1.394586045874396,
+      "grid": 20,
+      "phi_normalized": 6.664949155643681e-09,
+      "result_file": "b165-cap-n20.json",
+      "stretching_S": 0.011595332233331744,
+      "termination": "line_search_failure"
+    },
+    {
+      "dissipation_D": 1.3945860458744281,
+      "grid": 26,
+      "phi_normalized": 6.664949155769452e-09,
+      "result_file": "b165-cap-n26.json",
+      "stretching_S": 0.011595332233386645,
+      "termination": "line_search_failure"
+    }
+  ],
+  "discriminator": {
+    "best_euclidean_lower_candidate": 3.608556564884896e-09,
+    "best_finite_cap_phi": 6.664949155769452e-09,
+    "candidate_gap": 3.0563925908845565e-09,
+    "cap_to_euclidean_candidate_ratio": 1.846984808448485,
+    "euclidean_candidate_fraction_of_cap": 0.5414229697103063
+  },
+  "euclidean_lower_candidates": [
+    {
+      "d_normalized": 3.0703249772343075,
+      "grid": 48,
+      "phi_lower_candidate": 2.910655779814292e-09,
+      "physical_spacing": 0.5235987755982988,
+      "real_transverse_dof": 59580,
+      "result_file": "b165-euclid-8pi-n48.json",
+      "retained_signed_lattice_modes": 29790,
+      "side_multiple_2pi": 4,
+      "termination": "iteration_budget"
+    },
+    {
+      "d_normalized": 4.747584072956981,
+      "grid": 64,
+      "phi_lower_candidate": 3.352413378275269e-09,
+      "physical_spacing": 0.39269908169872414,
+      "real_transverse_dof": 159012,
+      "result_file": "b165-euclid-8pi-n64.json",
+      "retained_signed_lattice_modes": 79506,
+      "side_multiple_2pi": 4,
+      "termination": "iteration_budget"
+    },
+    {
+      "d_normalized": 6.0476439434492235,
+      "grid": 80,
+      "phi_lower_candidate": 3.520409783947117e-09,
+      "physical_spacing": 0.3141592653589793,
+      "real_transverse_dof": 297752,
+      "result_file": "b165-euclid-8pi-n80.json",
+      "retained_signed_lattice_modes": 148876,
+      "side_multiple_2pi": 4,
+      "termination": "iteration_budget"
+    },
+    {
+      "d_normalized": 6.697432898112434,
+      "grid": 96,
+      "phi_lower_candidate": 3.608556564884896e-09,
+      "physical_spacing": 0.2617993877991494,
+      "real_transverse_dof": 500092,
+      "result_file": "b165-euclid-8pi-n96.json",
+      "retained_signed_lattice_modes": 250046,
+      "side_multiple_2pi": 4,
+      "termination": "iteration_budget"
+    }
+  ],
+  "matched_spacing_box_check": {
+    "absolute_phi_drift": 7.678687328332347e-11,
+    "base_result_file": "b165-euclid-8pi-n64.json",
+    "comparison_result_file": "b165-euclid-10pi-n80.json",
+    "physical_spacing": 0.39269908169872414,
+    "relative_phi_drift": 0.022904953721079695
+  },
+  "method": {
+    "deterministic_seed": 165,
+    "driver_sha256": "0f005e3a5ce17633bba39d3e30b2ecfe0e7a6432f260d94b809ade9baddec188",
+    "one_thread_blas": true,
+    "static_variational_search": true,
+    "strict_mask_semantics": "abs(k_i)<N/3 componentwise",
+    "time_integrator_applicable": false
+  },
+  "schema_version": "b165-global-sign-preflight-v1",
+  "scope": "floating_deterministic_reconnaissance_no_proof",
+  "truth_boundary": {
+    "continuum_convergence_proved": false,
+    "euclidean_upper_bound_proved": false,
+    "euclidean_values_are": "floating_lower_bound_candidates_only",
+    "finite_cap_global_maximum_proved": false,
+    "proof_claim": false,
+    "strict_excess_proved": false
+  }
+}

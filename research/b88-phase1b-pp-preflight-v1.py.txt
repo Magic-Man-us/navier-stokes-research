@@ -1,0 +1,443 @@
+# ruff: noqa: N818, S105, S108
+
+from __future__ import annotations
+
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import resource
+import signal
+import sys
+import time
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated, Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+type ByteCount = Annotated[int, Field(ge=0)]
+type PositiveInteger = Annotated[int, Field(gt=0)]
+type NonnegativeInteger = Annotated[int, Field(ge=0)]
+type NonnegativeFloat = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+type Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+type Mode = tuple[int, int, int]
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+PROMOTED_PHASE1A_PATH = REPOSITORY_ROOT / "research/b88-transformed-fft-preflight.py.txt"
+SCRIPT_PATH = Path("/tmp/b88_phase1b_pp_preflight.py")
+EXPECTED_PHASE1A_DIGEST = "d1350bfc9034fe68b408bdbadc2bc3588a6f7050ad65c4106315f48305f64889"
+EXPECTED_LAUNCH_SOURCE_DIGEST = "18cb6a487320955c73d16ecd0ba9608d283339e149360638afd768b6f01a0c3d"
+EXPECTED_EXACT_SOURCE_DIGEST = "a95aacb3357e51a0d394601410bee3224891af18b7b71b346b98878e24530346"
+ALLOWED_HORIZONTAL_SIZES = (3_200, 4_096)
+EXPECTED_ARGUMENT_COUNT = 2
+VERTICAL_SIZE = 1
+FFT_WORKERS = 32
+WALL_LIMIT_SECONDS = 30 * 60
+RSS_CAP_BYTES = 64 * 2**30
+EXPECTED_P_SUPPORT = 40
+EXPECTED_P_EXTENTS = (754, 754, 0)
+EXPECTED_PP_SUPPORT = 462
+EXPECTED_OLD_RETAINED_PP_SUPPORT = 382
+EXPECTED_OLD_OMITTED_PP_SUPPORT = 80
+PHASE1A_HORIZONTAL_CUTOFF = 768
+PHASE1A_VERTICAL_CUTOFF = 8
+EXPECTED_FULL_LAUNCH_SUPPORT = 44
+SCHEMA_VERSION = "b88-phase1b-pp-preflight-v1"
+
+
+class TerminalStatus(StrEnum):
+    BUDGET_FAILURE = "BudgetFailure"
+    KERNEL_MISMATCH = "KernelMismatch"
+    KERNEL_PASS = "KernelPass"
+
+
+class BudgetFailure(RuntimeError):
+    pass
+
+
+class KernelMismatch(RuntimeError):
+    pass
+
+
+class FrozenModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+
+class FrozenConfiguration(FrozenModel):
+    horizontal_size: Literal[3200, 4096]
+    vertical_size: Literal[1]
+    horizontal_strict_cutoff_exclusive: PositiveInteger
+    strict_mask_rule: Literal["3*abs(a)<N and 3*abs(b)<N and m=0"]
+    dtype: Literal["complex128/binary64"]
+    scipy_fft_workers: Annotated[int, Field(ge=1, le=32)]
+    wall_limit_seconds: Literal[1800]
+    rss_cap_bytes: Literal[68719476736]
+    expected_p_support: Literal[40]
+    expected_pp_support: Literal[462]
+    expected_old_omitted_pp_support: Literal[80]
+    fft_nonlinear_evaluations: Literal[1]
+    exact_reference_evaluations: Literal[1]
+
+    @model_validator(mode="after")
+    def cutoff_is_exact(self) -> Self:
+        expected = (self.horizontal_size + 2) // 3
+        if self.horizontal_strict_cutoff_exclusive != expected:
+            raise ValueError("exclusive integer cutoff is not equivalent to strict N/3")
+        return self
+
+
+class SplitLedger(FrozenModel):
+    full_launch_support: Literal[44]
+    p_support: Literal[40]
+    pp_support: Literal[462]
+    pp_inside_current_strict_mask: Literal[462]
+    pp_inside_old_phase1a_mask: Literal[382]
+    pp_omitted_by_old_phase1a_mask: Literal[80]
+    p_only_kz_zero: Literal[True]
+    pp_only_kz_zero: Literal[True]
+    p_digest: Digest
+    pp_digest: Digest
+    old_omitted_pp_digest: Digest
+
+
+class SourceLedger(FrozenModel):
+    promoted_phase1a_digest: Digest
+    launch_source_digest: Digest
+    exact_source_digest: Digest
+    script_digest: Digest
+
+
+class ResourceLedger(FrozenModel):
+    wall_seconds: NonnegativeFloat
+    maximum_rss_kib: PositiveInteger
+    memory_available_before_bytes: PositiveInteger
+    process_swap_before_kib: NonnegativeInteger
+    process_swap_final_kib: NonnegativeInteger
+    fft_workers: Literal[32]
+
+
+class KernelPassRecord(FrozenModel):
+    schema_version: Literal["b88-phase1b-pp-preflight-v1"]
+    status: Literal[TerminalStatus.KERNEL_PASS]
+    configuration: FrozenConfiguration
+    budget: object
+    split: SplitLedger
+    integrity: object
+    metrics: object
+    sources: SourceLedger
+    resources: ResourceLedger
+
+    @model_validator(mode="after")
+    def resource_gates_close(self) -> Self:
+        if self.resources.maximum_rss_kib * 1_024 > self.configuration.rss_cap_bytes:
+            raise ValueError("actual maximum RSS exceeds the frozen cap")
+        if self.resources.wall_seconds > self.configuration.wall_limit_seconds:
+            raise ValueError("actual wall time exceeds the frozen cap")
+        if self.resources.process_swap_before_kib != 0:
+            raise ValueError("the process had swap before allocation")
+        if self.resources.process_swap_final_kib != 0:
+            raise ValueError("the process used swap")
+        return self
+
+
+class FailureRecord(FrozenModel):
+    schema_version: Literal["b88-phase1b-pp-preflight-v1"]
+    status: Literal[TerminalStatus.BUDGET_FAILURE, TerminalStatus.KERNEL_MISMATCH]
+    reason: str
+    configuration: FrozenConfiguration
+    budget: object
+    sources: SourceLedger
+    resources: ResourceLedger
+
+
+def emit(stage: str, **values: object) -> None:
+    sys.stdout.write(json.dumps({"stage": stage, **values}, sort_keys=True) + "\n")
+    sys.stdout.flush()
+
+
+def sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_promoted_phase1a() -> object:
+    observed = sha256_path(PROMOTED_PHASE1A_PATH)
+    if observed != EXPECTED_PHASE1A_DIGEST:
+        raise KernelMismatch(f"promoted Phase 1A source digest changed: observed {observed}")
+    loader = importlib.machinery.SourceFileLoader(
+        "b88_promoted_phase1a_pp_runtime", str(PROMOTED_PHASE1A_PATH)
+    )
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    if spec is None:
+        raise KernelMismatch("could not create a loader spec for promoted Phase 1A")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[loader.name] = module
+    loader.exec_module(module)
+    return module
+
+
+def parse_horizontal_size() -> Literal[3200, 4096]:
+    if len(sys.argv) != EXPECTED_ARGUMENT_COUNT or sys.argv[1] not in {
+        "3200",
+        "4096",
+    }:
+        raise KernelMismatch("usage: b88_phase1b_pp_preflight.py {3200|4096}")
+    return 3_200 if sys.argv[1] == "3200" else 4_096
+
+
+def memory_available_bytes() -> int:
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) * 1_024
+    raise BudgetFailure("MemAvailable was absent from /proc/meminfo")
+
+
+def maximum_rss_kib() -> int:
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+
+
+def process_swap_kib() -> int:
+    for line in Path("/proc/self/status").read_text().splitlines():
+        if line.startswith("VmSwap:"):
+            return int(line.split()[1])
+    raise BudgetFailure("VmSwap was absent from /proc/self/status")
+
+
+def source_ledger() -> SourceLedger:
+    launch_path = REPOSITORY_ROOT / "tests/test_b56_attenuated_two_scale_launch.py"
+    exact_path = REPOSITORY_ROOT / "tests/test_finite_support_clean_edge_obstruction.py"
+    ledger = SourceLedger(
+        promoted_phase1a_digest=sha256_path(PROMOTED_PHASE1A_PATH),
+        launch_source_digest=sha256_path(launch_path),
+        exact_source_digest=sha256_path(exact_path),
+        script_digest=sha256_path(SCRIPT_PATH),
+    )
+    if ledger.promoted_phase1a_digest != EXPECTED_PHASE1A_DIGEST:
+        raise KernelMismatch("promoted Phase 1A source lock failed")
+    if ledger.launch_source_digest != EXPECTED_LAUNCH_SOURCE_DIGEST:
+        raise KernelMismatch("launch source lock failed")
+    if ledger.exact_source_digest != EXPECTED_EXACT_SOURCE_DIGEST:
+        raise KernelMismatch("exact convolution source lock failed")
+    return ledger
+
+
+def configure_phase1a(module: object, horizontal_size: int) -> None:
+    exclusive_cutoff = (horizontal_size + 2) // 3
+    module.SCRIPT_PATH = SCRIPT_PATH
+    module.HORIZONTAL_SIZE = horizontal_size
+    module.VERTICAL_SIZE = VERTICAL_SIZE
+    module.HORIZONTAL_STRICT_CUTOFF = exclusive_cutoff
+    module.VERTICAL_STRICT_CUTOFF = 1
+    module.EXPECTED_LAUNCH_SUPPORT = EXPECTED_P_SUPPORT
+    module.EXPECTED_LAUNCH_EXTENTS = EXPECTED_P_EXTENTS
+    module.EXPECTED_EXACT_NONLINEAR_SUPPORT = EXPECTED_PP_SUPPORT
+    module.EXPECTED_RETAINED_NONLINEAR_SUPPORT = EXPECTED_PP_SUPPORT
+    module.FFT_WORKERS = FFT_WORKERS
+    module.WALL_LIMIT_SECONDS = WALL_LIMIT_SECONDS
+    module.RSS_CAP_BYTES = RSS_CAP_BYTES
+
+    def canonical_mode(mode: Mode) -> bool:
+        return (
+            -horizontal_size // 2 <= mode[0] < horizontal_size // 2
+            and -horizontal_size // 2 <= mode[1] < horizontal_size // 2
+            and mode[2] == 0
+        )
+
+    def grid_index(mode: Mode) -> Mode:
+        if not canonical_mode(mode):
+            raise module.AliasForgery(
+                f"noncanonical mode {mode} would alias under modular indexing"
+            )
+        return mode[0] % horizontal_size, mode[1] % horizontal_size, 0
+
+    def wrapped_signed(value: int, size: int) -> int:
+        if size == 1:
+            return 0
+        index = value % size
+        return index if index < size // 2 else index - size
+
+    module.canonical_mode = canonical_mode
+    module.grid_index = grid_index
+    module.wrapped_signed = wrapped_signed
+
+
+def field_digest(module: object, field: object) -> str:
+    return module.exact_field_digest(field, transform=True)
+
+
+def split_ledger(
+    module: object, full_field: object, p_field: object, pp_field: object
+) -> SplitLedger:
+    transformed_pp = {module.transformed_mode(mode): value for mode, value in pp_field.items()}
+    old_retained = {
+        mode: value
+        for mode, value in transformed_pp.items()
+        if abs(mode[0]) < PHASE1A_HORIZONTAL_CUTOFF
+        and abs(mode[1]) < PHASE1A_HORIZONTAL_CUTOFF
+        and abs(mode[2]) < PHASE1A_VERTICAL_CUTOFF
+    }
+    old_omitted = {
+        module.physical_mode(mode): value
+        for mode, value in transformed_pp.items()
+        if mode not in old_retained
+    }
+    current_retained = sum(module.inside_strict_mask(mode) for mode in transformed_pp)
+    if len(full_field) != EXPECTED_FULL_LAUNCH_SUPPORT or len(p_field) != EXPECTED_P_SUPPORT:
+        raise KernelMismatch("the exact U0/P0 support split changed")
+    if len(pp_field) != EXPECTED_PP_SUPPORT:
+        raise KernelMismatch("the exact P-P support changed")
+    if len(old_retained) != EXPECTED_OLD_RETAINED_PP_SUPPORT:
+        raise KernelMismatch("the old Phase 1A retained P-P support changed")
+    if len(old_omitted) != EXPECTED_OLD_OMITTED_PP_SUPPORT:
+        raise KernelMismatch("the prior 80-mode P-P omission changed")
+    if current_retained != EXPECTED_PP_SUPPORT:
+        raise KernelMismatch("the current 2D strict mask does not retain all 462 P-P modes")
+    if any(mode[2] != 0 for mode in p_field | pp_field):
+        raise KernelMismatch("P0 or B(P0,P0) acquired nonzero vertical wave number")
+    return SplitLedger(
+        full_launch_support=len(full_field),
+        p_support=len(p_field),
+        pp_support=len(pp_field),
+        pp_inside_current_strict_mask=current_retained,
+        pp_inside_old_phase1a_mask=len(old_retained),
+        pp_omitted_by_old_phase1a_mask=len(old_omitted),
+        p_only_kz_zero=True,
+        pp_only_kz_zero=True,
+        p_digest=field_digest(module, p_field),
+        pp_digest=field_digest(module, pp_field),
+        old_omitted_pp_digest=field_digest(module, old_omitted),
+    )
+
+
+def resources(started: float, memory_before: int, swap_before: int) -> ResourceLedger:
+    return ResourceLedger(
+        wall_seconds=time.monotonic() - started,
+        maximum_rss_kib=max(1, maximum_rss_kib()),
+        memory_available_before_bytes=memory_before,
+        process_swap_before_kib=swap_before,
+        process_swap_final_kib=process_swap_kib(),
+        fft_workers=FFT_WORKERS,
+    )
+
+
+def main() -> int:
+    started = time.monotonic()
+    horizontal_size = parse_horizontal_size()
+    configuration = FrozenConfiguration(
+        horizontal_size=horizontal_size,
+        vertical_size=VERTICAL_SIZE,
+        horizontal_strict_cutoff_exclusive=(horizontal_size + 2) // 3,
+        strict_mask_rule="3*abs(a)<N and 3*abs(b)<N and m=0",
+        dtype="complex128/binary64",
+        scipy_fft_workers=FFT_WORKERS,
+        wall_limit_seconds=WALL_LIMIT_SECONDS,
+        rss_cap_bytes=RSS_CAP_BYTES,
+        expected_p_support=EXPECTED_P_SUPPORT,
+        expected_pp_support=EXPECTED_PP_SUPPORT,
+        expected_old_omitted_pp_support=EXPECTED_OLD_OMITTED_PP_SUPPORT,
+        fft_nonlinear_evaluations=1,
+        exact_reference_evaluations=1,
+    )
+    module = load_promoted_phase1a()
+    configure_phase1a(module, horizontal_size)
+    sources = source_ledger()
+    budget = module.array_budget()
+    memory_before = memory_available_bytes()
+    swap_before = process_swap_kib()
+    emit(
+        "preallocation_ledger",
+        horizontal_size=horizontal_size,
+        declared_peak_bytes=budget.declared_peak_bytes,
+        rss_cap_bytes=budget.rss_cap_bytes,
+        margin_bytes=budget.margin_bytes,
+        memory_available_before_bytes=memory_before,
+        process_swap_before_kib=swap_before,
+        script_digest=sources.script_digest,
+    )
+    if budget.declared_peak_bytes > RSS_CAP_BYTES:
+        raise BudgetFailure("declared array peak exceeds the frozen RSS cap")
+    if memory_before < budget.declared_peak_bytes:
+        raise BudgetFailure("host MemAvailable is below the declared peak ledger")
+    if swap_before != 0:
+        raise BudgetFailure("the preflight process had nonzero VmSwap before allocation")
+    try:
+        module.set_resource_guards()
+        full_field = module.launch._composite(module.launch.AMPLITUDE)
+        p_field = {mode: value for mode, value in full_field.items() if mode[2] == 0}
+        pp_field = module.exact._nonlinear(p_field)
+        split = split_ledger(module, full_field, p_field, pp_field)
+        retained_reference, integrity = module.exact_integrity(p_field, pp_field)
+        emit(
+            "exact_reference_complete",
+            p_support=len(p_field),
+            pp_support=len(pp_field),
+            prior_omitted_pp_support=split.pp_omitted_by_old_phase1a_mask,
+            maximum_rss_kib=maximum_rss_kib(),
+        )
+        output, raw, input_imaginary, vorticity_imaginary, mean_pre_zero = (
+            module.rotational_nonlinear_once(p_field, retained_reference)
+        )
+        metrics = module.compare_kernel(
+            output,
+            raw,
+            retained_reference,
+            input_imaginary,
+            vorticity_imaginary,
+            mean_pre_zero,
+        )
+        del output
+        record = KernelPassRecord(
+            schema_version=SCHEMA_VERSION,
+            status=TerminalStatus.KERNEL_PASS,
+            configuration=configuration,
+            budget=budget,
+            split=split,
+            integrity=integrity,
+            metrics=metrics,
+            sources=sources,
+            resources=resources(started, memory_before, swap_before),
+        )
+    except (MemoryError, module.BudgetFailure, BudgetFailure) as error:
+        failure = FailureRecord(
+            schema_version=SCHEMA_VERSION,
+            status=TerminalStatus.BUDGET_FAILURE,
+            reason=str(error),
+            configuration=configuration,
+            budget=budget,
+            sources=sources,
+            resources=resources(started, memory_before, swap_before),
+        )
+        emit("terminal", record=failure.model_dump(mode="json"))
+        return 2
+    except (module.KernelMismatch, KernelMismatch, ValueError) as error:
+        failure = FailureRecord(
+            schema_version=SCHEMA_VERSION,
+            status=TerminalStatus.KERNEL_MISMATCH,
+            reason=str(error),
+            configuration=configuration,
+            budget=budget,
+            sources=sources,
+            resources=resources(started, memory_before, swap_before),
+        )
+        emit("terminal", record=failure.model_dump(mode="json"))
+        return 3
+    except (OSError, RuntimeError) as error:
+        failure = FailureRecord(
+            schema_version=SCHEMA_VERSION,
+            status=TerminalStatus.BUDGET_FAILURE,
+            reason=f"FFT or runtime resource failure: {error}",
+            configuration=configuration,
+            budget=budget,
+            sources=sources,
+            resources=resources(started, memory_before, swap_before),
+        )
+        emit("terminal", record=failure.model_dump(mode="json"))
+        return 2
+    finally:
+        signal.alarm(0)
+    emit("terminal", record=record.model_dump(mode="json"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

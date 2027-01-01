@@ -1,0 +1,768 @@
+{
+  "schema_version": "b257-minimal-poloidal-flux-factorization-v1",
+  "verdict": "FIXED_LAMBDA_SIX_MODE_SOURCE_FACTORIZATION_AND_BARE_CANDIDATE_NO_GO_CERTIFIED",
+  "payload": {
+    "dependencies": {
+      "plan_sha256": "05cc9af8c042c61f44b36eef51e7d5b449d32f0af43010e3e607ad4392412bb6",
+      "proof_sha256": "5ee5a91f04b3d06fba0ae7dd63698ca2cdd10d90a66b6b934eb5faca2be9e0fa",
+      "b208_proof_sha256": "0b009aa3b9f58a27784d53990ad5d5b7d1057e591ffc0a75ae413519092ad439",
+      "b255_proof_sha256": "cdeb554717eacd377d843a98bcc2bd8f6a1c6a104fca0b434341da7ad020800b",
+      "b255_report_sha256": "3e0ecf98aeb35463e2a7ba1eefc81360dd1ef47a462688e12049c8339c34dfba",
+      "b256_proof_sha256": "77d82700809a3065fb56bf55313345bcd566fb1578288d3cebcef8d02494b099",
+      "b256_source_sha256": "e278900ee0ae04579d10841fd6bee12daeb379474561f09573903ffae856b588",
+      "b256_report_sha256": "05986c347205007f7be2627102316cb871baeaa9c4f03b52fb6ba1fb9aabb355"
+    },
+    "candidate": {
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "amplitude_squared": {
+        "numerator": 27,
+        "denominator": 1600000000
+      },
+      "amplitude": "A=3*sqrt(3)/40000_positive",
+      "streamfunction": "psi=A*(2*cos(x)-(1/3)*cos(x+z)+sin(x+z)+(2/9)*sin(x+2z))",
+      "velocity": "w=(partial_z*psi,0,-partial_x*psi)",
+      "positive_streamfunction_coefficients_over_amplitude": [
+        {
+          "mode": [
+            1,
+            0,
+            0
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            1,
+            0,
+            1
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": -1,
+              "denominator": 6
+            },
+            "imaginary": {
+              "numerator": -1,
+              "denominator": 2
+            }
+          }
+        },
+        {
+          "mode": [
+            1,
+            0,
+            2
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -1,
+              "denominator": 9
+            }
+          }
+        }
+      ],
+      "signed_velocity_support": [
+        [
+          -1,
+          0,
+          -2
+        ],
+        [
+          -1,
+          0,
+          -1
+        ],
+        [
+          -1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          2
+        ]
+      ],
+      "real_mean_zero_and_pi_x_zero": true,
+      "divergence_free_mode_by_mode": true
+    },
+    "flux": {
+      "target_scope": "fixed_lambda_equals_5/2",
+      "wronskian_identity": "Pi_x(w1*w3)=(a*bprime-aprime*b)/2",
+      "coefficient_formula": "F_hat(d)=-sum_(m-n=d)(m+n)*phi_m*conjugate(phi_n)",
+      "coefficients_over_beta": [
+        {
+          "mode": [
+            0,
+            0,
+            -2
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -3,
+              "denominator": 8
+            }
+          }
+        },
+        {
+          "mode": [
+            0,
+            0,
+            -1
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -3,
+              "denominator": 4
+            }
+          }
+        },
+        {
+          "mode": [
+            0,
+            0,
+            0
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": -49,
+              "denominator": 48
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            0,
+            0,
+            1
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 3,
+              "denominator": 4
+            }
+          }
+        },
+        {
+          "mode": [
+            0,
+            0,
+            2
+          ],
+          "coefficient": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 3,
+              "denominator": 8
+            }
+          }
+        }
+      ],
+      "physical_profile": "Pi_(x,y)(w1*w3)=-49*beta/48-(3*beta/2)*sin(z)-(3*beta/4)*sin(2z)",
+      "differentiated_target": "-partial_z*Pi_(x,y)(w1*w3)=(3*beta/2)*(cos(z)+cos(2z))=beta*D_0*f"
+    },
+    "quadratic": {
+      "raw_convention": "N_raw(w)=-(w*grad)*w",
+      "projected_convention": "N(w)=Leray*N_raw(w)",
+      "positive_raw_coefficients_over_beta": [
+        {
+          "mode": [
+            0,
+            0,
+            1
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": 3,
+              "denominator": 4
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": -13,
+              "denominator": 8
+            },
+            "imaginary": {
+              "numerator": 3,
+              "denominator": 8
+            }
+          }
+        },
+        {
+          "mode": [
+            0,
+            0,
+            2
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": 3,
+              "denominator": 4
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": -3,
+              "denominator": 4
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            2,
+            0,
+            1
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": -27,
+              "denominator": 32
+            },
+            "imaginary": {
+              "numerator": 9,
+              "denominator": 32
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            2,
+            0,
+            2
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": -3,
+              "denominator": 4
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            2,
+            0,
+            3
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": 1,
+              "denominator": 32
+            },
+            "imaginary": {
+              "numerator": 3,
+              "denominator": 32
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        }
+      ],
+      "positive_projected_coefficients_over_beta": [
+        {
+          "mode": [
+            0,
+            0,
+            1
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": 3,
+              "denominator": 4
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            0,
+            0,
+            2
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": 3,
+              "denominator": 4
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            2,
+            0,
+            1
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": -27,
+              "denominator": 160
+            },
+            "imaginary": {
+              "numerator": 9,
+              "denominator": 160
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 27,
+              "denominator": 80
+            },
+            "imaginary": {
+              "numerator": -9,
+              "denominator": 80
+            }
+          }
+        },
+        {
+          "mode": [
+            2,
+            0,
+            2
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": -3,
+              "denominator": 8
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": 3,
+              "denominator": 8
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        },
+        {
+          "mode": [
+            2,
+            0,
+            3
+          ],
+          "streamwise": {
+            "real": {
+              "numerator": 9,
+              "denominator": 416
+            },
+            "imaginary": {
+              "numerator": 27,
+              "denominator": 416
+            }
+          },
+          "transverse": {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          "vertical": {
+            "real": {
+              "numerator": -3,
+              "denominator": 208
+            },
+            "imaginary": {
+              "numerator": -9,
+              "denominator": 208
+            }
+          }
+        }
+      ],
+      "complete_projected_support": [
+        [
+          -2,
+          0,
+          -3
+        ],
+        [
+          -2,
+          0,
+          -2
+        ],
+        [
+          -2,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          -2
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          2
+        ],
+        [
+          2,
+          0,
+          3
+        ]
+      ],
+      "collateral_projected_support": [
+        [
+          -2,
+          0,
+          -3
+        ],
+        [
+          -2,
+          0,
+          -2
+        ],
+        [
+          -2,
+          0,
+          -1
+        ],
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          2
+        ],
+        [
+          2,
+          0,
+          3
+        ]
+      ],
+      "explicitly_absent_modes": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          4
+        ]
+      ],
+      "target_coefficients_equal_three_beta_over_four": true
+    },
+    "minimality": {
+      "scope": "finite_real_Fourier_fields_with_Pi_x_w_zero_counting_signed_full_3D_modes",
+      "horizontal_mean_frequency_rule": "for_xi_positive_representatives_vertical_outputs_lie_in_union_of_within_horizontal_group_difference_sets",
+      "at_most_two_positive_representatives_give_at_most_one_positive_frequency": true,
+      "target_positive_frequency_count": 2,
+      "positive_representative_lower_bound": 3,
+      "signed_support_lower_bound": 6,
+      "candidate_signed_support_count": 6,
+      "minimal_norm_claimed": false,
+      "minimal_collateral_claimed": false
+    },
+    "linear_boundary": {
+      "translated_base": "f=-cos(z)+cos(2z)",
+      "witness_mode": [
+        1,
+        0,
+        4
+      ],
+      "witness_coefficient_over_amplitude": {
+        "mode": [
+          1,
+          0,
+          4
+        ],
+        "streamwise": {
+          "real": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "imaginary": {
+            "numerator": -2,
+            "denominator": 153
+          }
+        },
+        "transverse": {
+          "real": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "imaginary": {
+            "numerator": 0,
+            "denominator": 1
+          }
+        },
+        "vertical": {
+          "real": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "imaginary": {
+            "numerator": 1,
+            "denominator": 306
+          }
+        }
+      },
+      "exact_witness": "DN(f*e1)w_hat(1,0,4)=i*A*(-4,0,1)/306=i*sqrt(3)*(-4,0,1)/4080000",
+      "self_interaction_has_no_streamwise_one_mode": true,
+      "bare_field_has_no_witness_mode": true,
+      "bare_candidate_stationary_for_any_scalar_lambda": false,
+      "arbitrary_extension_excluded": false
+    },
+    "truth": {
+      "exact_fixed_lambda_poloidal_flux_factorization_constructed": true,
+      "exact_fixed_lambda_target_reynolds_source_constructed": true,
+      "complete_self_interaction_enumerated": true,
+      "six_signed_mode_support_minimality_proved": true,
+      "bare_candidate_stationarity_excluded": true,
+      "arbitrary_compensating_extension_excluded": false,
+      "collateral_modes_closed": false,
+      "state_dependent_stationary_system_solved": false,
+      "planar_equations_solved": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "9351d3aa74e3b7b3bb2d8cbaf8f85da73da2646b0fda0b694718a963207bd00e"
+}

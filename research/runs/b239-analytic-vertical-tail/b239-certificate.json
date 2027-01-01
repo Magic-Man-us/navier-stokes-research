@@ -1,0 +1,133 @@
+{
+  "schema_version": "b239-analytic-vertical-tail-v1",
+  "verdict": "ANALYTIC_VERTICAL_TAIL_BELOW_1E_MINUS_152_CERTIFIED",
+  "mathematics": {
+    "geometry": {
+      "source_report": "research/runs/b238-vertical-cutoff-replay/b238-report.json",
+      "source_report_sha256": "029d28b5232553ff8ee1f15c85b6c85dbae01aafb97c14488eb1b05daaa10a26",
+      "maximum_y_frequency": 13,
+      "maximum_z_frequency": 128,
+      "vertical_grid_size": 8192,
+      "signed_grid_lower": -4096,
+      "signed_grid_upper": 4095,
+      "positive_profile_shift_start": 3968,
+      "negative_profile_shift_start": 3969,
+      "exterior_split": "s>=4096_or_s<=-4097",
+      "diffusion_tail": "zero_because_diffusion_is_diagonal_and_the_input_is_inside_the_grid"
+    },
+    "profile": {
+      "profile": "B234_infinite_periodic_heat_profile_q_t",
+      "fourier_convention": "hat_f(j)=(2*pi)^-1*integral_0^(2*pi)_f(x)*exp(-i*j*x)_dx",
+      "heat_time": {
+        "numerator": 1,
+        "denominator": 100
+      },
+      "delta": {
+        "numerator": 1,
+        "denominator": 100
+      },
+      "strip_width": {
+        "numerator": 1,
+        "denominator": 10
+      },
+      "mass_inequality": "M_t>(24/25)/22-(100/101)/25=112/27775>1/250",
+      "mass_elementary_lower": {
+        "numerator": 112,
+        "denominator": 27775
+      },
+      "mass_lower": {
+        "numerator": 1,
+        "denominator": 250
+      },
+      "point_response_prefix_terms": 10,
+      "point_response_sum_upper": {
+        "numerator": 62639900652151,
+        "denominator": 346058511799000
+      },
+      "point_response_sum_target": {
+        "numerator": 3,
+        "denominator": 16
+      },
+      "q_rho_upper": {
+        "numerator": 1,
+        "denominator": 4
+      },
+      "f_rho_elementary_upper": {
+        "numerator": 29700,
+        "denominator": 9751
+      },
+      "f_rho_upper": {
+        "numerator": 31,
+        "denominator": 10
+      },
+      "c_rho_elementary_upper": {
+        "numerator": 155,
+        "denominator": 8
+      },
+      "c_rho_upper": {
+        "numerator": 20,
+        "denominator": 1
+      },
+      "exponential_base_upper": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "shift_one_coefficient_upper": {
+        "numerator": 350000,
+        "denominator": 1
+      },
+      "shift_two_coefficient_upper": {
+        "numerator": 1,
+        "denominator": 4000000
+      },
+      "shift_three_coefficient_upper": {
+        "numerator": 350000,
+        "denominator": 1
+      },
+      "coefficient_bound": "abs(hat_Q_p(j))<=C_p*exp(-rho*abs(j))_for_p=1,2,3",
+      "binary_floating_point_used": false
+    },
+    "tail": {
+      "geometric_ratio_inequality": "exp(-1/10)<10/11_from_exp(1/10)>1+1/10",
+      "geometric_ratio_upper": {
+        "numerator": 10,
+        "denominator": 11
+      },
+      "zero_moment_formula": "q^Lplus/(1-q)+q^Lminus/(1-q)",
+      "first_moment_formula": "q^Lplus*(Lplus-(Lplus-1)*q)/(1-q)^2+q^Lminus*(Lminus-(Lminus-1)*q)/(1-q)^2",
+      "zero_moment_sha256": "9ce6229ba3cd4b623d432cd9aa1dc62765da96dbd91c945e6b00f176c958c1dc",
+      "first_moment_sha256": "0067bad51ee1e0295321917f6a6bb336a70a71b10283d872bb5d555783445c37",
+      "normalized_bound_formula": "2*sum_p=1^3_Cp*(Nz*S0+(Ny/p)*S1)",
+      "exact_normalized_bound_sha256": "da3d00d7574905a994bccc2b32af4cc214b1fbae0e3dacc4cf162724401ecd55",
+      "display_upper": {
+        "numerator": 5773,
+        "denominator": 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "theorem_upper": {
+        "numerator": 1,
+        "denominator": 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "strict_display_bound_proved": true,
+      "strict_theorem_bound_proved": true
+    },
+    "truth": {
+      "exact_rational_arithmetic_only": true,
+      "analytic_infinite_profile_vertical_tail_certified": true,
+      "applies_to_every_nonzero_input_supported_in_b238_rectangle": true,
+      "signed_fft_endpoint_asymmetry_preserved": true,
+      "b238_binary64_candidate_coefficients_needed_for_this_bound": false,
+      "sampled_96_term_profile_resolved_coefficients_enclosed": false,
+      "sampled_profile_to_analytic_infinite_profile_difference_enclosed": false,
+      "full_analytic_operator_residual_enclosed": false,
+      "cofinal_joint_cutoff_sequence_constructed": false,
+      "adjoint_kernel_proved": false,
+      "external_source_incompatibility_proved": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "117ae302762ee298395a4607ea50a86c13c5bfbcb9f44c54e1e4ea72cda394cb"
+}

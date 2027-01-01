@@ -1,0 +1,469 @@
+{
+  "schema_version": "b206-equality-tail-depletion-v1",
+  "verdict": "EXACT_EQUALITY_TAIL_DEPLETION_WITH_OPEN_RECURRENCE_ONLY",
+  "mathematics": {
+    "setting": {
+      "equation": "u_t+nu*L*u=N_with_L=-Delta_and_N=P(u_cross_curl_u)",
+      "hypothesis": "nu>0_nonzero_smooth_mean_zero_NSE_on_the_standard_2pi_periodic_cubic_torus_on_an_open_B204_equality_interval_n=2nu*m",
+      "reverse_heat_data": "t0_fixed_v=u(t0)_A0=inner(v,v)_kappa_k=k_in_Z3_mu_k=abs(k)^2_a_r=c_T*sum_(mu_k=r)_abs(v_k)^2",
+      "parseval": "inner(f,g)=c_T*sum_k_Re(conj(f_k)_dot_g_k)_with_c_T>0",
+      "lowest_mode": "m_is_the_lowest_active_shell_and_k0_is_fixed_with_mu_k0=m_and_v_k0_nonzero",
+      "analytic_moment": "there_exists_eta>0_with_M_eta=sum_r_exp(2eta*r)*a_r_finite"
+    },
+    "low_output_rate": {
+      "inherited_rate_identity": "sum_(p+q=k,mu_p+mu_q=sigma)_B_k(v_p,v_q)=(2nu/A0)*v_k*sum_(s:mu_k+2s=sigma)_(mu_k-s)*a_s",
+      "active_shell": "r>m_and_a_r>0",
+      "selected_rate": "sigma=m+2r",
+      "exact_equation": "sum_(p+q=k0,mu_p+mu_q=m+2r)_B_k0(v_p,v_q)=-(2nu/A0)*(r-m)*a_r*v_k0",
+      "nonempty_consequence": "for_active_r_the_selected_pair_set_is_nonempty_because_the_right_side_is_nonzero",
+      "empty_rate_dispatch": "if_the_selected_pair_set_is_empty_then_the_rate_identity_forces_a_r=0"
+    },
+    "pair_geometry": {
+      "sum_and_dot": "p+q=k0_and_mu_p+mu_q=m+2r_imply_p_dot_q=-r",
+      "centered_sphere": "abs(2p-k0)^2=m+4r",
+      "shell_difference": "abs(mu_p-mu_q)=abs((2p-k0)_dot_k0)<=sqrt(m*(m+4r))",
+      "product_bound": "mu_p*mu_q>=r^2",
+      "band_bound": "min(mu_p,mu_q)>=(m+2r-sqrt(m*(m+4r)))/2_and_for_r>=2m_this_is_at_least_r/2"
+    },
+    "ordered_symmetrization": {
+      "ordered_term": "B_k(v_p,v_q)=P_k(v_p_cross_(i*kappa_q_cross_v_q))",
+      "exact_pair": "B_k0(v_p,v_q)+B_k0(v_q,v_p)=-i*P_k0*((k0_dot_v_p)*v_q+(k0_dot_v_q)*v_p)",
+      "pair_bound": "norm(B_k0(v_p,v_q)+B_k0(v_q,v_p))<=2sqrt(m)*abs(v_p)*abs(v_q)",
+      "ordered_sum_conversion": "sum_ordered_B=(1/2)*sum_ordered_(B(p,q)+B(q,p))",
+      "no_diagonal": "p=q_is_impossible_because_p_dot_q=-r<0",
+      "witness_storage": "exact_vector_witness_stores_real_pre_i_coefficients_and_actual_B_values_are_i_times_these_vectors"
+    },
+    "lattice_count": {
+      "injection": "p_maps_injectively_to_z=2p-k0_with_abs(z)^2=m+4r_and_a_fixed_parity_class",
+      "exact_count_bound": "n_r<=r_3(m+4r)",
+      "two_square_formula": "r_2(n)<=4*d(n)_for_n>=1_and_r_2(0)=1",
+      "divisor_bound": "for_every_epsilon>0_there_is_C_epsilon_with_d(n)<=C_epsilon*n^epsilon",
+      "slice_argument": "r_3(n)=sum_(abs(z3)<=sqrt(n))_r_2(n-z3^2)=O_epsilon(n^(1/2+epsilon))",
+      "conclusion": "n_r=O_epsilon(r^(1/2+epsilon))_for_fixed_m"
+    },
+    "selected_pair_recurrence": {
+      "shell_coefficient_bound": "abs(v_p)*abs(v_q)<=sqrt(a_mu_p*a_mu_q)/c_T",
+      "ordered_count_bound": "max_selected_sqrt(a_mu_p*a_mu_q)>=(2nu*c_T*abs(v_k0)/(A0*sqrt(m)))*(r-m)*a_r/n_r",
+      "r3_count_bound": "max_selected_sqrt(a_mu_p*a_mu_q)>=(2nu*c_T*abs(v_k0)/(A0*sqrt(m)))*(r-m)*a_r/r_3(m+4r)",
+      "safe_weaker_bound": "the_same_r3_bound_with_nu_in_place_of_2nu_is_valid_but_not_sharp",
+      "constants": "constants_depend_on_the_fixed_trajectory_k0_m_v_k0_A0_nu_c_T_eta_epsilon_and_iteration_order",
+      "uniform_constant_claimed": false
+    },
+    "weighted_tail_bootstrap": {
+      "base_bound": "a_s<=M_eta*exp(-2eta*s)",
+      "induction_hypothesis": "a_s<=C_beta*s^(-beta)*exp(-2eta*s)_for_all_active_s>=R_beta",
+      "selected_product": "sqrt(a_mu_p*a_mu_q)<=C_beta*r^(-beta)*exp(-eta*m)*exp(-2eta*r)",
+      "threshold_closure": "r>=max(2m,2R_beta)_implies_both_selected_shells_are_at_least_R_beta",
+      "one_step": "for_every_epsilon_in_(0,1/2)_beta_improves_to_beta+1/2-epsilon",
+      "finite_iteration": "fix_epsilon=1/4_then_4N_iterations_from_beta=0_give_beta=N",
+      "conclusion": "for_every_N>=0_there_are_C_N_and_R_N_with_a_r<=C_N*r^(-N)*exp(-2eta*r)_for_r>=R_N",
+      "same_eta_retained": true
+    },
+    "scalar_boundary": {
+      "sequence": "a_r=exp(-2eta*r-sqrt(r))_on_admissible_Stokes_shells_and_zero_off_spectrum_h_r=0",
+      "terminal_moment": "sum_(r_in_Lambda)_exp(2eta*r)*a_r<=sum_(r>=1)_exp(-sqrt(r))_is_finite",
+      "terminal_decay": "for_every_N_and_r_in_Lambda_r^N*exp(2eta*r)*a_r=r^N*exp(-sqrt(r))_is_bounded",
+      "helicity": "h_r=0_equals_c*a_r_with_c=0",
+      "selected_ratio_bound": "for_selected_shells_s_t_sqrt(a_s*a_t)/a_r<=exp(-eta*m)",
+      "recurrence_requirement": "the_selected_pair_recurrence_requires_the_ratio_to_grow_at_least_like_r^(1/2-epsilon)",
+      "violates_recurrence": true,
+      "compatible_with_full_rate_identity": false,
+      "conclusion": "terminal_decay_and_helicity_alone_do_not_force_finite_support_but_the_full_recurrence_remains_open"
+    },
+    "high_output": {
+      "setting": "k_is_active_rho=mu_k>m_and_sigma=rho+2m",
+      "exact_equation": "sum_(p+q=k,mu_p+mu_q=rho+2m)_B_k(v_p,v_q)=(2nu/A0)*(rho-m)*a_m*v_k",
+      "geometry": "p_dot_q=-m_abs(2p-k)^2=rho+4m_and_pair_count<=r_3(rho+4m)",
+      "symmetrization": "the_pair_bound_retains_2sqrt(rho)*abs(v_p)*abs(v_q)",
+      "asymptotic_loss": "sqrt(rho)*r_3(rho+4m)=O_epsilon(rho^(1+epsilon))_cancels_the_rho-m_gain",
+      "band_failure": "the_shell_difference_bound_is_order_rho_and_does_not_force_both_inputs_into_a_high_shell_band",
+      "conclusion": "this_direct_high_output_copy_gives_no_additional_inverse_power"
+    },
+    "pair_witness": {
+      "interpretation": "independent_rational_pair_and_symmetrization_witness_not_one_common_NSE_datum",
+      "output": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "first_input": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "second_input": {
+        "first": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": -2,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "centered_vector": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 4,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "first_polarization": {
+        "first": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": -1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "second_polarization": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "first_ordered_projected": {
+        "first": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": -4,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": -2,
+          "denominator": 1
+        }
+      },
+      "second_ordered_projected": {
+        "first": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 5,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "symmetrized_projected": {
+        "first": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": -2,
+          "denominator": 1
+        }
+      },
+      "formula_projected": {
+        "first": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": -2,
+          "denominator": 1
+        }
+      },
+      "minimum_shell": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "tail_shell": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "first_shell": {
+        "numerator": 5,
+        "denominator": 1
+      },
+      "second_shell": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "selected_rate": {
+        "numerator": 9,
+        "denominator": 1
+      },
+      "centered_norm_squared": {
+        "numerator": 17,
+        "denominator": 1
+      },
+      "shell_difference": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "difference_bound_squared": {
+        "numerator": 17,
+        "denominator": 1
+      },
+      "input_dot_product": {
+        "numerator": -4,
+        "denominator": 1
+      },
+      "shell_product": {
+        "numerator": 20,
+        "denominator": 1
+      },
+      "tail_shell_squared": {
+        "numerator": 16,
+        "denominator": 1
+      },
+      "symmetrized_norm_squared": {
+        "numerator": 5,
+        "denominator": 1
+      },
+      "symmetrized_bound_squared": {
+        "numerator": 40,
+        "denominator": 1
+      }
+    },
+    "lattice_witness": {
+      "interpretation": "independent_integer_lattice_count_witness",
+      "r3_at_17": 48,
+      "parity_selected_at_17": 16,
+      "r3_at_20": 24,
+      "r2_at_17": 8,
+      "r2_at_16": 4,
+      "r2_at_13": 8,
+      "r2_at_8": 4,
+      "r2_at_1": 4,
+      "sliced_r3_at_17": 48
+    },
+    "recurrence_witness": {
+      "interpretation": "independent_rational_constant_witness_using_the_coarse_r3_bound_not_the_actual_pair_count",
+      "viscosity": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "parseval_factor": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "total_mass": {
+        "numerator": 10,
+        "denominator": 1
+      },
+      "lowest_coefficient_norm": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "tail_shell": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "minimum_shell": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "tail_mass": {
+        "numerator": 5,
+        "denominator": 1
+      },
+      "coarse_r3_count": {
+        "numerator": 48,
+        "denominator": 1
+      },
+      "two_nu_r3_lower_bound": {
+        "numerator": 1,
+        "denominator": 16
+      },
+      "nu_r3_lower_bound": {
+        "numerator": 1,
+        "denominator": 32
+      }
+    },
+    "iteration_witness": {
+      "interpretation": "independent_exact_exponent_iteration_witness",
+      "gain_per_step": {
+        "numerator": 1,
+        "denominator": 4
+      },
+      "target_power": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "steps": {
+        "numerator": 12,
+        "denominator": 1
+      },
+      "achieved_power": {
+        "numerator": 3,
+        "denominator": 1
+      }
+    },
+    "high_output_witness": {
+      "interpretation": "independent_integer_high_output_geometry_witness_not_an_NSE_state",
+      "output": {
+        "first": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 4,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "first_input": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "second_input": {
+        "first": {
+          "numerator": -1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 4,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "centered_vector": {
+        "first": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": -4,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "output_shell": {
+        "numerator": 16,
+        "denominator": 1
+      },
+      "minimum_shell": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "first_shell": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "second_shell": {
+        "numerator": 17,
+        "denominator": 1
+      },
+      "selected_rate": {
+        "numerator": 18,
+        "denominator": 1
+      },
+      "input_dot_product": {
+        "numerator": -1,
+        "denominator": 1
+      },
+      "centered_norm_squared": {
+        "numerator": 20,
+        "denominator": 1
+      },
+      "r3_count": {
+        "numerator": 24,
+        "denominator": 1
+      },
+      "symmetrization_factor_squared": {
+        "numerator": 64,
+        "denominator": 1
+      },
+      "coefficient_to_count_ratio": {
+        "numerator": 5,
+        "denominator": 32
+      }
+    },
+    "truth": {
+      "exact_low_output_rate_equation_certified": true,
+      "exact_pair_geometry_certified": true,
+      "exact_ordered_symmetrization_certified": true,
+      "exact_lattice_count_bound_certified": true,
+      "exact_selected_pair_recurrence_certified": true,
+      "all_inverse_power_tail_depletion_certified": true,
+      "scalar_sequence_satisfies_terminal_conditions_only": true,
+      "scalar_sequence_satisfies_selected_recurrence": false,
+      "full_coupled_recurrence_forces_finite_support": false,
+      "infinite_support_rigidity_certified": false,
+      "uniform_constants_certified": false,
+      "continuation_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "e67b01c89f832717e3145b47615a3f648594e1f073137609648f3b89da2a671e"
+}

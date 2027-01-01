@@ -1,0 +1,96 @@
+{
+  "schema_version": "b167-fixed-slice-radii-preflight-v1",
+  "scope": "fixed_slice_floating_preflight_no_proof",
+  "artifacts": [
+    {
+      "name": "README.md",
+      "sha256": "a0e871f18e6a6ef42a11a10c92a31e744158df62766f938b820c4e5ec4270e9e"
+    },
+    {
+      "name": "b167-gauge-safe-lanczos.json",
+      "sha256": "59b1dca6009b1e1428e9989a78e909cc6f4f4fe1802cd9e679b574783bc45f7c"
+    },
+    {
+      "name": "b167-radii-analysis.json",
+      "sha256": "b39693de4de10673a5d5cd07b12842db92bb50556e4e56535068b81d8d85174c"
+    },
+    {
+      "name": "b167-radii-analysis.py.txt",
+      "sha256": "a66191c5ca8cef2ddb3580d324054e9b3cc80e508c9e7fd8011d00d4941c1e66"
+    },
+    {
+      "name": "b167-resource-manifest.json",
+      "sha256": "5e890b38b19ece23653bf0c9fa49c3918108af7014c4c402b414c357e51b22f3"
+    },
+    {
+      "name": "b167-rho12-cholesky-residual-audit.py.txt",
+      "sha256": "2a93a39f31d01100ae34f41bf50d30d053b1fd5c3af1229d2b8b5ebdcb9764af"
+    },
+    {
+      "name": "b167-rho12-cross-pilot.py.txt",
+      "sha256": "ae330c6c2f560dfcf9718361479f94ac1e9f117c7b452b266438df38f1d74d4e"
+    },
+    {
+      "name": "b167-rho12-cross-tail.json",
+      "sha256": "509021c5bd4562347c67bfac86cdd439e386cb38d46cf61fa0bd4c2e74ff85b3"
+    },
+    {
+      "name": "b167-rho12-dense-hessian.py.txt",
+      "sha256": "ea1fda4edcb69565e93e3557c94003b8d49de64fc671bc929cbca66136639627"
+    },
+    {
+      "name": "b167-rho12-direct-entries.json",
+      "sha256": "c7b598969641e903e9f1f3c0b45b34c2749c2d57a820b88a174ee1e454aeef08"
+    },
+    {
+      "name": "b167-rho12-direct-entries.py.txt",
+      "sha256": "84409de90e284ac914833667d1bddbc2d6ad44dd23b312218155dc83aaaf7084"
+    },
+    {
+      "name": "b167-rho12-gauge-safe-lanczos.py.txt",
+      "sha256": "4a7c21cae7142cf6346d4dbce98aff716f006f6d74073f260f41c5f84f52128a"
+    },
+    {
+      "name": "b167-rho12-low-hessian.json",
+      "sha256": "18228f4c6cc750ff03d9531fdd1fc5d5bd81feb23d3807438876242ec8e83187"
+    },
+    {
+      "name": "b167-ward-gate.json",
+      "sha256": "0be4fde26d0154d3217becdd0268ce8c396be10945784c9637f702da5123064b"
+    },
+    {
+      "name": "b167-ward-gate.py.txt",
+      "sha256": "5714ec536b13d19c48530459d4cee24e72374bc7c7021a9a51d7f6ef02775ba8"
+    }
+  ],
+  "dimensions": {
+    "representatives": 3561,
+    "real_coordinates": 14244,
+    "gauge_rank": 4,
+    "slice_coordinates": 14240
+  },
+  "proof_blockers": {
+    "low_hessian_entries_interval_directed": false,
+    "low_cholesky_interval_directed": false,
+    "beta_upper_interval_directed": false,
+    "analytic_tail_interval_directed": false,
+    "center_transfer_interval_directed": false,
+    "final_residual_interval_directed": false,
+    "forced_h2_to_h3_bootstrap_proved": false,
+    "ward_gate_interval_directed": false
+  },
+  "truth_boundary": {
+    "numerical_architecture_viable": true,
+    "fixed_slice_stationary_point_certified": false,
+    "coercivity_certified": false,
+    "radii_polynomial_certified": false,
+    "ward_multiplier_elimination_certified": false,
+    "local_maximum_certified": false,
+    "global_maximizer_certified": false,
+    "sharp_constant_certified": false,
+    "trajectory_theorem_proved": false,
+    "regularity_theorem_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "STOP_DIRECTED_BOUNDS_REQUIRED"
+  }
+}

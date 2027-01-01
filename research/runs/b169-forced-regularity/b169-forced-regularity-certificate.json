@@ -1,0 +1,144 @@
+{
+  "schema_version": "b169-forced-stationary-regularity-v1",
+  "scope": "exact_analytic_forced_bootstrap_no_numerical_root",
+  "spaces": {
+    "torus_side": "2*pi",
+    "fundamental_wave_number": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "field_class": "real_mean_zero_divergence_free",
+    "e_space": "dot_H1",
+    "x_space": "dot_H2",
+    "e_inner_product": "<curl f,curl g>_L2",
+    "x_norm_squared": "(h,Lambda h)_E",
+    "lambda_operator": "-Delta",
+    "test_space": "smooth_mean_zero_divergence_free_trigonometric_polynomials",
+    "test_space_dense_in_e": true,
+    "x_continuously_embeds_in_e": true
+  },
+  "variations": {
+    "stretching_log_factor": {
+      "numerator": 4,
+      "denominator": 1
+    },
+    "enstrophy_log_factor": {
+      "numerator": -3,
+      "denominator": 1
+    },
+    "dissipation_log_factor": {
+      "numerator": -3,
+      "denominator": 1
+    },
+    "dissipation_first_variation_factor": {
+      "numerator": 2,
+      "denominator": 1
+    },
+    "highest_order_log_factor": {
+      "numerator": -6,
+      "denominator": 1
+    },
+    "isolated_highest_order_prefactor": {
+      "numerator": 1,
+      "denominator": 6
+    },
+    "cs_mixed_factor": {
+      "numerator": 2,
+      "denominator": 1
+    },
+    "cs_square_factor": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "cs_formula": "2||curl w||_L4||grad w||_L4+||curl w||_L4^2",
+    "holder_pairings": "L2-L4-L4,L4-L4-L2",
+    "h2_suffices_for_cs": true
+  },
+  "bootstrap": {
+    "premises": "w_in_H2,e_positive,D_positive,S_nonzero,DlogTheta_equals_ell_in_Xstar,ell_in_Estar",
+    "isolated_functional": "h->(h,Lambda w)_E",
+    "e_dual_bound": "D/6*(4*C_S/abs(S)+3*sqrt(2*e)/e+||ell||_E*)",
+    "riesz_representative": "q=Lambda w in E",
+    "fourier_identity": "V*sum_nonzero_k |k|^6|w_k|^2=||Lambda w||_E^2",
+    "homogeneous_conclusion": "w_in_dot_H3",
+    "mean_zero_conclusion": "w_in_H3",
+    "h3_conclusion_proved": true,
+    "h3_used_as_premise": false
+  },
+  "fixed_coordinates": [
+    {
+      "coordinate_index": 0,
+      "mode": [0, 0, 1],
+      "component": 0,
+      "wave_number_squared": {"numerator": 1, "denominator": 1},
+      "raw_e_norm_squared": {"numerator": 2, "denominator": 1},
+      "raw_x_norm_squared": {"numerator": 2, "denominator": 1},
+      "x_star_norm_squared": {"numerator": 1, "denominator": 1},
+      "e_star_norm_squared": {"numerator": 1, "denominator": 1}
+    },
+    {
+      "coordinate_index": 90,
+      "mode": [0, 1, 0],
+      "component": 2,
+      "wave_number_squared": {"numerator": 1, "denominator": 1},
+      "raw_e_norm_squared": {"numerator": 2, "denominator": 1},
+      "raw_x_norm_squared": {"numerator": 2, "denominator": 1},
+      "x_star_norm_squared": {"numerator": 1, "denominator": 1},
+      "e_star_norm_squared": {"numerator": 1, "denominator": 1}
+    },
+    {
+      "coordinate_index": 1745,
+      "mode": [1, 0, 0],
+      "component": 1,
+      "wave_number_squared": {"numerator": 1, "denominator": 1},
+      "raw_e_norm_squared": {"numerator": 2, "denominator": 1},
+      "raw_x_norm_squared": {"numerator": 2, "denominator": 1},
+      "x_star_norm_squared": {"numerator": 1, "denominator": 1},
+      "e_star_norm_squared": {"numerator": 1, "denominator": 1}
+    },
+    {
+      "coordinate_index": 1744,
+      "mode": [1, 0, 0],
+      "component": 0,
+      "wave_number_squared": {"numerator": 1, "denominator": 1},
+      "raw_e_norm_squared": {"numerator": 2, "denominator": 1},
+      "raw_x_norm_squared": {"numerator": 2, "denominator": 1},
+      "x_star_norm_squared": {"numerator": 1, "denominator": 1},
+      "e_star_norm_squared": {"numerator": 1, "denominator": 1}
+    }
+  ],
+  "nonunit_coordinate_audit": {
+    "coordinate_index": 1836,
+    "mode": [1, 1, 0],
+    "component": 0,
+    "wave_number_squared": {"numerator": 2, "denominator": 1},
+    "raw_e_norm_squared": {"numerator": 4, "denominator": 1},
+    "raw_x_norm_squared": {"numerator": 8, "denominator": 1},
+    "x_star_norm_squared": {"numerator": 1, "denominator": 1},
+    "e_star_norm_squared": {"numerator": 2, "denominator": 1}
+  },
+  "multiplier": {
+    "forcing": "ell=B_prime_lambda",
+    "fixed_rows_are_x_star_orthonormal": true,
+    "fixed_rows_are_unit_modes": true,
+    "b_prime_lambda_x_star_norm": "|lambda|_2",
+    "b_prime_lambda_e_star_norm": "|lambda|_2",
+    "lambda_bound": "4*C_S/abs(S)+3*sqrt(2*e)/e+6/sqrt(D)",
+    "combined_bootstrap_bound": "D/6*(8*C_S/abs(S)+6*sqrt(2*e)/e+6/sqrt(D))",
+    "uses_only_h2_data": true,
+    "ward_identity_used_in_lambda_bound": false,
+    "translation_tangent_used_before_bootstrap": false
+  },
+  "truth_boundary": {
+    "analytic_forced_bootstrap_closed": true,
+    "constrained_root_certified": false,
+    "full_stationary_point_certified": false,
+    "ward_matrix_invertibility_certified": false,
+    "local_maximum_certified": false,
+    "sharp_constant_certified": false,
+    "trajectory_theorem_proved": false,
+    "navier_stokes_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "ANALYTIC_BOOTSTRAP_ONLY"
+  }
+}

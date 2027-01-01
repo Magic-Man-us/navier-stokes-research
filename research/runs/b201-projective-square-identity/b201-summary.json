@@ -1,0 +1,37 @@
+{
+  "schema_version": "b201-projective-square-identity-summary-v2",
+  "verdict": "EXACT_PROJECTIVE_SQUARE_IDENTITY_AND_CONDITIONAL_CONTINUATION_ONLY",
+  "mathematical_sha256": "84f44cef1168c9b30aca9a34588e9644b3c9feef600397a56a6095d613d3102c",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/projective_square_identity.py",
+      "sha256": "c57b839d6ba1c90dd6d3efe120073bcca764d9c75bd158a3648504a7f17f9346"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b201-projective-square-identity.md",
+      "sha256": "902bf646de347c76986abf6b52ed2c477aeac3b3b934c8349def171df914e78a"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b201-projective-square-identity.md",
+      "sha256": "3d66d9e2454ef66d031ce52bec3e8dea4141f899e56128ead68bab0200d5f778"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b201-projective-square-identity/README.md",
+      "sha256": "0a2560a43c498f0cee1c463547f323db80d52fe1a576e7f971e674debcaa8861"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b201-projective-square-identity/b201-certificate.json",
+      "sha256": "02b4c7adb95b6cd72e9e59de9a9f813eedb4639ba670f3291295b0ddf1bbf981"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b201_projective_square_identity.py",
+      "sha256": "29ea3dad99a63b4996243fa5ef1cb0aeb9402fcc1590abef1e9f8e80e67b28e7"
+    }
+  ]
+}

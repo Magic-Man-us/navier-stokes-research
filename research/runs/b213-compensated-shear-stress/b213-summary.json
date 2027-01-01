@@ -1,0 +1,37 @@
+{
+  "schema_version": "b213-compensated-shear-stress-summary-v1",
+  "verdict": "EXACT_COMPENSATED_SHEAR_STRESS_AND_CUBIC_ROOT_TANGENCY_ONLY",
+  "mathematical_sha256": "c576b1e80f7d86f2d1ea1617b552cf97d8d729969f597658f0691f78b98da934",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/compensated_shear_stress.py",
+      "sha256": "abd43c67cc627c64148a6381fbd0250a7f16ceca5d274681f185681ba299a3fe"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b213-compensated-shear-stress.md",
+      "sha256": "60935e3d3341892ceb33794fba58d3411dfb07b41e565a352bff6c8690255571"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b213-compensated-shear-stress.md",
+      "sha256": "f7eeef8682f7e2755d735126b67ea3394bd60beac64dec11396909a99b909c8e"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b213-compensated-shear-stress/README.md",
+      "sha256": "7a9a479bca6660785bb6ce795a775c489df2288cc1e3c86c67ce8b14bedd1069"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b213-compensated-shear-stress/b213-certificate.json",
+      "sha256": "65858cac7ac86c3962b5d9f5be9cae7145c33566c7d31915e21ddf1af343c9cd"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b213_compensated_shear_stress.py",
+      "sha256": "e0c24ec6a55ca8cb8a8a4f946d33e0425de87d9a39d6b568b6101c7f39f3bb01"
+    }
+  ]
+}

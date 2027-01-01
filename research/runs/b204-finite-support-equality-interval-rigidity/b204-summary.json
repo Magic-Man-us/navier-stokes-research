@@ -1,0 +1,37 @@
+{
+  "schema_version": "b204-finite-support-equality-interval-rigidity-summary-v1",
+  "verdict": "EXACT_FINITE_SUPPORT_EQUALITY_INTERVAL_RIGIDITY_ONLY",
+  "mathematical_sha256": "7e30039db9219e6f13eea8500f2fa1dbc1c9b0c7cba5a1010eb3f57808f98356",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/finite_support_equality_interval_rigidity.py",
+      "sha256": "94ba39948b6bd7189d6f3f0a0895a578531c2daba9766bd2b4820686da05fadd"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b204-finite-support-equality-interval-rigidity.md",
+      "sha256": "9f5afc39730f40c18701bc65ae9634be0d06b04fbc55ea4a8e95e3eb9681a934"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b204-finite-support-equality-interval-rigidity.md",
+      "sha256": "7502bcf5a18515801113d45052eb231e08c600349b073f97984aa9d45a75f495"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b204-finite-support-equality-interval-rigidity/README.md",
+      "sha256": "2f090bfa3ba76f326572063853cc7e61f039bc59697dd78d6bdf83c79327298f"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b204-finite-support-equality-interval-rigidity/b204-certificate.json",
+      "sha256": "3561f0a1af93bd2f80c4cffced0d1d9e54f8cf86e4de4a2bd95e2e5535ab3f8c"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b204_finite_support_equality_interval_rigidity.py",
+      "sha256": "07aff59966524fb6169e665fa7fb57eceb803167d47c781b715d1aa77f203d3e"
+    }
+  ]
+}

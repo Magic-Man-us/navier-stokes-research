@@ -1,0 +1,97 @@
+{
+  "schema_version": "pressure-riccati-hs-storage-no-go-summary-v1",
+  "scope": "Hs_below_5_over_2_locally_bounded_endpoint_storage_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_riccati_hs_storage_no_go.py",
+      "sha256": "dc37542f06f885cbe4c9d89ea2d83b2f578e17bd5959691d13954b12aa226a12"
+    },
+    {
+      "role": "localized_source_certificate",
+      "path": "research/runs/pressure-riccati-localized-dangerous-storage-no-go/pressure-riccati-localized-dangerous-storage-no-go.json",
+      "sha256": "6ffa234e93aedc07e4208475e962d5ae3c1ad28a5ff68545701a6e25b3be51bf"
+    },
+    {
+      "role": "localized_source_summary",
+      "path": "research/runs/pressure-riccati-localized-dangerous-storage-no-go/pressure-riccati-localized-dangerous-storage-no-go-summary.json",
+      "sha256": "8505f08763ce628f7a58486739c51103a960946f098cf9db0a5fb9390a29fd97"
+    },
+    {
+      "role": "fourier_source_certificate",
+      "path": "research/runs/pressure-riccati-depletion-no-go/pressure-riccati-depletion-no-go.json",
+      "sha256": "699185ad9f2738ac5df064033658a32023594f70dcacf6c5e0e19b194fdb008b"
+    },
+    {
+      "role": "fourier_source_summary",
+      "path": "research/runs/pressure-riccati-depletion-no-go/pressure-riccati-depletion-no-go-summary.json",
+      "sha256": "34303d8b718700bdf6923bc15f9fb5c6f090349758d30ca5b09f14313788123b"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-riccati-hs-storage-no-go.md",
+      "sha256": "1e9c0982270a66762deea3a45dba19bbf2e3757581e959f79b3b8619be3d0aee"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-riccati-hs-storage-no-go.md",
+      "sha256": "bff64be46014d881c55b03704d661d9b9f2c650e0fb96cdadc5b2e7809a990d9"
+    },
+    {
+      "role": "python_design",
+      "path": "research/pressure-riccati-hs-storage-no-go-python-design.md",
+      "sha256": "54c3fe9c94480c3000f305bd2f51566707eb712d5882e7024103ff0d2590b1df"
+    },
+    {
+      "role": "python_findings",
+      "path": "research/pressure-riccati-hs-storage-no-go-python-findings.md",
+      "sha256": "8dc43fd767fb51f19616bd6017ca1f456f41ab9594969c95cceb31f7e11147d6"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-riccati-hs-storage-no-go/README.md",
+      "sha256": "99a1ab21afd9755a9178d867381cf6bbe91e1f9331c680f99d6c7a51c7c09865"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-riccati-hs-storage-no-go/pressure-riccati-hs-storage-no-go.json",
+      "sha256": "8283efd7544a0475118d94e29564b504677aea66127ac483ebb1237b21ace392"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_riccati_hs_storage_no_go.py",
+      "sha256": "0892d237712c3dcd562b0c06b147d3a5e75f8270c7b6237f61c8abc0d85f8e55"
+    }
+  ],
+  "mathematical_sha256": "58b88a805694c728e9e3ca45367e3fb18d764b3277c49c30defe747df89baff4",
+  "evidence_kind": "analytic_theorem_with_machine_replayed_source_and_exponents",
+  "conclusion": "for_every_fixed_finite_theta_and_0<=s<5/2_no_fixed_endpoint_storage_uniformly_bounded_on_one_local_Hs_ball_repairs_the_dangerous_region_bound",
+  "next_gate": "s_equals_5_over_2_or_unbounded_storage_history_and_true_pressure_Tao_filter",
+  "truth_boundary": {
+    "localized_source_replayed_and_transitively_verified": true,
+    "exact_fourier_source_replayed_and_transitively_verified": true,
+    "two_scale_periodic_witness_machine_replayed": true,
+    "pressure_source_zero_mode_machine_replayed": true,
+    "rational_exponent_scaling_machine_replayed": true,
+    "compactification_analytic": true,
+    "expanding_torus_uniform_local_continuity_analytic": true,
+    "finite_compact_witness_constructed": false,
+    "numerical_localization_scale_certified": false,
+    "numerical_uniform_continuity_modulus_certified": false,
+    "numerical_common_interval_certified": false,
+    "true_three_dimensional_periodic_trajectory": true,
+    "hs_below_five_halves_locally_bounded_endpoint_storage_refuted": true,
+    "s_equals_five_halves_refuted": false,
+    "storage_unbounded_on_every_hs_ball_below_five_halves_refuted": false,
+    "n_dependent_storage_refuted": false,
+    "history_term_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_filter_passed": false,
+    "continuation_norm_controlled": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "HS_BELOW_FIVE_HALVES_LOCALLY_BOUNDED_ENDPOINT_STORAGE_NO_GO_ONLY"
+  }
+}

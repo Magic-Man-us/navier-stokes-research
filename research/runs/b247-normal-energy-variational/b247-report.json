@@ -1,0 +1,240 @@
+{
+  "schema_version": "b247-normal-energy-variational-v1",
+  "verdict": "NORMAL_ENERGY_VARIATIONAL_THEOREM_PROVED_SAMPLED_CANDIDATE_NONDIRECTED",
+  "payload": {
+    "dependencies": {
+      "b233_source_sha256": "558e1b69d5a25b4df6e1ed99d33c9a9ed313ef5d9d4d26ae54c64ea1d65eae1e",
+      "b246_source_sha256": "09a8e0b645429018e74ea6297576eb8b65ee796bb9d6707965e8cf1e20d27131",
+      "b246_report_sha256": "6592e3400138afead5c9f7d0058a3b69722a893b80e3210bfa50880fc8acece4",
+      "b246_payload_sha256": "a52da39c30defb6c8aa0aeb36a5f0a8b479ce10c1520510f7642b4da5908c4c5",
+      "b246_commit": "9271de6f30d1c16efc3efe2877ac159e62308553",
+      "proof_sha256": "323cf888eff7a0b09fcaf1b72c32077dad6eb58ea0c606844beeb5b3e4155bf5"
+    },
+    "theorem": {
+      "high_space": "H_Q=Q*L2_0(T2;C)",
+      "normalized_transport": "T=D_Q^-1/2*Q*A_q*Q*D_Q^-1/2_and_T_star=-T",
+      "normalized_source": "f=D_Q^-1/2*K_from_the_eight_dimensional_low_space",
+      "normal_operator": "H=(beta*I-T)_star*(beta*I-T)=beta^2*I+T_star*T",
+      "coercivity": "H>=beta^2*I",
+      "hermitian_inverse_identity": "Herm((beta*I-T)^-1)=beta*H^-1",
+      "feshbach_operator": "F=beta*D_P-P*A_q*P+f_star*(beta*I-T)^-1*f",
+      "low_low_transport": "P*A_q*P_is_skew_adjoint_and_has_zero_Hermitian_part",
+      "feshbach_identity": "Herm(F)=beta*(D_P+f_star*H^-1*f)",
+      "trial_metric": "M_V=V_star*H*V=beta^2*V_star*V+(T*V)_star*(T*V)",
+      "finite_lower_bound": "L_V=beta*(D_P+(V_star*f)_star*M_V^-1*(V_star*f))<=Herm(F)_in_Loewner_order",
+      "nesting_monotonicity": "range(V)_subset_range(W)_implies_L_V<=L_W<=Herm(F)_in_Loewner_order",
+      "normal_residual": "R_V=f-H*V*M_V^-1*V_star*f",
+      "residual_gap": "f_star*H^-1*f-(V_star*f)_star*M_V^-1*(V_star*f)=R_V_star*H^-1*R_V",
+      "targeted_residual": "r=f*c-beta^2*v+T*(T*v)_for_v=V*M_V^-1*V_star*f*c",
+      "finite_action_data": "V_star*V_(T*V)_star*(T*V)_and_V_star*f_only",
+      "directed_promotion_gate": "directed_L_V>=mu*I_with_mu>0_implies_exact_F_and_B233_full_adjoint_are_invertible",
+      "full_high_to_high_tail_norm_required": false,
+      "exact_theorem_proved": true
+    },
+    "exact_counterexample": {
+      "role": "exact_rational_false_naive_galerkin_and_residual_sign_sentinel",
+      "beta": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "transport_rows": [
+        [
+          {
+            "numerator": 0,
+            "denominator": 1
+          },
+          {
+            "numerator": -2,
+            "denominator": 1
+          }
+        ],
+        [
+          {
+            "numerator": 2,
+            "denominator": 1
+          },
+          {
+            "numerator": 0,
+            "denominator": 1
+          }
+        ]
+      ],
+      "source": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 1,
+          "denominator": 1
+        }
+      ],
+      "first_trial": [
+        {
+          "numerator": 1,
+          "denominator": 1
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ],
+      "normal_rows": [
+        [
+          {
+            "numerator": 5,
+            "denominator": 1
+          },
+          {
+            "numerator": 0,
+            "denominator": 1
+          }
+        ],
+        [
+          {
+            "numerator": 0,
+            "denominator": 1
+          },
+          {
+            "numerator": 5,
+            "denominator": 1
+          }
+        ]
+      ],
+      "naive_first_correction": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "naive_full_correction": {
+        "numerator": 2,
+        "denominator": 5
+      },
+      "variational_first_correction": {
+        "numerator": 1,
+        "denominator": 5
+      },
+      "variational_full_correction": {
+        "numerator": 2,
+        "denominator": 5
+      },
+      "optimized_first_response": [
+        {
+          "numerator": 1,
+          "denominator": 5
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ],
+      "correct_normal_residual": [
+        {
+          "numerator": 0,
+          "denominator": 1
+        },
+        {
+          "numerator": 1,
+          "denominator": 1
+        }
+      ],
+      "wrong_sign_residual": [
+        {
+          "numerator": 8,
+          "denominator": 5
+        },
+        {
+          "numerator": 1,
+          "denominator": 1
+        }
+      ],
+      "exact_residual_gap": {
+        "numerator": 1,
+        "denominator": 5
+      },
+      "low_term": {
+        "numerator": -1,
+        "denominator": 2
+      },
+      "false_naive_lower_value": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "exact_lower_value": {
+        "numerator": -1,
+        "denominator": 10
+      }
+    },
+    "sampled_candidate": {
+      "arithmetic": "binary64_nondirected_unsealed_local_reconnaissance",
+      "maximum_y_frequency": 129,
+      "maximum_z_frequency": 224,
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "initial_optimal_minimum": -9.88049221e-9,
+      "primal_dual_basis_minimum": -9.61994456e-9,
+      "source_enriched_minimum": -9.30994722e-9,
+      "final_block_krylov_minimum": -3.58672274e-9,
+      "targeted_rows": [
+        {
+          "trial_column_count": 152,
+          "minimum_lower_eigenvalue": -3.58672274e-9
+        },
+        {
+          "trial_column_count": 153,
+          "minimum_lower_eigenvalue": -2.74763272e-9
+        },
+        {
+          "trial_column_count": 154,
+          "minimum_lower_eigenvalue": -1.94023735e-9
+        },
+        {
+          "trial_column_count": 155,
+          "minimum_lower_eigenvalue": -1.14505948e-9
+        },
+        {
+          "trial_column_count": 156,
+          "minimum_lower_eigenvalue": -4.56190991e-10
+        },
+        {
+          "trial_column_count": 157,
+          "minimum_lower_eigenvalue": 1.3934252e-10
+        }
+      ],
+      "final_positive_margin": 1.3934252e-10,
+      "wall_seconds": 291.13,
+      "user_cpu_seconds": 1857.72,
+      "system_cpu_seconds": 41.58,
+      "maximum_resident_kib": 56037468,
+      "process_swap_count": 0,
+      "output_truncated_between_transport_actions": true,
+      "exterior_reentry_analytically_enclosed": false,
+      "normal_metric_directed": false,
+      "final_low_matrix_directed": false,
+      "numerical_replay_artifact_sealed": false,
+      "candidate_used_as_proof": false
+    },
+    "truth": {
+      "normal_energy_hermitian_identity_proved": true,
+      "finite_trial_loewner_lower_bound_proved": true,
+      "nested_trial_monotonicity_proved": true,
+      "exact_normal_residual_gap_proved": true,
+      "naive_first_order_galerkin_monotonicity_disproved": true,
+      "full_high_to_high_eta_required_by_b247_gate": false,
+      "unsealed_sampled_binary64_candidate_observed_positive": true,
+      "sampled_binary64_candidate_directed": false,
+      "exterior_reentry_enclosed": false,
+      "intended_profile_action_tails_directed": false,
+      "exact_current_profile_lower_matrix_positive": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "b922033253fe2fdd4ce62dc3582b40f2e9d465d19633430452ce9ac293e05f61"
+}

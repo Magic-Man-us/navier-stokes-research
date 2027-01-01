@@ -1,0 +1,189 @@
+from __future__ import annotations
+
+import argparse
+from fractions import Fraction
+from math import factorial, gcd
+
+import numpy as np
+
+import b25_exactify_phase_collisions as phase
+import test_finite_support_clean_edge_obstruction as exact
+import test_moving_normal_residual_sign_obstruction as moving
+import test_weighted_normal_residual_monomial_obstruction as weighted
+
+type Polynomial = list[Fraction]
+
+
+def build_parameterized(
+    name: weighted.WitnessName,
+    free_codes: tuple[int, ...],
+    free_index: int,
+    parameter: Fraction,
+) -> exact.ExactField:
+    raw_rows = []
+    fixed: list[int] = []
+    coordinate_index = 0
+    for mode, raw_vector in weighted.WITNESSES[name]:
+        value: exact.ExactVector = tuple(phase.gaussian(component) for component in raw_vector)  # type: ignore[assignment]
+        basis = exact._integer_transverse_basis(mode)
+        coordinates = tuple(phase.coordinate(value, vector) for vector in basis)
+        nonzero_indices: list[int] = []
+        for value_coordinate in coordinates:
+            if value_coordinate != exact.ZERO_GAUSSIAN:
+                nonzero_indices.append(coordinate_index)
+                coordinate_index += 1
+        if mode in phase.AXES:
+            fixed.append(nonzero_indices[0])
+        raw_rows.append((mode, basis, coordinates))
+    fixed_set = set(fixed)
+    code_iterator = iter(free_codes)
+    free_counter = 0
+    denominator = 1 + parameter**2
+    parameter_phase = (
+        (1 - parameter**2) / denominator,
+        2 * parameter / denominator,
+    )
+    phases = []
+    for index in range(coordinate_index):
+        if index in fixed_set:
+            phases.append(phase.PHASES[0])
+            continue
+        code = next(code_iterator)
+        phases.append(parameter_phase if free_counter == free_index else phase.PHASES[code])
+        free_counter += 1
+    code_index = 0
+    field: exact.ExactField = {}
+    for mode, basis, coordinates in raw_rows:
+        value = exact.ZERO_VECTOR
+        for basis_vector, value_coordinate in zip(basis, coordinates, strict=True):
+            if value_coordinate == exact.ZERO_GAUSSIAN:
+                continue
+            phased = exact._gaussian_multiply(phases[code_index], value_coordinate)
+            value = exact._vector_add(value, exact._vector_scale(basis_vector, phased))
+            code_index += 1
+        exact._set_hermitian_mode(field, mode, value)
+    return field
+
+
+def c_numerator(shape: exact.ExactField) -> tuple[Fraction, ...]:
+    norm = moving._inner(shape, shape)
+    nonlinear = exact._nonlinear(shape)
+    stretching = moving._inner(shape, nonlinear)
+    lambda_shape = moving._lambda(shape)
+    dissipation = moving._inner(shape, lambda_shape)
+    palinstrophy = moving._inner(lambda_shape, lambda_shape)
+    lambda_nonlinear = moving._inner(lambda_shape, nonlinear)
+    derivative_nonlinear = moving._stretching_derivative(shape, nonlinear)
+    derivative_lambda = moving._stretching_derivative(shape, lambda_shape)
+    numerator = (
+        dissipation**2 * derivative_nonlinear
+        - dissipation * stretching * derivative_lambda
+        - 2 * dissipation * stretching * lambda_nonlinear
+        + 2 * palinstrophy * stretching**2
+    )
+    endpoint = norm * numerator / (dissipation**2 * stretching**2)
+    assert endpoint == phase.endpoint_c(shape)[3]
+    return norm, stretching, dissipation, numerator
+
+
+def add(left: Polynomial, right: Polynomial) -> Polynomial:
+    size = max(len(left), len(right))
+    return [
+        (left[index] if index < len(left) else Fraction(0))
+        + (right[index] if index < len(right) else Fraction(0))
+        for index in range(size)
+    ]
+
+
+def multiply(left: Polynomial, right: Polynomial) -> Polynomial:
+    result = [Fraction(0)] * (len(left) + len(right) - 1)
+    for left_index, left_value in enumerate(left):
+        for right_index, right_value in enumerate(right):
+            result[left_index + right_index] += left_value * right_value
+    return result
+
+
+def scale(polynomial: Polynomial, value: Fraction) -> Polynomial:
+    return [value * coefficient for coefficient in polynomial]
+
+
+def interpolate(points: list[tuple[Fraction, Fraction]]) -> Polynomial:
+    result = [Fraction(0)]
+    for index, (x_value, y_value) in enumerate(points):
+        basis = [Fraction(1)]
+        denominator = Fraction(1)
+        for other_index, (other_x, _) in enumerate(points):
+            if other_index == index:
+                continue
+            basis = multiply(basis, [-other_x, Fraction(1)])
+            denominator *= x_value - other_x
+        result = add(result, scale(basis, y_value / denominator))
+    while result and result[-1] == 0:
+        result.pop()
+    return result
+
+
+def evaluate(polynomial: Polynomial, value: Fraction) -> Fraction:
+    result = Fraction(0)
+    for coefficient in reversed(polynomial):
+        result = result * value + coefficient
+    return result
+
+
+def primitive_integers(polynomial: Polynomial) -> list[int]:
+    denominator = 1
+    for coefficient in polynomial:
+        denominator = denominator * coefficient.denominator // gcd(
+            denominator, coefficient.denominator
+        )
+    integers = [coefficient.numerator * (denominator // coefficient.denominator) for coefficient in polynomial]
+    divisor = 0
+    for value in integers:
+        divisor = gcd(divisor, abs(value))
+    integers = [value // divisor for value in integers]
+    if integers[-1] < 0:
+        integers = [-value for value in integers]
+    return integers
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--name", choices=("b", "d"), default="b")
+    parser.add_argument("--codes", nargs="+", type=int, required=True)
+    parser.add_argument("--index", type=int, required=True)
+    parser.add_argument("--degree", type=int, default=12)
+    arguments = parser.parse_args()
+    name: weighted.WitnessName = arguments.name  # type: ignore[assignment]
+    codes = tuple(arguments.codes)
+    points = []
+    for integer in range(arguments.degree + 1):
+        parameter = Fraction(integer)
+        shape = build_parameterized(name, codes, arguments.index, parameter)
+        numerator = c_numerator(shape)[3]
+        points.append((parameter, numerator * (1 + parameter**2) ** 6))
+    polynomial = interpolate(points)
+    for integer in (-3, -2, -1, 13, 14, 17):
+        parameter = Fraction(integer)
+        target = c_numerator(
+            build_parameterized(name, codes, arguments.index, parameter)
+        )[3] * (1 + parameter**2) ** 6
+        assert evaluate(polynomial, parameter) == target
+    integers = primitive_integers(polynomial)
+    roots = np.roots(np.asarray(list(reversed(integers)), dtype=np.float64))
+    rational_roots = []
+    for root in roots:
+        if abs(root.imag) > 1e-7:
+            continue
+        for bound in (100, 1_000, 10_000, 1_000_000):
+            candidate = Fraction(float(root.real)).limit_denominator(bound)
+            if evaluate(polynomial, candidate) == 0:
+                rational_roots.append(candidate)
+                break
+    print("degree =", len(integers) - 1)
+    print("primitive coefficients ascending =", integers)
+    print("real roots =", sorted(root.real for root in roots if abs(root.imag) < 1e-7))
+    print("rational roots =", sorted(set(rational_roots)))
+
+
+if __name__ == "__main__":
+    main()

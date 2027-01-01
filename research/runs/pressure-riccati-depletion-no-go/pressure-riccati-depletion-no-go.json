@@ -1,0 +1,141 @@
+{
+  "source": {
+    "source_schema": "quartic-strain-pressure-coercivity-no-go-v1",
+    "source_mathematical_sha256": "5c592ea369fbcc383507f5109140e3a312ae6e15c232a0fdb2cfb4a55ce733bf",
+    "smooth_trigonometric_polynomial": true,
+    "real": true,
+    "mean_zero": true,
+    "divergence_free": true,
+    "conjugate_pair_interaction_graph_connected": true,
+    "lattice_rank": 3,
+    "determinant_witness": 1
+  },
+  "invariants": {
+    "normalization": "every_displayed_integral_is_divided_by_volume_(2pi)^3",
+    "enstrophy": {
+      "numerator": 18,
+      "denominator": 1
+    },
+    "palinstrophy": {
+      "numerator": 60,
+      "denominator": 1
+    },
+    "stretching": {
+      "numerator": 4,
+      "denominator": 1
+    },
+    "euler_stretching_derivative": {
+      "numerator": 536,
+      "denominator": 3
+    },
+    "laplacian_stretching_derivative": {
+      "numerator": -16,
+      "denominator": 1
+    },
+    "euler_directional_terms": [
+      {
+        "numerator": 168,
+        "denominator": 1
+      },
+      {
+        "numerator": -472,
+        "denominator": 3
+      },
+      {
+        "numerator": 168,
+        "denominator": 1
+      }
+    ],
+    "pressure_strain_square_term": {
+      "numerator": 168,
+      "denominator": 1
+    },
+    "pressure_hessian_term": {
+      "numerator": 32,
+      "denominator": 3
+    },
+    "laplacian_directional_terms": [
+      {
+        "numerator": -8,
+        "denominator": 1
+      },
+      {
+        "numerator": 0,
+        "denominator": 1
+      },
+      {
+        "numerator": -8,
+        "denominator": 1
+      }
+    ],
+    "viscous_laplacian_vorticity_term": {
+      "numerator": -16,
+      "denominator": 1
+    },
+    "viscous_laplacian_strain_term": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "euler_enstrophy_derivative": {
+      "numerator": 4,
+      "denominator": 1
+    },
+    "laplacian_enstrophy_derivative": {
+      "numerator": -60,
+      "denominator": 1
+    },
+    "directional_and_material_routes_agree": true
+  },
+  "identity": {
+    "enstrophy_definition": "E=(1/2)*integral_abs(omega)^2",
+    "stretching_definition": "R=integral_omega_transpose*S*omega",
+    "palinstrophy_definition": "P=integral_abs(gradient_omega)^2",
+    "logarithmic_stretching": "r=R/E",
+    "enstrophy_identity": "E_prime=R-nu*P",
+    "pressure_term": "Q_p=integral_omega_transpose*(S^2-Hessian(p))*omega",
+    "viscous_term": "Q_nu=2*integral_Delta(omega)_dot_S*omega+integral_omega_transpose*Delta(S)*omega",
+    "riccati_identity": "r_prime=[(Q_p+nu*Q_nu)/E+nu*r*P/E]-r^2",
+    "true_ns_material_identity_certified": true
+  },
+  "positive_ray": {
+    "domain": "u=A*v_with_A>0",
+    "r_formula": "r=2*A/9",
+    "qcal_formula": "Qcal_nu=(268/27)*A^2-(4/27)*nu*A",
+    "quotient_formula": "Qcal_nu/r^2=201-3*nu/A",
+    "asymptotic_factor": {
+      "numerator": 201,
+      "denominator": 1
+    },
+    "dangerous_region": "r>0"
+  },
+  "negative_ray": {
+    "domain": "u=-A*v_with_A>0",
+    "r_formula": "r=-2*A/9",
+    "r_positive_part_squared": "r_+^2=0",
+    "qcal_formula": "Qcal_nu=(268/27)*A^2+(4/27)*nu*A",
+    "unbounded_positive_correction": true
+  },
+  "no_go": {
+    "candidate_bound": "Qcal_nu(u)<=theta*r_+(u)^2+C0*nu^2*lambda1^2",
+    "literal_all_state_result": "for_every_finite_theta_and_C0>=0_and_nu_lambda1>0_the_negative_ray_violates_the_bound_at_all_sufficiently_large_A",
+    "dangerous_region_result": "for_every_theta<201_and_finite_C0>=0_and_nu_lambda1>0_the_positive_ray_violates_the_bound_at_all_sufficiently_large_A",
+    "positive_ray_threshold_is_asymptotically_sharp_on_this_ray": true,
+    "required_regularity_coefficient_theta_less_than_one_is_refuted": true
+  },
+  "truth_boundary": {
+    "exact_sparse_fourier_convolution_certified": true,
+    "true_three_dimensional_periodic_state": true,
+    "literal_all_state_instantaneous_candidate_refuted": true,
+    "positive_r_instantaneous_candidate_refuted_below_201": true,
+    "every_pressure_hessian_estimate_refuted": false,
+    "trajectory_dependent_corrector_refuted": false,
+    "time_integrated_depletion_refuted": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_INSTANTANEOUS_PRESSURE_RICCATI_NO_GO_ONLY"
+  },
+  "schema_version": "pressure-riccati-depletion-no-go-v1",
+  "mathematical_sha256": "bccf961a38731df9be1ee8f6bc3ee6e98dc27fec69d5ead85a857f891c615e67"
+}

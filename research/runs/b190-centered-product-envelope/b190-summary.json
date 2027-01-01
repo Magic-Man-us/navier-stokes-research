@@ -1,0 +1,53 @@
+{
+  "schema_version": "b190-centered-product-envelope-summary-v1",
+  "scope": "centered_product_envelope_and_strict_small_data_continuation_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/centered_product_envelope.py",
+      "sha256": "ae9f43bd3961d6f87167338575c56b79e12db0194b3af13f624c6766372b3368"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b190-centered-product-envelope-small-data.md",
+      "sha256": "89f2164dca233cc163c2429d028740c7c260307c5f942d04848e14a3ad7267c8"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b190-centered-product-envelope-small-data.md",
+      "sha256": "991bbab46d79475c9469f61891fc1e2d1b49841daeb688bafcece765b90d5d2b"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b190-centered-product-envelope/README.md",
+      "sha256": "f11e11ae4e9ab85b11adc2afc65c878e6d128b2dbb0987f8427efda338e078ab"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b190-centered-product-envelope/b190-certificate.json",
+      "sha256": "bcf065dbbf27b392db1c0597791f368ee68fa742b4b67a458ee7df050d203d5c"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b190_centered_product_envelope.py",
+      "sha256": "6a485b6354fdef55bf6a22d5ec9b517addbc5c5fa321fe02dece8805b909f9f2"
+    }
+  ],
+  "mathematical_sha256": "1bccfb3138791535a39a3bb5df1777bb475bffd470ed35019e0de77f63317615",
+  "conclusion": "EH<pi^4*nu^4_is_a_strict_global_continuation_region",
+  "next_gate": "find_new_information_beyond_the_high_product_concentration_boundary",
+  "truth_boundary": {
+    "exact_centered_statewise_envelope_certified": true,
+    "exact_positive_contact_threshold_certified": true,
+    "strict_small_data_continuation_certified": true,
+    "b187_portal_excluded_as_corollary": true,
+    "assumed_smooth_b182_preimage_excluded": true,
+    "equality_endpoint_certified": false,
+    "all_canonical_contacts_excluded": false,
+    "all_data_continuation_certified": false,
+    "cubic_saturation_by_nse_fields_certified": false,
+    "unrestricted_regularity_or_blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_CENTERED_PRODUCT_ENVELOPE_AND_STRICT_SMALL_DATA_CONTINUATION_ONLY"
+  }
+}

@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+import hashlib
+import logging
+import sys
+from math import exp, sqrt
+
+sys.path.insert(0, "/tmp")
+
+import b88_root_first_picard as picard  # noqa: E402
+
+TARGETS = (0.999999, 0.999999999, 0.999999999999, 0.999999999999999)
+TIMES = (1e-9, 3e-9, 1e-8, 3e-8, 1e-7, 3e-7, 1e-6)
+
+
+def vector_norm(value: picard.ComplexVector) -> float:
+    return sqrt(sum(abs(component) ** 2 for component in value))
+
+
+def mass_counts(contributions: list[float]) -> tuple[int, ...]:
+    ranked = sorted(contributions, reverse=True)
+    total = sum(ranked)
+    counts: list[int] = []
+    running = 0.0
+    target_index = 0
+    for count, contribution in enumerate(ranked, start=1):
+        running += contribution
+        while target_index < len(TARGETS) and running >= TARGETS[target_index] * total:
+            counts.append(count)
+            target_index += 1
+    return tuple(counts)
+
+
+def metrics(
+    field: picard.ComplexField, time: float
+) -> tuple[float, tuple[int, ...], float, tuple[int, ...]]:
+    plain: list[float] = []
+    analytic: list[float] = []
+    rho = sqrt(time)
+    for mode, value in field.items():
+        radius = sqrt(picard.mode_squared(mode))
+        coefficient = vector_norm(value)
+        plain.append((1.0 + radius) * coefficient)
+        analytic.append((1.0 + radius) * exp(rho * radius) * coefficient)
+    return sum(plain), mass_counts(plain), sum(analytic), mass_counts(analytic)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    launch = picard.b56._composite(picard.b56.AMPLITUDE)
+    rows = picard.pair_ledger(launch)
+    logging.info("targets=%s", TARGETS)
+    logging.info("time support nonmean_A1 A1_counts analytic_A1 analytic_A1_counts")
+    payload: list[str] = []
+    for time in TIMES:
+        field = picard.add_fields(picard.heat_field(launch, time), picard.first_duhamel(rows, time))
+        nonmean = {mode: value for mode, value in field.items() if mode[:2] != (0, 0)}
+        plain_total, plain, analytic_total, analytic = metrics(nonmean, time)
+        row = (
+            f"{time:.1e}|{len(nonmean)}|{plain_total:.17g}|{plain}|"
+            f"{analytic_total:.17g}|{analytic}"
+        )
+        payload.append(row)
+        logging.info(
+            "time=%.1e support=%d A1=%.12e counts=%s analytic_A1=%.12e counts=%s",
+            time,
+            len(nonmean),
+            plain_total,
+            plain,
+            analytic_total,
+            analytic,
+        )
+    logging.info("digest=%s", hashlib.sha256(";".join(payload).encode()).hexdigest())
+
+
+if __name__ == "__main__":
+    main()

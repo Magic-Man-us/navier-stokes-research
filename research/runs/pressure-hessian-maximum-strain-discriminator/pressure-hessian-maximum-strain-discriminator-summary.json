@@ -1,0 +1,90 @@
+{
+  "schema_version": "pressure-hessian-maximum-strain-discriminator-summary-v1",
+  "scope": "exact_true_pressure_maximum_strain_prefilter_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_hessian_maximum_strain_discriminator.py",
+      "sha256": "45849ca97afc14d6c10cc72467f15e481f18626479ad6d981e4b4824df84f079"
+    },
+    {
+      "role": "pressure_source_certificate",
+      "path": "research/runs/pressure-riccati-depletion-no-go/pressure-riccati-depletion-no-go.json",
+      "sha256": "699185ad9f2738ac5df064033658a32023594f70dcacf6c5e0e19b194fdb008b"
+    },
+    {
+      "role": "pressure_source_summary",
+      "path": "research/runs/pressure-riccati-depletion-no-go/pressure-riccati-depletion-no-go-summary.json",
+      "sha256": "34303d8b718700bdf6923bc15f9fb5c6f090349758d30ca5b09f14313788123b"
+    },
+    {
+      "role": "quartic_source_certificate",
+      "path": "research/runs/quartic-strain-pressure-coercivity-no-go/quartic-strain-pressure-coercivity-no-go.json",
+      "sha256": "696d2590f21b2695e772f50477c8118892c0efdc3b651026fbe60c748f9390a9"
+    },
+    {
+      "role": "quartic_source_summary",
+      "path": "research/runs/quartic-strain-pressure-coercivity-no-go/quartic-strain-pressure-coercivity-no-go-summary.json",
+      "sha256": "6c97b1f7b56129236b76f8e7c3b16572ba8c1daff7fa1cabef56e632b0276646"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-hessian-maximum-strain-discriminator.md",
+      "sha256": "23d46891fc0ef0799e0d01f878984ae7cdae68e56b61a3181417adc561a165e3"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-hessian-maximum-strain-discriminator.md",
+      "sha256": "36dd693ad1f8fa7875ebf68589277937639f490f2e9fc874b0601387c72bb371"
+    },
+    {
+      "role": "python_design",
+      "path": "research/pressure-hessian-maximum-strain-discriminator-python-design.md",
+      "sha256": "1afc93ce176fede47e779aca6e8fd9bdf1248209a03426c848e5040049ffc665"
+    },
+    {
+      "role": "python_findings",
+      "path": "research/pressure-hessian-maximum-strain-discriminator-python-findings.md",
+      "sha256": "51a3ba217831966838990a6dbc6f46bc50a431bffb78d2f376d0bbeba59515ba"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-hessian-maximum-strain-discriminator/README.md",
+      "sha256": "0bc85028e9ef7370f5427339e7073a7badae15439d31767ec9ed8145c54841e7"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-hessian-maximum-strain-discriminator/pressure-hessian-maximum-strain-discriminator.json",
+      "sha256": "67c98f87a62013b6e4083344d0cb58a0df543a41ea50682052df29d2915a11ff"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_hessian_maximum_strain_discriminator.py",
+      "sha256": "cef753a62ce7df951a5c909215a5a10704cb9477d26d64ddda3ca75370b78f53"
+    }
+  ],
+  "mathematical_sha256": "62a54ab9612c96369097ae3aae701fb254819db9cfd6dfbdc4216453340c7d6f",
+  "conclusion": "true_pressure_closure_material_invariants_maximum_strain_identity_and_shear_guard_replayed",
+  "next_gate": "prove_a_noncircular_all_data_maximum_point_pressure_bound_and_freeze_an_actual_averaged_operator",
+  "truth_boundary": {
+    "exact_finite_fourier_pressure_closure_replayed": true,
+    "structured_hdev_curl_and_divergence_replayed": true,
+    "full_pressure_hessian_row_curl_replayed": true,
+    "exact_material_q_r_a_v_identities_replayed": true,
+    "exact_maximum_strain_identity_replayed": true,
+    "exact_nilpotent_shear_guard_replayed": true,
+    "finite_fourier_prefilter_only": true,
+    "generic_continuum_maximizers_certified": false,
+    "all_data_maximum_point_pressure_inequality_proved": false,
+    "dini_osgood_hypotheses_proved_for_navier_stokes": false,
+    "actual_averaged_operator_defined": false,
+    "tao_filter_passed": false,
+    "named_continuation_norm_controlled_for_all_data": false,
+    "continuation_proved": false,
+    "global_regularity_proved": false,
+    "finite_time_blowup_proved": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_TRUE_PRESSURE_MAXIMUM_STRAIN_PREFILTER_ONLY"
+  }
+}

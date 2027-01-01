@@ -1,0 +1,41 @@
+from __future__ import annotations
+
+import json
+import resource
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+import b166_nested_radial_newton as nested
+
+
+nested.configure(32, 100, 196)
+source = np.asarray(json.loads(Path("/tmp/b166_rho16_parameters.json").read_text()), dtype=np.float64)
+parameters = nested.embed(source, nested.support(16))
+started = time.perf_counter()
+operators = nested.base.spectral(100, active_bandwidth=32)
+shape = nested.base.RawShapeOperator(operators, parameters)
+gauges = nested.base.gauge_basis(parameters)
+setup_seconds = time.perf_counter() - started
+vector = np.random.default_rng(16632).standard_normal(parameters.size)
+vector = nested.base.project(vector, gauges)
+vector /= np.linalg.norm(vector)
+started = time.perf_counter()
+output = nested.base.project(shape.hvp(vector), gauges)
+hvp_seconds = time.perf_counter() - started
+print(
+    json.dumps(
+        {
+            "real_coordinates": int(parameters.size),
+            "representatives": int(len(nested.base.LOW_SUPPORT)),
+            "setup_seconds": setup_seconds,
+            "hvp_seconds": hvp_seconds,
+            "hvp_norm": float(np.linalg.norm(output)),
+            "maximum_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        },
+        indent=2,
+    )
+)

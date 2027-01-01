@@ -1,0 +1,51 @@
+{
+  "schema_version": "quartic-strain-pressure-coercivity-no-go-summary-v1",
+  "scope": "universal_instantaneous_quartic_coercivity_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/quartic_strain_pressure_coercivity_no_go.py",
+      "sha256": "2c23b1409458cc8a710924027409d2d006b3a0d33c7435c270cdb04726681569"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/quartic-strain-pressure-coercivity-no-go.md",
+      "sha256": "be7f0b670cce32d6065cc789233bd623b7d3d359c5109c0a4f2aa22c4ae095fb"
+    },
+    {
+      "role": "research_record",
+      "path": "research/quartic-strain-pressure-coercivity-no-go.md",
+      "sha256": "cb93a304a8ae6799da0a2e205afe5d22799069b3b820f0e2e948c2ef806b1f4e"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/quartic-strain-pressure-coercivity-no-go/README.md",
+      "sha256": "8ce9e4d260dfd42f52eecba9c35b2b1c5e64c37dc20972e6d5fcce18a236b9a6"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/quartic-strain-pressure-coercivity-no-go/quartic-strain-pressure-coercivity-no-go.json",
+      "sha256": "696d2590f21b2695e772f50477c8118892c0efdc3b651026fbe60c748f9390a9"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_quartic_strain_pressure_coercivity_no_go.py",
+      "sha256": "e8f2b7a96e7311f6538b20ab9077fc609af3b30a14edfc6bd8cb1b658faf4b34"
+    }
+  ],
+  "mathematical_sha256": "5c592ea369fbcc383507f5109140e3a312ae6e15c232a0fdb2cfb4a55ce733bf",
+  "conclusion": "N4_over_volume_is_2038_over_15_D4_over_volume_is_774_and_amplitude_scaling_refutes_every_finite_universal_instantaneous_coercivity_coefficient",
+  "next_gate": "trajectory-dependent_signed_pressure-alignment_estimate",
+  "truth_boundary": {
+    "exact_sparse_fourier_convolution_certified": true,
+    "full_continuum_identity_at_the_initial_field_certified": true,
+    "universal_instantaneous_n4_coercivity_refuted": true,
+    "f4_global_lyapunov_route_refuted": true,
+    "all_pressure_hessian_depletion_refuted": false,
+    "trajectory_dependent_pressure_alignment_refuted": false,
+    "global_regularity_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_INSTANTANEOUS_QUARTIC_COERCIVITY_NO_GO_ONLY"
+  }
+}

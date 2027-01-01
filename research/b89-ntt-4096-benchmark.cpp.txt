@@ -1,0 +1,157 @@
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+#include <omp.h>
+
+namespace {
+
+constexpr std::uint32_t kModulus = 2147389441U;
+constexpr std::uint32_t kRoot = 447825397U;
+constexpr std::size_t kSize = 4096;
+constexpr std::size_t kTile = 32;
+
+std::uint32_t multiply_mod(std::uint32_t left, std::uint32_t right) {
+    return static_cast<std::uint32_t>(
+        static_cast<std::uint64_t>(left) * right % kModulus
+    );
+}
+
+std::uint32_t power_mod(std::uint32_t base, std::uint64_t exponent) {
+    std::uint32_t value = 1;
+    while (exponent != 0) {
+        if ((exponent & 1U) != 0) {
+            value = multiply_mod(value, base);
+        }
+        base = multiply_mod(base, base);
+        exponent >>= 1U;
+    }
+    return value;
+}
+
+void transform_row(
+    std::uint32_t* values,
+    const std::vector<std::uint16_t>& reverse,
+    bool inverse
+) {
+    for (std::size_t index = 0; index < kSize; ++index) {
+        const std::size_t target = reverse[index];
+        if (index < target) {
+            std::swap(values[index], values[target]);
+        }
+    }
+
+    const std::uint32_t root = inverse ? power_mod(kRoot, kModulus - 2) : kRoot;
+    for (std::size_t length = 2; length <= kSize; length <<= 1U) {
+        const std::uint32_t step_root = power_mod(root, kSize / length);
+        for (std::size_t offset = 0; offset < kSize; offset += length) {
+            std::uint32_t twiddle = 1;
+            for (std::size_t inner = 0; inner < length / 2; ++inner) {
+                const std::uint32_t even = values[offset + inner];
+                const std::uint32_t odd = multiply_mod(
+                    values[offset + inner + length / 2], twiddle
+                );
+                const std::uint32_t sum = even + odd;
+                values[offset + inner] = sum >= kModulus ? sum - kModulus : sum;
+                values[offset + inner + length / 2] =
+                    even >= odd ? even - odd : even + kModulus - odd;
+                twiddle = multiply_mod(twiddle, step_root);
+            }
+        }
+    }
+
+    if (inverse) {
+        const std::uint32_t inverse_size = power_mod(kSize, kModulus - 2);
+        for (std::size_t index = 0; index < kSize; ++index) {
+            values[index] = multiply_mod(values[index], inverse_size);
+        }
+    }
+}
+
+void transform_rows(
+    std::vector<std::uint32_t>& values,
+    const std::vector<std::uint16_t>& reverse,
+    bool inverse
+) {
+#pragma omp parallel for schedule(static)
+    for (std::size_t row = 0; row < kSize; ++row) {
+        transform_row(values.data() + row * kSize, reverse, inverse);
+    }
+}
+
+void transpose(
+    const std::vector<std::uint32_t>& source,
+    std::vector<std::uint32_t>& target
+) {
+#pragma omp parallel for collapse(2) schedule(static)
+    for (std::size_t row = 0; row < kSize; row += kTile) {
+        for (std::size_t column = 0; column < kSize; column += kTile) {
+            for (std::size_t inner_row = 0; inner_row < kTile; ++inner_row) {
+                for (std::size_t inner_column = 0; inner_column < kTile; ++inner_column) {
+                    target[(column + inner_column) * kSize + row + inner_row] =
+                        source[(row + inner_row) * kSize + column + inner_column];
+                }
+            }
+        }
+    }
+}
+
+double transform_2d(
+    std::vector<std::uint32_t>& values,
+    std::vector<std::uint32_t>& scratch,
+    const std::vector<std::uint16_t>& reverse,
+    bool inverse
+) {
+    const auto started = std::chrono::steady_clock::now();
+    transform_rows(values, reverse, inverse);
+    transpose(values, scratch);
+    transform_rows(scratch, reverse, inverse);
+    transpose(scratch, values);
+    const auto stopped = std::chrono::steady_clock::now();
+    return std::chrono::duration<double>(stopped - started).count();
+}
+
+}  // namespace
+
+int main() {
+    omp_set_num_threads(16);
+    std::vector<std::uint16_t> reverse(kSize);
+    for (std::size_t index = 0; index < kSize; ++index) {
+        std::size_t source = index;
+        std::size_t target = 0;
+        for (int bit = 0; bit < 12; ++bit) {
+            target = (target << 1U) | (source & 1U);
+            source >>= 1U;
+        }
+        reverse[index] = static_cast<std::uint16_t>(target);
+    }
+
+    std::vector<std::uint32_t> values(kSize * kSize);
+    std::vector<std::uint32_t> original(kSize * kSize);
+    std::vector<std::uint32_t> scratch(kSize * kSize);
+    for (std::size_t index = 0; index < values.size(); ++index) {
+        values[index] = static_cast<std::uint32_t>(
+            (index * 2654435761ULL + 12345ULL) % kModulus
+        );
+    }
+    original = values;
+
+    const double forward_seconds = transform_2d(values, scratch, reverse, false);
+    const double inverse_seconds = transform_2d(values, scratch, reverse, true);
+    if (values != original) {
+        std::cerr << "roundtrip mismatch\n";
+        return EXIT_FAILURE;
+    }
+
+    const double butterflies =
+        static_cast<double>(kSize * kSize) * 12.0;
+    std::cout << "threads=16 size=4096x4096 roundtrip=exact\n";
+    std::cout << "forward_seconds=" << forward_seconds
+              << " inverse_seconds=" << inverse_seconds << '\n';
+    std::cout << "forward_butterflies_per_second="
+              << butterflies / forward_seconds << '\n';
+    return EXIT_SUCCESS;
+}

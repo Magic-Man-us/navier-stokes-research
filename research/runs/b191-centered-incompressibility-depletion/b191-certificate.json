@@ -1,0 +1,135 @@
+{
+  "source": {
+    "b190_mathematical_sha256": "1bccfb3138791535a39a3bb5df1777bb475bffd470ed35019e0de77f63317615",
+    "b190_summary_verified": true,
+    "b190_certificate_parsed": true,
+    "dependencies": [
+      {
+        "role": "b190_source",
+        "path": "src/ns_persistence/certification/centered_product_envelope.py",
+        "sha256": "ae9f43bd3961d6f87167338575c56b79e12db0194b3af13f624c6766372b3368"
+      },
+      {
+        "role": "b190_proof",
+        "path": "proofs/b190-centered-product-envelope-small-data.md",
+        "sha256": "89f2164dca233cc163c2429d028740c7c260307c5f942d04848e14a3ad7267c8"
+      },
+      {
+        "role": "b190_research",
+        "path": "research/b190-centered-product-envelope-small-data.md",
+        "sha256": "991bbab46d79475c9469f61891fc1e2d1b49841daeb688bafcece765b90d5d2b"
+      },
+      {
+        "role": "b190_evidence_readme",
+        "path": "research/runs/b190-centered-product-envelope/README.md",
+        "sha256": "f11e11ae4e9ab85b11adc2afc65c878e6d128b2dbb0987f8427efda338e078ab"
+      },
+      {
+        "role": "b190_certificate",
+        "path": "research/runs/b190-centered-product-envelope/b190-certificate.json",
+        "sha256": "bcf065dbbf27b392db1c0597791f368ee68fa742b4b67a458ee7df050d203d5c"
+      },
+      {
+        "role": "b190_summary",
+        "path": "research/runs/b190-centered-product-envelope/b190-summary.json",
+        "sha256": "908fa746489acd911c21b69f0a886ce73c802dc05951df474eb6139e5f8da059"
+      },
+      {
+        "role": "b190_test",
+        "path": "tests/test_b190_centered_product_envelope.py",
+        "sha256": "6a485b6354fdef55bf6a22d5ec9b517addbc5c5fa321fe02dece8805b909f9f2"
+      }
+    ]
+  },
+  "defect": {
+    "scalar_agmon_premise": "mean_zero_scalar_periodic_Agmon_norm_phi_infinity<=(sqrt(2)/pi)*norm_grad_phi_2^(1/2)*norm_Delta_phi_2^(1/2)",
+    "vector_transfer": "at_a_maximum_choose_constant_unit_e_parallel_to_u_and_apply_scalar_Agmon_to_f=e_dot_u_and_to_w=u-e*f",
+    "mean_zero_components": true,
+    "divergence_identity": "partial_e_f=-div_w_and_norm_div_w_2<=norm_grad_w_2",
+    "defect_parameters": "r=norm_grad_w_2^2/norm_grad_u_2^2_s=norm_Delta_w_2^2/norm_Delta_u_2^2_a=norm_u_infinity/((sqrt(2)/pi)*norm_grad_u_2^(1/2)*norm_Delta_u_2^(1/2))",
+    "agmon_component_bound": "a<=g=(1-r)^(1/4)*(1-s)^(1/4)",
+    "nonlinear_defect": "Q<=min(a,2*a*sqrt(r)+(r*s)^(1/4)*(sqrt(1-r)+sqrt(r)))<=m(r,s)",
+    "kappa": {
+      "numerator": 49,
+      "denominator": 50
+    },
+    "kappa_fourth": {
+      "numerator": 5764801,
+      "denominator": 6250000
+    },
+    "defect_d": {
+      "numerator": 485199,
+      "denominator": 6250000
+    },
+    "square_comparison_left": {
+      "numerator": 1455597,
+      "denominator": 1562500
+    },
+    "square_comparison_right": {
+      "numerator": 2401,
+      "denominator": 2500
+    },
+    "strict_conclusion": "sup_[0,1]^2_m(r,s)<49/50"
+  },
+  "envelope": {
+    "normalized_stretching": "abs(S)<=(49/50)*(2^(5/4)/pi)*E^(3/4)*D^(3/4)*sqrt(1-alpha/x)_with_strictness_when_x>alpha",
+    "scaling": "X=81*rho^2/(16*pi^4)_delta=alpha/X_q=x/X_q>=delta",
+    "statewise_bound": "theta<=(196/50)*q^(1/4)*sqrt(q-delta)-3*q",
+    "centered_equality_case": "x=alpha_implies_q=delta_centered_vector=0_and_S=0",
+    "one_shell_shear_regression": "u=(sin(x3),0,0)_has_alpha=x=1_S=0_and_realizes_0<=0_not_0<0",
+    "endpoint_value": "q=delta_implies_theta=Phi_kappa(delta)=-3*delta",
+    "strict_envelope": "theta<M_kappa(p)_for_every_nonzero_state_by_strict_depletion_when_q>delta_or_by_the_interior_maximum_when_q=delta",
+    "stationary_parameter": "y=1-delta/q_in_(0,1)",
+    "stationary_equation": "delta=kappa^4*(y+2)^4*(1-y)/(81*y^2)",
+    "maximizing_q": "q_star=kappa^4*(y+2)^4/(81*y^2)",
+    "exact_envelope": "M_kappa=kappa^4*(y+2)^3*(3*y-2)/(27*y^2)",
+    "exact_product_parameter": "p=16*pi^4*y^2/(kappa^4*(y+2)^4*(1-y))",
+    "critical_y": {
+      "numerator": 2,
+      "denominator": 3
+    },
+    "critical_delta": {
+      "numerator": 368947264,
+      "denominator": 854296875
+    },
+    "no_growth_product_coefficient": {
+      "numerator": 10546875,
+      "denominator": 23059204
+    },
+    "monotone_product_coefficient": {
+      "numerator": 6250000,
+      "denominator": 5764801
+    },
+    "monotone_envelope": {
+      "numerator": 5764801,
+      "denominator": 10546875
+    },
+    "coupling": "gamma*p*M_kappa=2*(3*y-2)/((y+2)*(1-y))",
+    "coupling_sign": "sign(gamma*p*M_kappa-2)=sign(y^2+4*y-4)"
+  },
+  "continuation": {
+    "no_growth_region": "p<=10546875*pi^4/23059204_implies_E_prime<=0",
+    "forward_invariant_region": "p<=6250000*pi^4/5764801_is_forward_invariant",
+    "equality_endpoint": "p(0)=6250000*pi^4/5764801_implies_dp_dtau(0)<0_then_local_existence_enters_the_strict_region",
+    "continuation": "p(0)<=6250000*pi^4/5764801_implies_global_smooth_continuation_for_the_stated_periodic_unforced_class",
+    "high_product_limit": {
+      "numerator": 5764801,
+      "denominator": 6250000
+    },
+    "high_product_no_go": "M_kappa_to_kappa^4_and_gamma*p*M_kappa-2_is_asymptotic_to_gamma*kappa^4*p-2_so_this_scalar_method_does_not_close_all_data"
+  },
+  "truth": {
+    "exact_uniform_depletion_certified": true,
+    "generalized_product_envelope_certified": true,
+    "closed_small_data_endpoint_continuation_certified": true,
+    "sharp_kappa_certified": false,
+    "b190_primary_source_bytes_packaged": false,
+    "saturating_nse_fields_constructed": false,
+    "all_data_continuation_certified": false,
+    "unrestricted_regularity_or_blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_NONSHARP_INCOMPRESSIBILITY_DEPLETION_AND_CLOSED_SMALL_DATA_CONTINUATION_ONLY"
+  },
+  "schema_version": "b191-centered-incompressibility-depletion-v1",
+  "mathematical_sha256": "27b4e2d05d7b0e39b485094eef08343bfb09e8e342cbe89d9c344dd0dfc97a4b"
+}

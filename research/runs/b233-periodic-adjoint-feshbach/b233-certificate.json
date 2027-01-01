@@ -1,0 +1,177 @@
+{
+  "schema_version": "b233-periodic-adjoint-feshbach-v1",
+  "verdict": "PERIODIC_ADJOINT_INFINITE_TO_FINITE_REDUCTION_CERTIFIED",
+  "mathematics": {
+    "scaling": {
+      "delta": {
+        "numerator": 1,
+        "denominator": 100
+      },
+      "planar_amplitude": {
+        "numerator": 1,
+        "denominator": 10000
+      },
+      "low_response_amplitude": {
+        "numerator": 1,
+        "denominator": 1000000
+      },
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "spectral_value": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "leading_advection_order": "delta^2",
+      "elliptic_order": "delta^4",
+      "beta_dominant_neumann_series_available": false
+    },
+    "operator": {
+      "ambient_space": "complex_L2_mean_zero_on_the_normalized_two_torus",
+      "real_physical_subspace": "fixed_points_of_Fourier_conjugation",
+      "domain": "H2_intersect_L2_mean_zero",
+      "theorem_hypothesis_status": "assumed_hypotheses_for_the_abstract_operator_theorem_not_verified_current_profile_data",
+      "assumed_coefficient_hypotheses": "q_is_real_C_infinity_periodic_and_divergence_free",
+      "divergence_free_hypothesis": "partial_y_V+partial_z_Q=0",
+      "assumed_reflection_block_hypothesis": "the_B225_profile_has_Q_-p=Q_p_real_so_Q_is_y_even_and_V_is_y_odd",
+      "reflection_block_conclusion": "L_beta_preserves_the_cosine_even_y_and_sine_odd_y_blocks",
+      "transport": "A_q=V*partial_y+Q*partial_z",
+      "diffusion_shift": "D=-Delta-lambda",
+      "forward_operator": "P_beta=A_q+beta*D",
+      "adjoint_operator": "L_beta=-A_q+beta*D",
+      "forward_source": "F_ext=-fprime*Q-P_beta*H_seed",
+      "forward_solvability_condition": "P_beta*H=F_ext_solvable_implies_every_psi_in_kernel_L_beta_has_inner_product(psi,F_ext)=0",
+      "fredholm_statement": "for_beta_nonzero_and_smooth_q_L_beta_is_closed_elliptic_compact_resolvent_and_index_zero"
+    },
+    "coercivity": {
+      "projection": "P_spans_exactly_the_modes_0<|k|^2<5/2",
+      "low_modes": [
+        {
+          "y_frequency": -1,
+          "z_frequency": 0,
+          "laplace_eigenvalue": 1
+        },
+        {
+          "y_frequency": 0,
+          "z_frequency": -1,
+          "laplace_eigenvalue": 1
+        },
+        {
+          "y_frequency": 0,
+          "z_frequency": 1,
+          "laplace_eigenvalue": 1
+        },
+        {
+          "y_frequency": 1,
+          "z_frequency": 0,
+          "laplace_eigenvalue": 1
+        },
+        {
+          "y_frequency": -1,
+          "z_frequency": -1,
+          "laplace_eigenvalue": 2
+        },
+        {
+          "y_frequency": -1,
+          "z_frequency": 1,
+          "laplace_eigenvalue": 2
+        },
+        {
+          "y_frequency": 1,
+          "z_frequency": -1,
+          "laplace_eigenvalue": 2
+        },
+        {
+          "y_frequency": 1,
+          "z_frequency": 1,
+          "laplace_eigenvalue": 2
+        }
+      ],
+      "low_complex_dimension": 8,
+      "low_physical_real_dimension": 8,
+      "cosine_block_real_dimension": 5,
+      "sine_block_real_dimension": 3,
+      "cosine_block_includes_y_mean_shell": true,
+      "next_laplace_eigenvalue": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "high_gap": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "compressed_tail_accretivity": "real_inner(u,Bu)>=beta*(3/2)*||u||2",
+      "compressed_tail_inverse_bound": "||B^-1||<=2/(3*beta)",
+      "inverse_factor_before_beta": {
+        "numerator": 2,
+        "denominator": 3
+      }
+    },
+    "feshbach": {
+      "block_definitions": "K=Q*A_q*P_and_B=Q*L_beta*Q=beta*D_Q-Q*A_q*Q_with_P*A_q*Q=-K^star",
+      "exact_feshbach_operator": "F=beta*D_P-P*A_q*P-P*A_q*Q*B^-1*Q*A_q*P",
+      "exact_kernel_equivalence": "kernel_L_beta_is_isomorphic_to_kernel_F",
+      "exact_invertibility_equivalence": "L_beta_is_invertible_if_and_only_if_F_is_invertible",
+      "galerkin_response": "Y_N_is_a_finite_rank_approximation_to_B^-1*K",
+      "operator_residual": "E_N=K-B*Y_N",
+      "approximate_feshbach_operator": "F_N=beta*D_P-P*A_q*P-P*A_q*Q*Y_N",
+      "response_error_bound": "||B^-1*K-Y_N||<=||E_N||/(beta*gamma)",
+      "feshbach_defect_bound": "||F-F_N||<=||K||*||E_N||/(beta*gamma)",
+      "strict_gate": "sigma_min_lower(F_N)>||K||*||E_N||/(beta*gamma)_implies_full_invertibility",
+      "crude_gate": "sigma_min(P*L_beta*P)>||D_Q^-1/2*Q*L_beta*P||^2/beta_is_sufficient_only",
+      "finite_determinant_alone_is_a_certificate": false
+    },
+    "gate_example": {
+      "role": "exact_arithmetic_demonstrator_not_a_current_profile_computation",
+      "cross_norm_upper": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "residual_norm_upper": {
+        "numerator": 1,
+        "denominator": 100
+      },
+      "beta_lower": {
+        "numerator": 1,
+        "denominator": 10
+      },
+      "high_gap_lower": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "approximate_singular_value_lower": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "feshbach_defect_upper": {
+        "numerator": 1,
+        "denominator": 5
+      },
+      "certified_exact_singular_value_lower": {
+        "numerator": 3,
+        "denominator": 10
+      }
+    },
+    "truth": {
+      "adjoint_sign_and_domain_proved": true,
+      "exact_low_mode_census_proved": true,
+      "compressed_infinite_tail_inverse_proved": true,
+      "exact_feshbach_equivalence_proved": true,
+      "rigorous_galerkin_residual_gate_proved": true,
+      "current_profile_operator_hypotheses_verified": false,
+      "explicit_smooth_finite_width_profile_selected": false,
+      "current_profile_fourier_tail_enclosed": false,
+      "current_profile_feshbach_matrix_enclosed": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "planar_equations_closed": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "e74d797a5726f39e584e6167a7178cb1015a9ee9c796142faed450d559b09957"
+}

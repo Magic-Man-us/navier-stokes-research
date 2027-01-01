@@ -1,0 +1,263 @@
+{
+  "schema_version": "b201-projective-square-identity-v2",
+  "verdict": "EXACT_PROJECTIVE_SQUARE_IDENTITY_AND_CONDITIONAL_CONTINUATION_ONLY",
+  "mathematics": {
+    "setting": {
+      "equation": "u_t+nu*L*u=N_with_L=-Delta_and_N=P(u_cross_curl_u)",
+      "domain": "smooth_unforced_periodic_NSE_on_an_interval_where_E>0",
+      "viscosity": "nu>0",
+      "pairings": "physical_L2_inner_and_homogeneous_H1_inner_(f,g)_1=inner(f,Lg)",
+      "moments": "H=inner(u,u)/2_E=inner(u,Lu)/2_D=inner(Lu,Lu)_Q3=inner(Lu,L2u)_S=inner(Lu,N)_T=inner(L2u,N)",
+      "centered_variables": "x=D/(2E)_V=Q3/D-x_alpha=S/(2E)_n=N-alpha*u_m=Lu-x*u",
+      "normalized_shape": "phi=u/sqrt(2E)_with_norm_phi_H1_squared=1",
+      "centered_action": "A_c=inner(n,Ln)/(D*E)",
+      "zero_branch": "E=0_is_excluded_from_phi_for_mean_zero_data_it_implies_u=0_otherwise_constant_harmonic_flows_require_separate_dispatch"
+    },
+    "pointwise": {
+      "normalized_derivative": "phi_t=(n-nu*m)/sqrt(2E)",
+      "tangent_vector": "g=L*phi-x*phi=m/sqrt(2E)",
+      "tangent_norm": "norm_g_H1_squared=x*V",
+      "pairings": "inner(n,Ln)=D*E*A_c_inner(n,Lm)=T-x*S=D*C/2_inner(m,Lm)=D*V",
+      "speed_identity": "norm_phi_t_H1_squared=x*(E*A_c-nu*C+nu^2*V)",
+      "square_identity": "E*A_c/nu=2*d_log_x/dt+norm(n-2nu*m)_H1_squared/(nu*D)",
+      "shape_square_identity": "E*A_c/nu=2*d_log_x/dt+norm(phi_t-nu*g)_H1_squared/(nu*x)",
+      "witness_enstrophy": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "witness_dissipation": {
+        "numerator": 10,
+        "denominator": 1
+      },
+      "witness_third_stokes": {
+        "numerator": 34,
+        "denominator": 1
+      },
+      "witness_stretching": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "witness_nonlinear_palinstrophy": {
+        "numerator": 21,
+        "denominator": 2
+      },
+      "witness_n_norm": {
+        "numerator": 17,
+        "denominator": 1
+      },
+      "witness_viscosity": {
+        "numerator": 2,
+        "denominator": 3
+      },
+      "witness_x": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "witness_v": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "witness_c": {
+        "numerator": 3,
+        "denominator": 5
+      },
+      "witness_n_m": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "witness_m_norm": {
+        "numerator": 9,
+        "denominator": 1
+      },
+      "witness_centered_action": {
+        "numerator": 17,
+        "denominator": 20
+      },
+      "witness_log_rate": {
+        "numerator": -3,
+        "denominator": 5
+      },
+      "witness_phi_speed_squared": {
+        "numerator": 17,
+        "denominator": 4
+      },
+      "witness_alignment_norm": {
+        "numerator": 25,
+        "denominator": 1
+      },
+      "witness_alignment_quotient": {
+        "numerator": 15,
+        "denominator": 4
+      }
+    },
+    "fisher_comparison": {
+      "parseval_convention": "u=sum_k_u_k_exp(ikx)_inner(f,g)=c_T*sum_k_Re(conj(f_k)*g_k)_c_T>0",
+      "stokes_eigenvalue": "lambda_k_is_the_L_eigenvalue_of_mode_k",
+      "probability": "p_k=c_T*lambda_k*abs(u_k)^2/(2E)_and_sum_k_p_k=1",
+      "centered_current": "j_k=c_T*lambda_k*Re(conj(u_k)*n_k)/E_and_sum_k_j_k=inner(Lu,n)/E=0",
+      "fisher_information": "I_N=sum_(p_k>0)_j_k^2/p_k",
+      "modewise_bound": "j_k^2/p_k<=2*c_T*lambda_k*abs(n_k)^2/E_for_every_p_k>0",
+      "summed_bound": "I_N<=2*inner(n,Ln)/E=2*D*A_c=4*E*x*A_c",
+      "pointwise_consequence": "I_N/x<=4*E*A_c",
+      "fisher_action": "Fisher=(1/nu)*integral_I_N/x_dt",
+      "integrated_consequence": "Fisher<=4*J_so_finite_J_implies_finite_Fisher",
+      "modewise_factor": 2,
+      "final_factor": 4,
+      "witness_two_d_centered_action": {
+        "numerator": 17,
+        "denominator": 1
+      },
+      "witness_four_e_x_centered_action": {
+        "numerator": 17,
+        "denominator": 1
+      }
+    },
+    "integrated": {
+      "projective_speed": "K=integral_a^b_norm(phi_t)_H1_squared/(nu*x)_dt",
+      "variance_action": "A=nu*integral_a^b_V_dt",
+      "centered_action": "J=nu^-1*integral_a^b_E*A_c_dt",
+      "alignment_defect": "R=integral_a^b_norm(n-2nu*m)_H1_squared/(nu*D)_dt",
+      "first_identity": "J=K+log(x_b/x_a)+A",
+      "completed_square": "J=2*log(x_b/x_a)+R_with_R>=0",
+      "upward_toll": "x_b=q*x_a_q>1_implies_J>=2*log(q)",
+      "equality_condition": "J=2*log(q)_iff_n=2nu*m_almost_everywhere",
+      "direct_endpoint": "x(t)<=x(0)*exp(J_t/2)"
+    },
+    "continuation": {
+      "hypothesis": "J_total=nu^-1*integral_0^Tstar_E*A_c_dt_is_finite_on_a_finite_maximal_smooth_interval",
+      "endpoint_control": "sup_t_x(t)<=x(0)*exp(J_total/2)",
+      "h1_control": "E<=H*x<=H(0)*x_and_H1_is_bounded",
+      "premise": "standard_periodic_strong_solution_blowup_alternative_bounded_H1_implies_continuation",
+      "conclusion": "the_strong_solution_continues_past_Tstar",
+      "relation_to_fisher": "self_contained_I_N/x<=4E*A_c_implies_Fisher<=4J_and_finite_J_implies_finite_Fisher",
+      "total_action_bound_proved": false
+    },
+    "abstract_sharpness": {
+      "path": "phi=sqrt(1-p)*h_1+sqrt(p)*h_4_with_h_1_h_4_H1_orthonormal",
+      "shell_eigenvalues": "L*h_1=h_1_and_L*h_4=4*h_4",
+      "centroid": "x=1+3p",
+      "variance": "x*V=9p*(1-p)",
+      "shape_speed": "norm(phi_t)_H1_squared=p_t^2/(4p(1-p))",
+      "evolution": "p_t=6nu*p*(1-p)_so_phi_t=nu*(Lphi-xphi)",
+      "p_start": {
+        "numerator": 1,
+        "denominator": 4
+      },
+      "p_end": {
+        "numerator": 5,
+        "denominator": 6
+      },
+      "x_start": {
+        "numerator": 7,
+        "denominator": 4
+      },
+      "x_end": {
+        "numerator": 7,
+        "denominator": 2
+      },
+      "rate_coefficient": {
+        "numerator": 6,
+        "denominator": 1
+      },
+      "variance_action_over_log_q": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "projective_speed_over_log_q": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "geometric_q_over_log_q": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "alignment_defect": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "conclusion": "coefficient_2_is_sharp_for_projective_Hilbert_geometry_alone",
+      "nse_trajectory": false
+    },
+    "shear_no_go": {
+      "solution": "u(t,z)=(2exp(-nu*t)cos(z)+exp(-4nu*t)cos(2z),0,0)",
+      "equation_class": "globally_smooth_periodic_NSE_shear_with_N=0",
+      "normalization": "normalized_(2pi)^-3_integral_pairing",
+      "initial_enstrophy": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "initial_dissipation": {
+        "numerator": 10,
+        "denominator": 1
+      },
+      "initial_third_stokes": {
+        "numerator": 34,
+        "denominator": 1
+      },
+      "initial_x": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "initial_v": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "speed_over_viscosity_squared": {
+        "numerator": 9,
+        "denominator": 4
+      },
+      "projective_density_over_viscosity": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "log_rate_over_viscosity": {
+        "numerator": -9,
+        "denominator": 5
+      },
+      "variance_density_over_viscosity": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "centered_action": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "differential_identity_sum": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "conclusion": "J_can_equal_zero_while_projective_speed_and_variance_action_are_positive_so_the_signed_log_endpoint_term_is_essential"
+    },
+    "normalization_scaling": {
+      "pairing_rescaling": "inner_to_c_inner_sends_E_to_cE_phi_to_c^-1/2phi_A_c_to_c^-1A_c_and_leaves_E*A_c_and_all_identities_invariant",
+      "raw_fourier": "physical_raw_Fourier_pairing_uses_c_T_in_E_D_Q3_S_T_and_there_is_no_missing_volume_factor",
+      "scaled_domain_map": "u_(nu,Lambda)=nu*Lambda*v(nu*Lambda^2*t,Lambda*x)_on_T_(2pi/Lambda)",
+      "scaled_domain_factors": "x,V:Lambda^2_C:nu*Lambda^2_A_c:Lambda_E*A_c:nu^2*Lambda^2_norm(phi_t)_H1^2:nu^2*Lambda^4_dt:(nu*Lambda^2)^-1",
+      "fixed_torus_integer_replication": "u_ell=ell*u(ell^2*t,ell*x)_integer_ell_sends_E:ell^4_D:ell^6_A_c:ell^-2_E*A_c:ell^2_dt:ell^-2",
+      "integrated_quantities": "J_K_A_log_ratio_R_are_scale_invariant",
+      "arbitrary_real_fixed_torus_replication_claimed": false
+    },
+    "residual_gap": {
+      "residual": "R[a,b]=integral_a^b_norm(n-2nu*m)_H1_squared/(nu*D)_dt",
+      "positive_gap_candidate": "R[a,b]>=delta*log(x_b/x_a)_for_every_upward_NSE_episode_and_some_delta>0",
+      "counterexample_gate": "construct_smooth_periodic_NSE_upward_episodes_with_R/log(x_b/x_a)_tending_to_zero",
+      "geometric_gap_excluded": true,
+      "nse_gap_resolved": false
+    },
+    "truth": {
+      "exact_pointwise_square_identity_certified": true,
+      "exact_integrated_identity_certified": true,
+      "exact_two_log_upward_toll_certified": true,
+      "conditional_centered_action_continuation_certified": true,
+      "abstract_two_shell_geometric_saturator_certified": true,
+      "abstract_saturator_is_nse_trajectory": false,
+      "exact_decaying_nse_shear_no_go_certified": true,
+      "stronger_than_two_nse_toll_certified": false,
+      "total_centered_action_bound_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "84f44cef1168c9b30aca9a34588e9644b3c9feef600397a56a6095d613d3102c"
+}

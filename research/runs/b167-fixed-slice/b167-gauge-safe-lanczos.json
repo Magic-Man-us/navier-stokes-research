@@ -1,0 +1,12 @@
+{
+  "schema_version": "b167-gauge-safe-lanczos-v1",
+  "scope": "floating_gauge_safe_lanczos_no_spectral_certificate",
+  "steps": 80,
+  "minimum_ritz": -8.475773956289213,
+  "maximum_ritz": -0.5932553536961792,
+  "maximum_ritz_residual": 5.926387557231346e-15,
+  "maximum_gauge_component": 4.321549834300812e-18,
+  "reprojects_after_reorthogonalization": true,
+  "leaking_run_gauge_component": 0.80978052,
+  "leakage_failure_mode": "unprojected roundoff isolates exact gauge zero after physical spectrum converges"
+}

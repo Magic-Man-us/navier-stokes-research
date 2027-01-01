@@ -1,0 +1,53 @@
+{
+  "schema_version": "b199-absolute-helicity-centered-action-no-go-summary-v1",
+  "scope": "absolute_helicity_local_no_go_and_centered_action_lower_toll_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/absolute_helicity_centered_action_no_go.py",
+      "sha256": "86243b9009d41edf08095194d6e34bae0607926275b515c9e92845cf40d4ea5e"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b199-absolute-helicity-centered-action-no-go.md",
+      "sha256": "0ef12950ff3a3075890242cf95fc5d4e690ac8b8af432b67bf58e0fbbcd28086"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b199-absolute-helicity-centered-action-no-go.md",
+      "sha256": "2eae5bd5ae891fd6561f0eb835eb3959fe3ca9ee9d8eb5fb72eaedb9fbef5d66"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b199-absolute-helicity-centered-action-no-go/README.md",
+      "sha256": "17f640b7568aac00f46be5f038da0161f95744ef51be8a7199c031b9be797db9"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b199-absolute-helicity-centered-action-no-go/b199-certificate.json",
+      "sha256": "67c850ddb7a8d716b9f131518c48d25882941f0c113e3f9fef0d99feb29cf077"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b199_absolute_helicity_centered_action_no_go.py",
+      "sha256": "dc84bc961d23623c14a04ab4113c4306fbcc8f8e668b8a235f610d3516087d0b"
+    }
+  ],
+  "mathematical_sha256": "3a2c44bfb3d310e11f002876f61c3a80b653084c0c861b130d1742e6520de675",
+  "conclusion": "A_abs_endpoint_and_variation_are_locally_blind_while_I_N_over_x_is_bounded_by_4E_A_c_and_each_upward_x_doubling_costs_at_least_2log2_of_integrated_E_A_c_over_nu",
+  "next_gate": "upper_bound_cumulative_centered_action_over_selected_disjoint_x_doubling_episodes",
+  "truth_boundary": {
+    "exact_triad_arithmetic_certified": true,
+    "local_absolute_helicity_endpoint_no_go_certified": true,
+    "local_absolute_helicity_variation_no_go_certified": true,
+    "fisher_centered_action_comparison_certified": true,
+    "per_doubling_lower_toll_certified": true,
+    "cumulative_centered_action_upper_bound_certified": false,
+    "b195_trajectory_doubling_certified": false,
+    "all_data_continuation_certified": false,
+    "global_regularity_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_ABSOLUTE_HELICITY_LOCAL_NO_GO_AND_CENTERED_ACTION_LOWER_TOLL_ONLY"
+  }
+}

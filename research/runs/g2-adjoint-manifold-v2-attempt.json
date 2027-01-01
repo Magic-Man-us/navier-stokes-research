@@ -1,0 +1,62 @@
+{
+  "schema_version": "g2-adjoint-manifold-attempt-v2",
+  "run_id": "g2-adjoint-manifold-v2",
+  "checkpoint_artifact_directory": "research/runs/g2-adjoint-manifold-v2",
+  "started_at": "2026-09-04T22:58:16.827185Z",
+  "process": {
+    "working_directory": "/tmp/ns-g2-gate8a-impl",
+    "python_executable": "/tmp/ns-g2-gate8a-impl/.venv/bin/python3",
+    "original_argv": [
+      "/tmp/ns-g2-gate8a-impl/.venv/bin/python3",
+      "-m",
+      "ns_persistence.experiments.g2_adjoint_manifold",
+      "--output-directory",
+      "research/runs/g2-adjoint-manifold-v2"
+    ],
+    "process_argv": [
+      "/tmp/ns-g2-gate8a-impl/src/ns_persistence/experiments/g2_adjoint_manifold.py",
+      "--output-directory",
+      "research/runs/g2-adjoint-manifold-v2"
+    ],
+    "uv_executable": "/usr/local/bin/uv",
+    "uv_run_recursion_depth": "1"
+  },
+  "environment": [
+    {
+      "name": "VIRTUAL_ENV",
+      "value": "/tmp/ns-g2-gate8a-impl/.venv"
+    },
+    {
+      "name": "UV_CACHE_DIR",
+      "value": "/tmp/ns-g2-uv-cache"
+    },
+    {
+      "name": "UV",
+      "value": "/usr/local/bin/uv"
+    },
+    {
+      "name": "OPENBLAS_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "OMP_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "MKL_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "NUMEXPR_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "value": "1"
+    },
+    {
+      "name": "PYTHONPYCACHEPREFIX",
+      "value": "/tmp/ns-persistence-g2-adjoint-manifold-v2-pycache"
+    }
+  ]
+}

@@ -1,0 +1,682 @@
+from __future__ import annotations
+
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import resource
+import signal
+import struct
+import sys
+import time
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated, Literal, Self
+
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+type PositiveInteger = Annotated[int, Field(gt=0)]
+type NonnegativeInteger = Annotated[int, Field(ge=0)]
+type NonnegativeFloat = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+type PositiveFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+type Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+type Mode = tuple[int, int, int]
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+V1_SCRIPT_PATH = Path("/tmp/b88_phase1b_pp_preflight.py")
+SCRIPT_PATH = Path("/tmp/b88_phase1b_cross_preflight.py")
+EXPECTED_V1_SCRIPT_DIGEST = "01fc1db40e89cfe33fc3b913c4cf6fb43965411a06534fae1fbeceae8705a74e"
+EXPECTED_PROMOTED_DIGEST = "d1350bfc9034fe68b408bdbadc2bc3588a6f7050ad65c4106315f48305f64889"
+EXPECTED_LAUNCH_SOURCE_DIGEST = "18cb6a487320955c73d16ecd0ba9608d283339e149360638afd768b6f01a0c3d"
+EXPECTED_EXACT_SOURCE_DIGEST = "a95aacb3357e51a0d394601410bee3224891af18b7b71b346b98878e24530346"
+HORIZONTAL_SIZE = 2_560
+VERTICAL_SIZE = 30
+HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE = 854
+VERTICAL_STRICT_CUTOFF_EXCLUSIVE = 10
+FFT_WORKERS = 32
+WALL_LIMIT_SECONDS = 30 * 60
+RSS_CAP_BYTES = 64 * 2**30
+BINARY64_RELATIVE_GATE = 2.0**-38
+MAXIMUM_MODE_RELATIVE_GATE = 2.0**-5
+PROJECTION_FORGERY_MINIMUM_RELATIVE_ERROR = 2.0**-10
+EXPECTED_U_SUPPORT = 44
+EXPECTED_P_SUPPORT = 40
+EXPECTED_S_SUPPORT = 4
+EXPECTED_FULL_NONLINEAR_SUPPORT = 622
+EXPECTED_RETAINED_FULL_SUPPORT = 574
+EXPECTED_PP_SUPPORT = 462
+EXPECTED_RETAINED_PP_SUPPORT = 414
+EXPECTED_CROSS_SUPPORT = 160
+EXPECTED_CROSS_BANDS = (-2, -1, 1, 2)
+SCHEMA_VERSION = "b88-phase1b-cross-preflight-v1"
+
+
+class TerminalStatus(StrEnum):
+    BUDGET_FAILURE = "BudgetFailure"
+    KERNEL_MISMATCH = "KernelMismatch"
+    KERNEL_PASS = "KernelPass"
+
+
+class BudgetFailure(RuntimeError):
+    pass
+
+
+class KernelMismatch(RuntimeError):
+    pass
+
+
+class FrozenModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+
+class FrozenConfiguration(FrozenModel):
+    horizontal_size: Literal[2560]
+    vertical_size: Literal[30]
+    horizontal_strict_cutoff_exclusive: Literal[854]
+    vertical_strict_cutoff_exclusive: Literal[10]
+    strict_mask_rule: Literal["3*abs(a)<2560 and 3*abs(b)<2560 and 3*abs(m)<30"]
+    dtype: Literal["complex128/binary64"]
+    scipy_fft_workers: Annotated[int, Field(ge=1, le=32)]
+    wall_limit_seconds: Literal[1800]
+    rss_cap_bytes: Literal[68719476736]
+    expected_cross_support: Literal[160]
+    expected_retained_full_support: Literal[574]
+    fft_nonlinear_evaluations: Literal[1]
+    exact_reference_evaluations: Literal[3]
+
+
+class SourceLedger(FrozenModel):
+    v1_adapter_digest: Digest
+    promoted_phase1a_digest: Digest
+    launch_source_digest: Digest
+    exact_source_digest: Digest
+    script_digest: Digest
+
+
+class CrossIntegrityLedger(FrozenModel):
+    u_support: Literal[44]
+    p_support: Literal[40]
+    s_support: Literal[4]
+    full_nonlinear_support: Literal[622]
+    retained_full_support: Literal[574]
+    pp_support: Literal[462]
+    retained_pp_support: Literal[414]
+    cross_support: Literal[160]
+    retained_cross_support: Literal[160]
+    cross_vertical_bands: tuple[Literal[-2], Literal[-1], Literal[1], Literal[2]]
+    full_nonzero_vertical_equals_cross: Literal[True]
+    shear_self_interaction_zero: Literal[True]
+    pp_only_vertical_zero: Literal[True]
+    cross_excludes_vertical_zero: Literal[True]
+    cross_inside_strict_mask: Literal[True]
+    nonzero_vertical_grade_projection_is_q: Literal[True]
+    u_digest: Digest
+    p_digest: Digest
+    s_digest: Digest
+    full_reference_digest: Digest
+    retained_reference_digest: Digest
+    pp_digest: Digest
+    cross_digest: Digest
+
+
+class CrossMetrics(FrozenModel):
+    reference_l2: PositiveFloat
+    fft_exact_support_l2: PositiveFloat
+    full_target_output_l2: PositiveFloat
+    exact_support_error_l2: NonnegativeFloat
+    full_target_error_l2: NonnegativeFloat
+    global_relative_l2_error: NonnegativeFloat
+    maximum_mode_error: NonnegativeFloat
+    maximum_mode_error_to_reference_max: NonnegativeFloat
+    maximum_mode_relative_error: NonnegativeFloat
+    reference_maximum_mode_norm: PositiveFloat
+    reference_minimum_mode_norm: PositiveFloat
+    exact_zero_complement_maximum_norm: NonnegativeFloat
+    exact_zero_complement_modes_above_gate: NonnegativeInteger
+    exact_zero_complement_bitwise_nonzero: NonnegativeInteger
+    output_maximum_hermitian_error: NonnegativeFloat
+    output_maximum_divergence: NonnegativeFloat
+    output_divergence_relative: NonnegativeFloat
+    maximum_retained_physical_wave_norm: PositiveFloat
+    physical_projection_forgery_relative_error: PositiveFloat
+    binary64_relative_gate: PositiveFloat
+    fft_cross_digest: Digest
+    exact_zero_complement_digest: Digest
+    physical_projection_forgery_digest: Digest
+
+    @model_validator(mode="after")
+    def gates_close(self) -> Self:
+        if self.global_relative_l2_error > self.binary64_relative_gate:
+            raise ValueError("cross global L2 error exceeds the binary64 gate")
+        if self.maximum_mode_error_to_reference_max > self.binary64_relative_gate:
+            raise ValueError("a cross mode exceeds the binary64 gate")
+        if self.maximum_mode_relative_error > MAXIMUM_MODE_RELATIVE_GATE:
+            raise ValueError("a cross mode exceeds the per-mode relative gate")
+        if (
+            self.exact_zero_complement_maximum_norm / self.reference_maximum_mode_norm
+            > self.binary64_relative_gate
+        ):
+            raise ValueError("an exact-zero Q-complement mode exceeds the binary64 gate")
+        if self.exact_zero_complement_modes_above_gate != 0:
+            raise ValueError("exact-zero Q-complement modes exceed the binary64 gate")
+        if (
+            self.output_maximum_hermitian_error / self.reference_maximum_mode_norm
+            > self.binary64_relative_gate
+        ):
+            raise ValueError("Q output Hermitian error exceeds the binary64 gate")
+        if self.output_divergence_relative > self.binary64_relative_gate:
+            raise ValueError("Q output divergence exceeds the binary64 gate")
+        if (
+            self.physical_projection_forgery_relative_error
+            <= PROJECTION_FORGERY_MINIMUM_RELATIVE_ERROR
+        ):
+            raise ValueError("the cross transformed-coordinate projector forgery was not detected")
+        return self
+
+
+class ResourceLedger(FrozenModel):
+    wall_seconds: NonnegativeFloat
+    maximum_rss_kib: PositiveInteger
+    memory_available_before_bytes: PositiveInteger
+    process_swap_before_kib: NonnegativeInteger
+    process_swap_final_kib: NonnegativeInteger
+    fft_workers: Literal[32]
+
+
+class KernelPassRecord(FrozenModel):
+    schema_version: Literal["b88-phase1b-cross-preflight-v1"]
+    status: Literal[TerminalStatus.KERNEL_PASS]
+    configuration: FrozenConfiguration
+    budget: object
+    inherited_integrity: object
+    cross_integrity: CrossIntegrityLedger
+    cross_metrics: CrossMetrics
+    sources: SourceLedger
+    resources: ResourceLedger
+
+    @model_validator(mode="after")
+    def resource_gates_close(self) -> Self:
+        if self.resources.maximum_rss_kib * 1_024 > self.configuration.rss_cap_bytes:
+            raise ValueError("actual maximum RSS exceeds the frozen cap")
+        if self.resources.wall_seconds > self.configuration.wall_limit_seconds:
+            raise ValueError("actual wall time exceeds the frozen cap")
+        if self.resources.process_swap_before_kib != 0:
+            raise ValueError("the process had swap before allocation")
+        if self.resources.process_swap_final_kib != 0:
+            raise ValueError("the process used swap")
+        return self
+
+
+class FailureRecord(FrozenModel):
+    schema_version: Literal["b88-phase1b-cross-preflight-v1"]
+    status: Literal[TerminalStatus.BUDGET_FAILURE, TerminalStatus.KERNEL_MISMATCH]
+    reason: str
+    configuration: FrozenConfiguration
+    budget: object
+    sources: SourceLedger
+    resources: ResourceLedger
+
+
+def emit(stage: str, **values: object) -> None:
+    sys.stdout.write(json.dumps({"stage": stage, **values}, sort_keys=True) + "\n")
+    sys.stdout.flush()
+
+
+def sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_v1() -> object:
+    observed = sha256_path(V1_SCRIPT_PATH)
+    if observed != EXPECTED_V1_SCRIPT_DIGEST:
+        raise KernelMismatch(f"v1 adapter digest changed: observed {observed}")
+    loader = importlib.machinery.SourceFileLoader(
+        "b88_phase1b_pp_v1_for_cross", str(V1_SCRIPT_PATH)
+    )
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    if spec is None:
+        raise KernelMismatch("could not create a loader spec for the locked v1 adapter")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[loader.name] = module
+    loader.exec_module(module)
+    return module
+
+
+def configure_promoted(promoted: object) -> None:
+    promoted.SCRIPT_PATH = SCRIPT_PATH
+    promoted.HORIZONTAL_SIZE = HORIZONTAL_SIZE
+    promoted.VERTICAL_SIZE = VERTICAL_SIZE
+    promoted.HORIZONTAL_STRICT_CUTOFF = HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE
+    promoted.VERTICAL_STRICT_CUTOFF = VERTICAL_STRICT_CUTOFF_EXCLUSIVE
+    promoted.EXPECTED_LAUNCH_SUPPORT = EXPECTED_U_SUPPORT
+    promoted.EXPECTED_LAUNCH_EXTENTS = (754, 754, 2)
+    promoted.EXPECTED_EXACT_NONLINEAR_SUPPORT = EXPECTED_FULL_NONLINEAR_SUPPORT
+    promoted.EXPECTED_RETAINED_NONLINEAR_SUPPORT = EXPECTED_RETAINED_FULL_SUPPORT
+    promoted.FFT_WORKERS = FFT_WORKERS
+    promoted.WALL_LIMIT_SECONDS = WALL_LIMIT_SECONDS
+    promoted.RSS_CAP_BYTES = RSS_CAP_BYTES
+
+
+def memory_available_bytes() -> int:
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) * 1_024
+    raise BudgetFailure("MemAvailable was absent from /proc/meminfo")
+
+
+def maximum_rss_kib() -> int:
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+
+
+def process_swap_kib() -> int:
+    for line in Path("/proc/self/status").read_text().splitlines():
+        if line.startswith("VmSwap:"):
+            return int(line.split()[1])
+    raise BudgetFailure("VmSwap was absent from /proc/self/status")
+
+
+def source_ledger(promoted: object) -> SourceLedger:
+    launch_path = REPOSITORY_ROOT / "tests/test_b56_attenuated_two_scale_launch.py"
+    exact_path = REPOSITORY_ROOT / "tests/test_finite_support_clean_edge_obstruction.py"
+    ledger = SourceLedger(
+        v1_adapter_digest=sha256_path(V1_SCRIPT_PATH),
+        promoted_phase1a_digest=sha256_path(
+            promoted.SOURCE_EXACT_PATH.parent.parent
+            / "research/b88-transformed-fft-preflight.py.txt"
+        ),
+        launch_source_digest=sha256_path(launch_path),
+        exact_source_digest=sha256_path(exact_path),
+        script_digest=sha256_path(SCRIPT_PATH),
+    )
+    if ledger.v1_adapter_digest != EXPECTED_V1_SCRIPT_DIGEST:
+        raise KernelMismatch("v1 adapter source lock failed")
+    if ledger.promoted_phase1a_digest != EXPECTED_PROMOTED_DIGEST:
+        raise KernelMismatch("promoted Phase 1A source lock failed")
+    if ledger.launch_source_digest != EXPECTED_LAUNCH_SOURCE_DIGEST:
+        raise KernelMismatch("launch source lock failed")
+    if ledger.exact_source_digest != EXPECTED_EXACT_SOURCE_DIGEST:
+        raise KernelMismatch("exact source lock failed")
+    return ledger
+
+
+def exact_digest(promoted: object, field: object) -> str:
+    return promoted.exact_field_digest(field, transform=True)
+
+
+def build_cross_integrity(
+    promoted: object,
+    u_field: object,
+    p_field: object,
+    s_field: object,
+    reference: object,
+    retained_reference: object,
+    cross: object,
+) -> CrossIntegrityLedger:
+    shear_self = promoted.exact._nonlinear(s_field)
+    full_nonzero = {mode: value for mode, value in reference.items() if mode[2] != 0}
+    pp = {mode: value for mode, value in reference.items() if mode[2] == 0}
+    transformed_cross = {promoted.transformed_mode(mode): value for mode, value in cross.items()}
+    transformed_pp = {promoted.transformed_mode(mode): value for mode, value in pp.items()}
+    retained_pp = {
+        mode: value for mode, value in transformed_pp.items() if promoted.inside_strict_mask(mode)
+    }
+    retained_cross = {
+        mode: value
+        for mode, value in transformed_cross.items()
+        if promoted.inside_strict_mask(mode)
+    }
+    bands = tuple(sorted({mode[2] for mode in cross}))
+    if len(u_field) != EXPECTED_U_SUPPORT:
+        raise KernelMismatch("U0 support changed")
+    if len(p_field) != EXPECTED_P_SUPPORT or len(s_field) != EXPECTED_S_SUPPORT:
+        raise KernelMismatch("P0/S0 support split changed")
+    if len(reference) != EXPECTED_FULL_NONLINEAR_SUPPORT:
+        raise KernelMismatch("full exact nonlinear support changed")
+    if len(retained_reference) != EXPECTED_RETAINED_FULL_SUPPORT:
+        raise KernelMismatch("fine-grid retained full support changed")
+    if len(pp) != EXPECTED_PP_SUPPORT or len(retained_pp) != EXPECTED_RETAINED_PP_SUPPORT:
+        raise KernelMismatch("P-P support or fine-grid retention changed")
+    if len(cross) != EXPECTED_CROSS_SUPPORT or len(retained_cross) != EXPECTED_CROSS_SUPPORT:
+        raise KernelMismatch("not all 160 exact cross modes are retained")
+    if bands != EXPECTED_CROSS_BANDS:
+        raise KernelMismatch("cross vertical bands changed")
+    if full_nonzero != cross:
+        raise KernelMismatch("the full nonzero-vertical exact field is not exactly Q(P0,S0)")
+    if shear_self:
+        raise KernelMismatch("the exact shear self-interaction is nonzero")
+    return CrossIntegrityLedger(
+        u_support=len(u_field),
+        p_support=len(p_field),
+        s_support=len(s_field),
+        full_nonlinear_support=len(reference),
+        retained_full_support=len(retained_reference),
+        pp_support=len(pp),
+        retained_pp_support=len(retained_pp),
+        cross_support=len(cross),
+        retained_cross_support=len(retained_cross),
+        cross_vertical_bands=bands,
+        full_nonzero_vertical_equals_cross=True,
+        shear_self_interaction_zero=True,
+        pp_only_vertical_zero=True,
+        cross_excludes_vertical_zero=True,
+        cross_inside_strict_mask=True,
+        nonzero_vertical_grade_projection_is_q=True,
+        u_digest=exact_digest(promoted, u_field),
+        p_digest=exact_digest(promoted, p_field),
+        s_digest=exact_digest(promoted, s_field),
+        full_reference_digest=exact_digest(promoted, reference),
+        retained_reference_digest=exact_digest(
+            promoted,
+            {promoted.physical_mode(mode): value for mode, value in retained_reference.items()},
+        ),
+        pp_digest=exact_digest(promoted, pp),
+        cross_digest=exact_digest(promoted, cross),
+    )
+
+
+def sample_digest(samples: dict[Mode, np.ndarray]) -> str:
+    digest = hashlib.sha256()
+    for mode in sorted(samples):
+        digest.update(struct.pack(">iii", *mode))
+        for value in samples[mode]:
+            digest.update(struct.pack(">dd", float(value.real), float(value.imag)))
+    return digest.hexdigest()
+
+
+def compare_cross(
+    promoted: object,
+    output: np.ndarray,
+    unprojected_samples: dict[Mode, np.ndarray],
+    cross: object,
+) -> CrossMetrics:
+    transformed_cross = {
+        promoted.transformed_mode(mode): promoted.exact_vector_to_array(value)
+        for mode, value in cross.items()
+    }
+    output[:, :, :, 0] = 0.0
+    observed = {mode: output[:, *promoted.grid_index(mode)].copy() for mode in transformed_cross}
+    norms = {mode: float(np.linalg.norm(value)) for mode, value in transformed_cross.items()}
+    errors = {
+        mode: float(np.linalg.norm(observed[mode] - transformed_cross[mode]))
+        for mode in transformed_cross
+    }
+    reference_l2 = sum(value**2 for value in norms.values()) ** 0.5
+    fft_exact_support_l2 = (
+        sum(float(np.linalg.norm(value)) ** 2 for value in observed.values()) ** 0.5
+    )
+    exact_support_error_l2 = sum(value**2 for value in errors.values()) ** 0.5
+    reference_maximum = max(norms.values())
+    gate_absolute = BINARY64_RELATIVE_GATE * reference_maximum
+    exact_indices_by_vertical: dict[int, list[tuple[int, int]]] = {}
+    for mode in transformed_cross:
+        index = promoted.grid_index(mode)
+        exact_indices_by_vertical.setdefault(index[2], []).append((index[0], index[1]))
+    extra_squared = 0.0
+    extra_maximum = 0.0
+    extra_above_gate = 0
+    extra_bitwise_nonzero = 0
+    for vertical_index in range(VERTICAL_SIZE):
+        norm_squared = np.zeros((HORIZONTAL_SIZE, HORIZONTAL_SIZE), dtype=np.float64)
+        for component in range(3):
+            values = output[component, :, :, vertical_index]
+            norm_squared += values.real**2 + values.imag**2
+        for first_index, second_index in exact_indices_by_vertical.get(vertical_index, []):
+            norm_squared[first_index, second_index] = 0.0
+        extra_squared += float(np.sum(norm_squared))
+        extra_maximum = max(extra_maximum, float(np.sqrt(np.max(norm_squared))))
+        extra_above_gate += int(np.count_nonzero(norm_squared > gate_absolute**2))
+        extra_bitwise_nonzero += int(np.count_nonzero(norm_squared > 0.0))
+    full_target_error_l2 = (exact_support_error_l2**2 + extra_squared) ** 0.5
+    full_target_output_l2 = (fft_exact_support_l2**2 + extra_squared) ** 0.5
+    forgery = {
+        mode: promoted.projected_with_transformed_wave(mode, unprojected_samples[mode])
+        for mode in transformed_cross
+    }
+    forgery_error = (
+        sum(
+            float(np.linalg.norm(forgery[mode] - transformed_cross[mode])) ** 2
+            for mode in transformed_cross
+        )
+        ** 0.5
+    )
+    output_hermitian = promoted.hermitian_maximum(output)
+    emit("q_hermitian_scan_complete", maximum_rss_kib=maximum_rss_kib())
+    output_divergence = promoted.divergence_maximum(output)
+    emit("q_divergence_scan_complete", maximum_rss_kib=maximum_rss_kib())
+    maximum_wave = float(
+        np.sqrt(
+            promoted.BASIS_SQUARED_LENGTH * (2 * (HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE - 1) ** 2)
+            + (VERTICAL_STRICT_CUTOFF_EXCLUSIVE - 1) ** 2
+        )
+    )
+    complement_digest = hashlib.sha256(
+        (
+            f"{extra_squared.hex()}|{extra_maximum.hex()}|{extra_above_gate}|"
+            f"{extra_bitwise_nonzero}|{output_hermitian.hex()}|{output_divergence.hex()}"
+        ).encode()
+    ).hexdigest()
+    return CrossMetrics(
+        reference_l2=reference_l2,
+        fft_exact_support_l2=fft_exact_support_l2,
+        full_target_output_l2=full_target_output_l2,
+        exact_support_error_l2=exact_support_error_l2,
+        full_target_error_l2=full_target_error_l2,
+        global_relative_l2_error=full_target_error_l2 / reference_l2,
+        maximum_mode_error=max(errors.values()),
+        maximum_mode_error_to_reference_max=max(errors.values()) / reference_maximum,
+        maximum_mode_relative_error=max(errors[mode] / norms[mode] for mode in transformed_cross),
+        reference_maximum_mode_norm=reference_maximum,
+        reference_minimum_mode_norm=min(norms.values()),
+        exact_zero_complement_maximum_norm=extra_maximum,
+        exact_zero_complement_modes_above_gate=extra_above_gate,
+        exact_zero_complement_bitwise_nonzero=extra_bitwise_nonzero,
+        output_maximum_hermitian_error=output_hermitian,
+        output_maximum_divergence=output_divergence,
+        output_divergence_relative=output_divergence / (maximum_wave * reference_maximum),
+        maximum_retained_physical_wave_norm=maximum_wave,
+        physical_projection_forgery_relative_error=forgery_error / reference_l2,
+        binary64_relative_gate=BINARY64_RELATIVE_GATE,
+        fft_cross_digest=sample_digest(observed),
+        exact_zero_complement_digest=complement_digest,
+        physical_projection_forgery_digest=sample_digest(forgery),
+    )
+
+
+def resources(started: float, memory_before: int, swap_before: int) -> ResourceLedger:
+    return ResourceLedger(
+        wall_seconds=time.monotonic() - started,
+        maximum_rss_kib=max(1, maximum_rss_kib()),
+        memory_available_before_bytes=memory_before,
+        process_swap_before_kib=swap_before,
+        process_swap_final_kib=process_swap_kib(),
+        fft_workers=FFT_WORKERS,
+    )
+
+
+def failure(
+    status: Literal[TerminalStatus.BUDGET_FAILURE, TerminalStatus.KERNEL_MISMATCH],
+    reason: str,
+    configuration: FrozenConfiguration,
+    budget: object,
+    sources: SourceLedger,
+    started: float,
+    memory_before: int,
+    swap_before: int,
+) -> FailureRecord:
+    return FailureRecord(
+        schema_version=SCHEMA_VERSION,
+        status=status,
+        reason=reason,
+        configuration=configuration,
+        budget=budget,
+        sources=sources,
+        resources=resources(started, memory_before, swap_before),
+    )
+
+
+def main() -> int:
+    started = time.monotonic()
+    configuration = FrozenConfiguration(
+        horizontal_size=HORIZONTAL_SIZE,
+        vertical_size=VERTICAL_SIZE,
+        horizontal_strict_cutoff_exclusive=HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE,
+        vertical_strict_cutoff_exclusive=VERTICAL_STRICT_CUTOFF_EXCLUSIVE,
+        strict_mask_rule="3*abs(a)<2560 and 3*abs(b)<2560 and 3*abs(m)<30",
+        dtype="complex128/binary64",
+        scipy_fft_workers=FFT_WORKERS,
+        wall_limit_seconds=WALL_LIMIT_SECONDS,
+        rss_cap_bytes=RSS_CAP_BYTES,
+        expected_cross_support=EXPECTED_CROSS_SUPPORT,
+        expected_retained_full_support=EXPECTED_RETAINED_FULL_SUPPORT,
+        fft_nonlinear_evaluations=1,
+        exact_reference_evaluations=3,
+    )
+    v1 = load_v1()
+    promoted = v1.load_promoted_phase1a()
+    configure_promoted(promoted)
+    sources = source_ledger(promoted)
+    budget = promoted.array_budget()
+    memory_before = memory_available_bytes()
+    swap_before = process_swap_kib()
+    emit(
+        "preallocation_ledger",
+        declared_peak_bytes=budget.declared_peak_bytes,
+        rss_cap_bytes=budget.rss_cap_bytes,
+        margin_bytes=budget.margin_bytes,
+        memory_available_before_bytes=memory_before,
+        process_swap_before_kib=swap_before,
+        script_digest=sources.script_digest,
+    )
+    if budget.declared_peak_bytes > RSS_CAP_BYTES:
+        record = failure(
+            TerminalStatus.BUDGET_FAILURE,
+            "declared array peak exceeds the frozen RSS cap",
+            configuration,
+            budget,
+            sources,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    if memory_before < budget.declared_peak_bytes:
+        record = failure(
+            TerminalStatus.BUDGET_FAILURE,
+            "host MemAvailable is below the declared peak ledger",
+            configuration,
+            budget,
+            sources,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    if swap_before != 0:
+        record = failure(
+            TerminalStatus.BUDGET_FAILURE,
+            "the preflight process had nonzero VmSwap before allocation",
+            configuration,
+            budget,
+            sources,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    try:
+        promoted.set_resource_guards()
+        u_field = promoted.launch._composite(promoted.launch.AMPLITUDE)
+        p_field = {mode: value for mode, value in u_field.items() if mode[2] == 0}
+        s_field = {mode: value for mode, value in u_field.items() if mode[0] == 0 and mode[1] == 0}
+        reference = promoted.exact._nonlinear(u_field)
+        cross = promoted.exact._linearized_nonlinear(p_field, s_field)
+        retained_reference, inherited_integrity = promoted.exact_integrity(u_field, reference)
+        cross_integrity = build_cross_integrity(
+            promoted,
+            u_field,
+            p_field,
+            s_field,
+            reference,
+            retained_reference,
+            cross,
+        )
+        emit(
+            "exact_reference_complete",
+            full_support=len(reference),
+            retained_full_support=len(retained_reference),
+            cross_support=len(cross),
+            maximum_rss_kib=maximum_rss_kib(),
+        )
+        output, raw, input_imaginary, vorticity_imaginary, mean_pre_zero = (
+            promoted.rotational_nonlinear_once(u_field, retained_reference)
+        )
+        emit(
+            "shared_inverse_checks",
+            input_inverse_maximum_imaginary=input_imaginary,
+            vorticity_inverse_maximum_imaginary=vorticity_imaginary,
+            full_output_mean_pre_zero_norm=mean_pre_zero,
+        )
+        cross_metrics = compare_cross(promoted, output, raw, cross)
+        del output
+        record = KernelPassRecord(
+            schema_version=SCHEMA_VERSION,
+            status=TerminalStatus.KERNEL_PASS,
+            configuration=configuration,
+            budget=budget,
+            inherited_integrity=inherited_integrity,
+            cross_integrity=cross_integrity,
+            cross_metrics=cross_metrics,
+            sources=sources,
+            resources=resources(started, memory_before, swap_before),
+        )
+    except (MemoryError, promoted.BudgetFailure, BudgetFailure) as error:
+        record = failure(
+            TerminalStatus.BUDGET_FAILURE,
+            str(error),
+            configuration,
+            budget,
+            sources,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    except (promoted.KernelMismatch, KernelMismatch, ValueError) as error:
+        record = failure(
+            TerminalStatus.KERNEL_MISMATCH,
+            str(error),
+            configuration,
+            budget,
+            sources,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 3
+    except (OSError, RuntimeError) as error:
+        record = failure(
+            TerminalStatus.BUDGET_FAILURE,
+            f"FFT or runtime resource failure: {error}",
+            configuration,
+            budget,
+            sources,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    finally:
+        signal.alarm(0)
+    emit("terminal", record=record.model_dump(mode="json"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

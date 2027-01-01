@@ -1,0 +1,97 @@
+from __future__ import annotations
+
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+
+import b164_radial_newton_preflight as base
+import b166_nested_radial_newton as nested
+
+
+PARAMETERS_PATH = Path("/tmp/b166_rho16_parameters.json")
+MATRIX_PATH = Path("/tmp/b167_rho12_hessian.npy")
+
+
+def parameters() -> np.ndarray:
+    nested.configure(12, 40, 40)
+    source = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    rows = {
+        mode: source[4 * index : 4 * index + 4]
+        for index, mode in enumerate(nested.support(16))
+    }
+    return base._normalized_parameters(np.concatenate([rows[mode] for mode in base.LOW_SUPPORT]))
+
+
+def main() -> None:
+    started = time.perf_counter()
+    values = parameters()
+    gauge = np.column_stack(base.gauge_basis(values))
+    hessian = np.asarray(np.load(MATRIX_PATH, mmap_mode="r"))
+    hessian = 0.5 * (hessian + hessian.T)
+    hessian_gauge = hessian @ gauge
+    projected = (
+        hessian
+        - gauge @ hessian_gauge.T
+        - hessian_gauge @ gauge.T
+        + gauge @ (gauge.T @ hessian_gauge) @ gauge.T
+    )
+    target = 0.1
+    matrix = (
+        -projected
+        - target * np.eye(len(values))
+        + (target + 1.0) * gauge @ gauge.T
+    )
+    matrix = 0.5 * (matrix + matrix.T)
+    cholesky = np.linalg.cholesky(matrix)
+    residual = matrix - cholesky @ cholesky.T
+    residual_infinity = float(np.linalg.norm(residual, ord=np.inf))
+    residual_one = float(np.linalg.norm(residual, ord=1))
+    absolute = np.abs(cholesky)
+    product_infinity_majorant = float(
+        np.max(absolute @ (absolute.T @ np.ones(len(values))))
+    )
+    unit = 2.0**-53
+    gamma = len(values) * unit / (1.0 - len(values) * unit)
+    product_roundoff_infinity = gamma * product_infinity_majorant
+    inverse = np.linalg.inv(cholesky)
+    inverse_infinity = float(np.linalg.norm(inverse, ord=np.inf))
+    inverse_one = float(np.linalg.norm(inverse, ord=1))
+    inverse_two_upper = math.sqrt(inverse_infinity * inverse_one)
+    llt_minimum_lower = 1.0 / inverse_two_upper**2
+    print(
+        json.dumps(
+            {
+                "dimension": len(values),
+                "coercivity_target": target,
+                "cholesky_residual_infinity": residual_infinity,
+                "cholesky_residual_one": residual_one,
+                "dot_product_gamma": gamma,
+                "absolute_product_infinity_majorant": product_infinity_majorant,
+                "product_roundoff_infinity": product_roundoff_infinity,
+                "inverse_infinity": inverse_infinity,
+                "inverse_one": inverse_one,
+                "inverse_two_upper": inverse_two_upper,
+                "llt_minimum_lower_floating": llt_minimum_lower,
+                "certificate_margin_before_hessian_eval_error": (
+                    llt_minimum_lower
+                    - math.sqrt(residual_infinity * residual_one)
+                    - product_roundoff_infinity
+                ),
+                "wall_seconds": time.perf_counter() - started,
+                "truth_boundary": (
+                    "floating audit; inverse and input-Hessian errors are not directed"
+                ),
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

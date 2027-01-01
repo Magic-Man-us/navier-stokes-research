@@ -1,0 +1,46 @@
+{
+  "schema_version": "b179-initial-nse-curvature-summary-v1",
+  "scope": "smooth_stationary_shape_and_initial_local_NSE_curvature_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_shape_nse_curvature.py",
+      "sha256": "148adc9722c6076a0d30a2e9f545910895ab867b33daf8ff32b27cdc5bc9ba75"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b179-initial-nse-curvature.md",
+      "sha256": "7d7f22e492a491540dc1be3368e4fab6a8bd59d091a24e80ef6b5f46164fd163"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b179-initial-nse-curvature/README.md",
+      "sha256": "0e9afdbb0173812f02265eb95580dd5410c1c4fb74e8fa128d2cfed4d0c5246a"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b179-initial-nse-curvature/b179-initial-nse-curvature.json",
+      "sha256": "2c609c7f09276a85ca495ed4de17a62a3287c7d78d75c7b0837babfd8824cb5f"
+    }
+  ],
+  "mathematical_sha256": "599103d66e8f63273b067180cc17ce11e27b864ff0e2d3c328ec848701dbb2e3",
+  "elliptic_bootstrap": "H^s_to_H^(s+2)_for_integer_s>=3",
+  "curvature_upper": "<-(20830183/169000000000)*nu^2",
+  "safe_local_drop": "-(20830183/676000000000)*nu^2*t^2",
+  "truth_boundary": {
+    "b175_full_stationary_shape_used": true,
+    "b169_to_all_finite_sobolev_bootstrap_certified": true,
+    "stationary_shape_spatially_smooth": true,
+    "stationary_shape_analyticity_certified": false,
+    "exact_initial_nse_curvature_certified": true,
+    "nonquantitative_short_time_drop_certified": true,
+    "explicit_short_time_horizon_certified": false,
+    "local_projected_nse_solution_only": true,
+    "global_trajectory_control_certified": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_INITIAL_NSE_CURVATURE_AND_LOCAL_DROP_ONLY"
+  }
+}

@@ -1,0 +1,38 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+import b166_nested_radial_newton as nested
+
+
+for radius, low_grid, path in (
+    (16, 52, Path("/tmp/b166_rho16_parameters.json")),
+    (32, 100, Path("/tmp/b166_rho32_parameters.json")),
+):
+    nested.configure(radius, low_grid, 2 * (3 * radius + 2))
+    parameters = np.asarray(json.loads(path.read_text()), dtype=np.float64)
+    gauges = nested.base.gauge_basis(parameters)
+    gram = np.asarray([[np.dot(left, right) for right in gauges] for left in gauges])
+    off_diagonal = gram - np.eye(len(gauges))
+    operators = nested.base.spectral(low_grid, active_bandwidth=radius)
+    shape = nested.base.RawShapeOperator(operators, parameters)
+    residual = shape.residual_coordinates()
+    projected = nested.base.project(residual, gauges)
+    payload = {
+        "radius": radius,
+        "parameter_norm": float(np.linalg.norm(parameters)),
+        "gauge_rank": len(gauges),
+        "gauge_orthonormal_defect": float(np.max(np.abs(off_diagonal))),
+        "raw_gauge_components": [float(np.dot(residual, gauge)) for gauge in gauges],
+        "projected_gauge_components": [float(np.dot(projected, gauge)) for gauge in gauges],
+        "d_over_s": float(shape.d / shape.s),
+        "enstrophy": float(shape.e),
+        "dissipation": float(shape.d),
+        "stretching": float(shape.s),
+    }
+    print(json.dumps(payload, sort_keys=True))

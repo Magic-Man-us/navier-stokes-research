@@ -1,0 +1,37 @@
+{
+  "schema_version": "b210-finite-mode-nonzero-beta-isolation-summary-v1",
+  "verdict": "EXACT_FIXED_FINITE_MODE_NONZERO_BETA_ISOLATION_AND_FREQUENCY_ESCAPE_ONLY",
+  "mathematical_sha256": "0df2093a41e7797ece5a1b56218a508165a394665d147b5d236f2de2d6497a93",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/finite_mode_nonzero_beta_isolation.py",
+      "sha256": "bd58fdf82e45dd014e4cbb866b834c07b5b542863c350aea09f34d41e76fc470"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b210-finite-mode-nonzero-beta-isolation.md",
+      "sha256": "6c725f9879e265ff66d4b3f0a511acd90fa5bf618921a7f53dddb671fa7a40cc"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b210-finite-mode-nonzero-beta-isolation.md",
+      "sha256": "ff4aba468598e9856b5400e49d4066d8da33da82c03f12fe343d2dc8d9db0ab2"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b210-finite-mode-nonzero-beta-isolation/README.md",
+      "sha256": "124d766ef7cabd1807c6f0fe33a12f2d248f7eb6b5b561ba191f77c68e13cb1a"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b210-finite-mode-nonzero-beta-isolation/b210-certificate.json",
+      "sha256": "c95609499a1f8409a2c2e7e0e6fd522c736b5097e7f05787131d56294fc7ab8b"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b210_finite_mode_nonzero_beta_isolation.py",
+      "sha256": "401dccfb82f691d01626c169763eddb475a2442283df51e7889cfb268bf3d740"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "schema_version": "b234-heat-layer-adjoint-scout-v1",
+  "verdict": "RECONNAISSANCE_ONLY",
+  "payload": {
+    "configuration": {
+      "run_label": "deep_ladder",
+      "heat_time": 0.01,
+      "delta": 0.01,
+      "beta": 1e-8,
+      "spectral_value": 2.5,
+      "phase_center": 0.7853981633974483,
+      "sine_terms": 96,
+      "vertical_grids": [
+        4096
+      ],
+      "cutoffs": [
+        {
+          "maximum_y_frequency": 7,
+          "maximum_z_frequency": 48
+        },
+        {
+          "maximum_y_frequency": 8,
+          "maximum_z_frequency": 56
+        },
+        {
+          "maximum_y_frequency": 9,
+          "maximum_z_frequency": 64
+        }
+      ]
+    },
+    "phase": {
+      "heat_time": 0.01,
+      "sine_terms": 96,
+      "mean_fprime_q": -0.0040702538842297825,
+      "normalization_mass": 0.0040702538842297825,
+      "winding_mean": -1.0,
+      "winding_error_from_minus_one": 0.0,
+      "plus_phase_root": 0.2176118123635467,
+      "minus_phase_root": 0.3253816275790896,
+      "plus_r4_at_b_equals_one": 0.0016346355606895234,
+      "minus_r4_at_b_equals_one": 0.00019714623598335,
+      "both_r4_positive_in_binary64": true
+    },
+    "grids": [
+      {
+        "vertical_grid": 4096,
+        "q_odd_symmetry_defect": 2.3592239273284576e-16,
+        "phase_reflection_defect": 3.933621027562342e-14,
+        "coefficient_reality_defect": 2.0935511366651044e-16,
+        "cutoffs": [
+          {
+            "maximum_y_frequency": 7,
+            "maximum_z_frequency": 48,
+            "matrix_dimension": 1454,
+            "high_dimension": 1446,
+            "smallest_full_singular_value": 2.441819114155545e-9,
+            "smallest_feshbach_singular_value": 2.697385284233486e-9,
+            "high_block_condition_number": 117980.94627953832,
+            "transport_skew_adjoint_defect": 1.9272826155522618e-16,
+            "schur_solve_relative_residual": 5.058852736290731e-14,
+            "aggregate_response_boundary_energy_fraction": 0.02675551103768852,
+            "aggregate_response_y_boundary_energy_fraction": 0.02418953921883998,
+            "aggregate_response_z_boundary_energy_fraction": 0.0036743027790238285,
+            "near_null_response_boundary_energy_fraction": 0.02704166765638852,
+            "near_null_response_y_boundary_energy_fraction": 0.026973100944580757,
+            "near_null_response_z_boundary_energy_fraction": 0.00006925690760725749,
+            "change_from_previous_cutoff": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          },
+          {
+            "maximum_y_frequency": 8,
+            "maximum_z_frequency": 56,
+            "matrix_dimension": 1920,
+            "high_dimension": 1912,
+            "smallest_full_singular_value": 4.528701619650747e-8,
+            "smallest_feshbach_singular_value": 5.283679369093461e-8,
+            "high_block_condition_number": 147374.08091756387,
+            "transport_skew_adjoint_defect": 2.0671195132858929e-16,
+            "schur_solve_relative_residual": 4.779842694497798e-13,
+            "aggregate_response_boundary_energy_fraction": 0.0439961768724603,
+            "aggregate_response_y_boundary_energy_fraction": 0.04331871153514236,
+            "aggregate_response_z_boundary_energy_fraction": 0.0008327409418468681,
+            "near_null_response_boundary_energy_fraction": 0.0025831872218045355,
+            "near_null_response_y_boundary_energy_fraction": 0.0023254292882370258,
+            "near_null_response_z_boundary_energy_fraction": 0.00028245614121046324,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 0.9315635635003293
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          },
+          {
+            "maximum_y_frequency": 9,
+            "maximum_z_frequency": 64,
+            "matrix_dimension": 2450,
+            "high_dimension": 2442,
+            "smallest_full_singular_value": 1.0983254947110784e-9,
+            "smallest_feshbach_singular_value": 1.2262209346883472e-9,
+            "high_block_condition_number": 187856.0693852225,
+            "transport_skew_adjoint_defect": 2.1946748976928215e-16,
+            "schur_solve_relative_residual": 9.185275395692634e-14,
+            "aggregate_response_boundary_energy_fraction": 0.008828777377194303,
+            "aggregate_response_y_boundary_energy_fraction": 0.007595556252083521,
+            "aggregate_response_z_boundary_energy_fraction": 0.0014898656694138635,
+            "near_null_response_boundary_energy_fraction": 0.009264045413137396,
+            "near_null_response_y_boundary_energy_fraction": 0.009244991734377612,
+            "near_null_response_z_boundary_energy_fraction": 0.000019723117366836892,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 27.017101812090555
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          }
+        ]
+      }
+    ],
+    "truth": {
+      "explicit_periodic_heat_kernel_profile_used": true,
+      "exact_b218_compact_layer_used": false,
+      "b227_compact_layer_theorem_applied": false,
+      "binary64_used": true,
+      "outward_interval_arithmetic_used": false,
+      "infinite_fourier_tail_bound_certified": false,
+      "full_feshbach_residual_certified": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "09869166d54fad2aed516272c30e0c4ed772f06a60f4d2df4606978ed524325f"
+}

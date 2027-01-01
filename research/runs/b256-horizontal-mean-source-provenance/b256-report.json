@@ -1,0 +1,187 @@
+{
+  "schema_version": "b256-horizontal-mean-source-provenance-v1",
+  "verdict": "B218_B220_AND_CONDITIONAL_B219_SOURCE_PROVENANCE_OBSTRUCTION_CERTIFIED",
+  "payload": {
+    "dependencies": {
+      "plan_sha256": "fd2a61252689d6220bfd4fd5532d41bc2d96f0999db06a21e6424542fbf05e1a",
+      "proof_sha256": "77d82700809a3065fb56bf55313345bcd566fb1578288d3cebcef8d02494b099",
+      "b217_proof_sha256": "945f57012dc7c3ed1e2cacf36ec53215a49813ace6e8069a36ce3d73b007039f",
+      "b218_proof_sha256": "1b563e56ca3c136245d64573167f7ea62e1c2de2f5b1c2bab4ab00f3cfbbfeb6",
+      "b219_proof_sha256": "0c0afc7cbd9e020a38beea83f5fd4d9547cd77354a501ae0f47322decde258f6",
+      "b220_proof_sha256": "8d429fde7fa46b9bb619338c8f5d3e54e7a7ff2b4445b10c15c630ecb0aa63f3",
+      "b233_proof_sha256": "c86d7850109a975b5ffb052eb50bbfdee558423b08cc682056111e76fc6bd628",
+      "b233_source_sha256": "558e1b69d5a25b4df6e1ed99d33c9a9ed313ef5d9d4d26ae54c64ea1d65eae1e",
+      "b255_proof_sha256": "cdeb554717eacd377d843a98bcc2bd8f6a1c6a104fca0b434341da7ad020800b",
+      "b255_source_sha256": "fafccaebd3251caf1ebb44b5fcf384cfaf10ce83f84c40198c3cff5080ff94c3",
+      "b255_report_sha256": "3e0ecf98aeb35463e2a7ba1eefc81360dd1ef47a462688e12049c8339c34dfba"
+    },
+    "equation": {
+      "decomposition": "v=G*e1+q+w_with_Pi_x*w=0",
+      "nonlinearity_sign": "N(v)=-P((v*grad)*v)",
+      "reynolds_source": "R_w=(Pi_x*N(w))_1=-Pi_x(w*grad*w1)",
+      "projected_stationary_equation": "P_0*G=R_w+beta*(lambda(v)-5/2)*G",
+      "b255_centered_equation": "P_0*G=beta*D_0*f",
+      "required_source_provenance": "R_w+beta*(lambda(v)-5/2)*G=beta*D_0*f",
+      "mixed_zero_and_nonzero_x_terms_average_to_zero": true,
+      "leray_preserves_streamwise_component_at_zero_x_frequency": true
+    },
+    "flux": {
+      "conservative_source": "R_w=-d_y*Pi_x(w1*w2)-d_z*Pi_x(w1*w3)",
+      "fully_horizontal_mean_source": "Pi_h*R_w=-d_z*Pi_h(w1*w3)",
+      "required_flux_profile": "Pi_h(w1*w3)=-(3*beta/2)*sin(z)-(3*beta/4)*sin(2z)+constant",
+      "positive_frequency_one_real": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "positive_frequency_one_imaginary": {
+        "numerator": 3,
+        "denominator": 400000000
+      },
+      "positive_frequency_two_real": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "positive_frequency_two_imaginary": {
+        "numerator": 3,
+        "denominator": 800000000
+      },
+      "zero_vertical_component_scope": "if_entire_nonzero_x_remainder_has_w3_identically_zero",
+      "under_scope_required_horizontal_mean_source_impossible": true
+    },
+    "support": {
+      "target_full_support": [
+        [
+          0,
+          0,
+          -2
+        ],
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          2
+        ]
+      ],
+      "b218_zero_x_output_is_planar_not_streamwise": true,
+      "conditional_b219_selected_real_periodic_correction_self_output_killed_by_leray": true,
+      "b220_zero_x_streamwise_transverse_support": [
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "b218_b220_zero_x_streamwise_cross_support": [
+        [
+          0,
+          -3
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "conditional_support_union_possible_nonzero_transverse_support": [
+        [
+          0,
+          -3
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "conditional_support_union_fully_horizontal_mean_streamwise_source_absent": true
+    },
+    "residual": {
+      "neighborhood_radius": {
+        "numerator": 1,
+        "denominator": 10
+      },
+      "rayleigh_shift_upper": {
+        "numerator": 67,
+        "denominator": 162
+      },
+      "total_streamwise_l2_norm_upper": {
+        "numerator": 11,
+        "denominator": 10
+      },
+      "missing_source_norm_factor": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "spectral_correction_norm_factor": {
+        "numerator": 737,
+        "denominator": 1620
+      },
+      "projected_residual_lower_factor": {
+        "numerator": 1693,
+        "denominator": 1620
+      },
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "projected_residual_l2_lower": {
+        "numerator": 1693,
+        "denominator": 162000000000
+      },
+      "acceptance_floor": {
+        "numerator": 1,
+        "denominator": 100000000
+      }
+    },
+    "truth": {
+      "exact_horizontal_mean_source_identity_certified": true,
+      "b218_b220_and_conditional_b219_support_audited": true,
+      "b233_response_with_audited_support_union_excluded_in_b214_ball": true,
+      "zero_vertical_component_remainder_class_excluded": true,
+      "arbitrary_poloidal_extension_excluded": false,
+      "required_poloidal_flux_constructed": false,
+      "state_dependent_stationary_system_solved": false,
+      "planar_equations_solved": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "4afcf0db0df79ea574a46bf9e3cf16732f47e57bfc8266fcdb98a868d8dcdb67"
+}

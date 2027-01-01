@@ -1,0 +1,50 @@
+{
+  "schema_version": "b194-euclidean-centered-transfer-no-go-summary-v1",
+  "scope": "exact_euclidean_localized_profile_centered_transfer_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/euclidean_centered_transfer_no_go.py",
+      "sha256": "5baa15ec7b5db810e6037e41021e8f2a08a29a071c1af0c96a7e4ecef91d1448"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b194-euclidean-centered-transfer-no-go.md",
+      "sha256": "0afa356ed9b6a398c5c5fa5d5a18aee56dc56fb6fb4093e5aee25fe15df3aa76"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b194-euclidean-centered-transfer-no-go.md",
+      "sha256": "59b68bd4d61172efa2dfe2875b2f28b723904ec6ca049e70bba6c770bd81add4"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b194-euclidean-centered-transfer-no-go/README.md",
+      "sha256": "91fb37492bd5b921a39421649c700339b87494e4c9a69eb7e2fc272f188290cf"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b194-euclidean-centered-transfer-no-go/b194-certificate.json",
+      "sha256": "06c201060ccc1c2417c7bd9dfb6e824dba2c8b4b2a277313b26c4fff656a137c"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b194_euclidean_centered_transfer_no_go.py",
+      "sha256": "cb997ea3d756f2837c45e5209905b334022a68a26f3733d292670881fb837566"
+    }
+  ],
+  "mathematical_sha256": "8991f7d6ee567d1f710bf0340220e093c61a32e494b3f38af770fcd01150429d",
+  "conclusion": "R_flux_ray=245792366147836/12159142090485>20_and_the_2_minus_epsilon_history_coefficient_has_no_uniform_euclidean_pointwise_absorption",
+  "next_gate": "certify_periodized_Q3_and_T_image_tails_with_the_centered_margin",
+  "truth_boundary": {
+    "exact_euclidean_gaussian_invariants_certified": true,
+    "exact_euclidean_centered_transfer_certified": true,
+    "exact_euclidean_history_coefficient_no_go_certified": true,
+    "periodized_q3_t_image_tail_theorem_certified": false,
+    "finite_lambda_periodic_centered_transfer_certified": false,
+    "trajectory_or_history_refuted": false,
+    "all_data_continuation_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_EUCLIDEAN_LOCALIZED_PROFILE_CENTERED_TRANSFER_NO_GO_ONLY"
+  }
+}

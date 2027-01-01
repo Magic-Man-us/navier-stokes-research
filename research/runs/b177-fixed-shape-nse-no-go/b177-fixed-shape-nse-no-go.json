@@ -1,0 +1,218 @@
+{
+  "schema_version": "b177-fixed-shape-nse-no-go-v1",
+  "source": {
+    "artifacts": [
+      {
+        "role": "rho32_parameters",
+        "path": "research/runs/b166-radial-newton/b166_rho32_parameters.json",
+        "sha256": "78e8f1ff43bddcf5b585cc9643ada35096c3152c031948b9c6a31f63fdaf9f56"
+      },
+      {
+        "role": "rho32_parser_support_source",
+        "path": "src/ns_persistence/certification/stationary_restricted_residual.py",
+        "sha256": "9141e44a228c8ac8aaae3b3195813fda4d3925d958ba8962aa57ce0d2ca552bb"
+      },
+      {
+        "role": "b170_normalization_certificate",
+        "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+        "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+      },
+      {
+        "role": "b175_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_root.py",
+        "sha256": "db9c90de462679ae5303eab88db86f9253195eb00420ac7616f1f29eb019da30"
+      },
+      {
+        "role": "b175_proof",
+        "path": "proofs/b175-exact-stationary-shape-root.md",
+        "sha256": "4f72c75c0669def53741ee7a3f2b1517962e1e667a2658c53e914ca988675953"
+      },
+      {
+        "role": "b175_certificate",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-exact-stationary-shape-root.json",
+        "sha256": "03ed25ef00ad8c0a8c6e9c9aca96808e1849cb4b2dc2026d259fb4735f69b1f7"
+      },
+      {
+        "role": "b175_summary",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-summary.json",
+        "sha256": "a184e1334c87de67daad676e3006208ae9b7aff84b9ca5b3a0c09fa9f104e4f9"
+      }
+    ],
+    "b175_sealed_commit": "657983b",
+    "rho32_schema": "canonical_binary64_parameter_array",
+    "parser_support_source_locked_before_replay": true,
+    "b170_normalization_reconstructed": true,
+    "b175_root_radius_reconstructed": true,
+    "dependencies_revalidated_from_frozen_bytes": true
+  },
+  "projected_nse": {
+    "torus": "T3=(R/(2*pi*Z))^3",
+    "fundamental_wave_number": 1,
+    "field_class": "nonzero_real_mean_zero_divergence_free_H2",
+    "equation": "u_t=N(u)-nu*Lambda*u",
+    "nonlinearity": "N(u)=P(u_cross_curl_u)",
+    "laplacian": "Lambda=-Delta",
+    "pressure_handling": "Leray_projection_removes_pressure_not_energy_dissipation",
+    "forcing": "none",
+    "viscosity": "nu>0",
+    "interval": "nondegenerate",
+    "ansatz": "u(t,x)=a(t)*w(x-q(t))",
+    "amplitude": "a_is_positive_C1",
+    "translation": "q_is_C1_R3_valued",
+    "ansatz_derivative": "u_t=a_prime*w-a*q_prime_dot_grad_w",
+    "translated_homogeneity": "N(a*tau_q*w)=a^2*tau_q*N(w)",
+    "divided_ansatz_equation": "a*N(w)-nu*Lambda*w=(a_prime/a)*w-q_prime_dot_grad_w",
+    "kinetic_skew": "L2_pair(w,N(w))=0",
+    "translation_skew": "L2_pair(w,q_prime_dot_grad_w)=0",
+    "q_prime_may_vary": true
+  },
+  "fixed_shape_theorem": {
+    "kinetic_ratio": "lambda=||grad*w||_2^2/||w||_2^2",
+    "poincare_sign": "lambda>0_for_nonzero_mean_zero_w",
+    "amplitude_identity": "a_prime/a=-nu*lambda",
+    "amplitude_solution": "a(t)=a(t0)*exp(-nu*lambda*(t-t0))",
+    "amplitude_is_nonconstant": true,
+    "comparison_uses_two_distinct_times": true,
+    "comparison_does_not_assume_constant_q_prime": true,
+    "euler_relative_equilibrium": "N(w)=-b_dot_grad_w_for_some_b_in_R3",
+    "residual_translation_identity": "nu*(Lambda-lambda)*w=(q_prime-a*b)_dot_grad_w",
+    "fourier_identity": "nu*(|k|^2-lambda)*w_hat_k=i*((q_prime-a*b)_dot_k)*w_hat_k",
+    "real_imaginary_split": "w_hat_k!=0_implies_|k|^2=lambda_and_(q_prime-a*b)_dot_k=0",
+    "conclusion": "all_occupied_modes_lie_on_one_Laplacian_shell",
+    "constant_positive_amplitude_impossible": true,
+    "pressure_or_leray_term_not_dropped_before_projection": true
+  },
+  "normalization": {
+    "rho32_representatives": 68529,
+    "rho32_real_coordinates": 274116,
+    "rho32_support_sha256": "24bf90370017b5bd5c8a2821b79440d33822bd7927bde880c12f7cb1a6cda656",
+    "raw_norm_squared": {
+      "numerator": 29642774844752954338955356253820983185345824295425556144311814361545006984820689,
+      "denominator": 29642774844752946028434172162224104410437116074403984394101141506025761187823616
+    },
+    "normalized_parameter": "p_(k,j)=q_(k,j)/sqrt(Q32)",
+    "x_coordinate": "x_(k,j)=sqrt(2)*|k|^2*p_(k,j)",
+    "x_coordinate_square": "x_(k,j)^2=2*|k|^4*q_(k,j)^2/Q32",
+    "hermitian_real_coordinate_factor": 2,
+    "side_length": "2*pi",
+    "volume_cancels_from_normalized_X_coordinates": true,
+    "rho32_is_exact_rho16_embedding": true,
+    "rho32_outer_coordinates_are_zero": true
+  },
+  "contradiction": {
+    "witnesses": [
+      {
+        "mode": [
+          1,
+          0,
+          0
+        ],
+        "component": 0,
+        "shell_squared": 1,
+        "rho32_representative_index": 3204,
+        "rho32_parameter_index": 12816,
+        "rho12_parameter_index": 1744,
+        "raw_dyadic_coordinate": {
+          "numerator": -8170148654762897,
+          "denominator": 18014398509481984
+        },
+        "normalized_x_coordinate_squared": {
+          "numerator": 12194647085915529972112297056702449492752917332430840642855596508121007598338048,
+          "denominator": 29642774844752954338955356253820983185345824295425556144311814361545006984820689
+        },
+        "threshold": {
+          "numerator": 1,
+          "denominator": 5
+        },
+        "strict_margin": {
+          "numerator": 31330460584824695521606129029691264278418762366728647069966168179060031006869551,
+          "denominator": 148213874223764771694776781269104915926729121477127780721559071807725034924103445
+        },
+        "coordinate_square_above_threshold": true,
+        "semantic_mode_lookup_used": true,
+        "rho12_index_rejected_for_rho32_lookup": true
+      },
+      {
+        "mode": [
+          1,
+          -1,
+          0
+        ],
+        "component": 2,
+        "shell_squared": 2,
+        "rho32_representative_index": 3141,
+        "rho32_parameter_index": 12566,
+        "rho12_parameter_index": 1654,
+        "raw_dyadic_coordinate": {
+          "numerator": -6012134070615551,
+          "denominator": 36028797018963968
+        },
+        "normalized_x_coordinate_squared": {
+          "numerator": 6603385212243781095590539122293653540118390887450122565449285740989120168067072,
+          "denominator": 29642774844752954338955356253820983185345824295425556144311814361545006984820689
+        },
+        "threshold": {
+          "numerator": 1,
+          "denominator": 5
+        },
+        "strict_margin": {
+          "numerator": 3374151216465951138997339357647284515246130141825056682934614343400593855514671,
+          "denominator": 148213874223764771694776781269104915926729121477127780721559071807725034924103445
+        },
+        "coordinate_square_above_threshold": true,
+        "semantic_mode_lookup_used": true,
+        "rho12_index_rejected_for_rho32_lookup": true
+      }
+    ],
+    "root_radius": {
+      "x_distance_statement": "||w-v32||_X<r0",
+      "root_radius": {
+        "numerator": 3,
+        "denominator": 250000000000
+      },
+      "root_radius_squared": {
+        "numerator": 9,
+        "denominator": 62500000000000000000000
+      },
+      "threshold": {
+        "numerator": 1,
+        "denominator": 5
+      },
+      "strict_margin_below_threshold": {
+        "numerator": 12499999999999999999991,
+        "denominator": 62500000000000000000000
+      },
+      "root_radius_square_below_threshold": true,
+      "coordinate_functional_bound": "abs(x_(k,j)(h))<=||h||_X"
+    },
+    "witness_shells": [
+      1,
+      2
+    ],
+    "distinct_shells": true,
+    "each_center_coordinate_square_above_one_fifth": true,
+    "root_radius_square_below_one_fifth": true,
+    "both_actual_root_coordinates_nonzero": true,
+    "actual_root_has_two_occupied_shells": true,
+    "contradicts_fixed_shape_one_shell_necessity": true,
+    "fixed_shape_nse_trajectory_through_b175_root_excluded": true
+  },
+  "truth": {
+    "b175_exact_stationary_shape_root_used": true,
+    "amplitude_translation_fixed_shape_nse_trajectory_excluded": true,
+    "one_shell_necessity_certified": true,
+    "euler_relative_equilibrium_necessity_certified": true,
+    "unforced_viscous_side_2pi_projected_nse_only": true,
+    "nu_zero_case_excluded": false,
+    "forced_nse_case_excluded": false,
+    "zero_field_case_excluded": false,
+    "nonzero_constant_mean_case_excluded": false,
+    "general_nse_trajectories_excluded": false,
+    "navier_stokes_stationary_solution_constructed": false,
+    "blowup_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B175_FIXED_SHAPE_NSE_NO_GO_ONLY"
+  },
+  "mathematical_sha256": "ba5edd349d1571e84fd3c446604f125787f8e830bccb727ac56d3514667e50de"
+}

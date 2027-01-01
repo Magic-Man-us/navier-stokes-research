@@ -1,0 +1,270 @@
+{
+  "schema_version": "b243-directed-candidate-residual-v1",
+  "verdict": "ONE_DYADIC_CANDIDATE_FULL_ANALYTIC_RESIDUAL_POSITIVE_CERTIFIED",
+  "payload": {
+    "dependencies": {
+      "b227_source_sha256": "752573e8b3be58e5105b30e08fb7461074fa13e063258a3c65db26593048eec0",
+      "b234_source_sha256": "65becf1463a54ab27080e75ab26fedaf5f1dc4a0794ccd5d1adbfbec231c90b0",
+      "b235_source_sha256": "3630f8b00a4b3d1598cac7f2cd320dbfc8552ba730bf3ac6e49105d325e48f3c",
+      "b239_source_sha256": "d25fc8e94829acd15a1e0d2f8c746eb6c09c6ec30e52c0e693b6ab8aa795f1d5",
+      "b241_commit": "0154275944c9d624c0e1ebad902baf20d2a91019",
+      "b241_source_sha256": "486ea0332c981b2a280ef50818a2ac74001443913985a5b6201daa7c987868bb",
+      "b241_report_sha256": "0dc22971a511a930bc458448619ba4742eef3e94319083cb13d1e6e9a621227f",
+      "b241_payload_sha256": "875b4ed815762562079e2f050386b550bf02e2abf68ee0c2df59f43a47b35eb3",
+      "b241_final_row_sha256": "06ece88b134c041085ecdd9385f558a100326c24c09ecd4af33058e9b958b9bc",
+      "b241_source_candidate_sha256": "fb1571e416ab53365f7c2d7deff2fd9d36d9996247e27065edc3f0b1527c418b",
+      "b242_commit": "d0d01336629050d5804d5373361f8f4242a054da",
+      "b242_source_sha256": "888bd8a602608ea0172f6116c59d45741e82031160c521e6e2a7152ebafd7db4",
+      "b242_report_sha256": "ea5558cb0ce9e56ae7fde6ebf0460b02fefbc2ad218d9bfd6c74392a3bb04ee7",
+      "b242_payload_sha256": "2543e9d5a24860e74d0992bd6bc14a836678c59f19fba98d9910cabdecf6bef5"
+    },
+    "arithmetic": {
+      "endpoint_type": "signed_integer_fixed_point_intervals",
+      "fixed_scale_exponent": 30,
+      "vertical_grid": 8192,
+      "fft_stages": 13,
+      "inverse_transform_count": 76,
+      "forward_transform_count": 41,
+      "inverse_normalization": "unnormalized_ifft_times_8192",
+      "forward_normalization": "divide_each_radix2_butterfly_by_2",
+      "root_method": "B242_directed_recurrence_from_exact_B227_pi_enclosure",
+      "input_binary64_values_treated_as_exact_dyadics": true,
+      "rational_transport_multipliers_outward_enclosed": true,
+      "numpy_fft_or_transcendental_accuracy_assumed": false
+    },
+    "candidate": {
+      "source_cutoff": "B241_Ny17_Nz224_final_row",
+      "source_candidate_sha256": "fb1571e416ab53365f7c2d7deff2fd9d36d9996247e27065edc3f0b1527c418b",
+      "exact_dyadic_ledger_sha256": "7ca4a7a340e778e71372f7596f41c459902cccb934931716058eaa18e78d3b64",
+      "coefficient_count": 15714,
+      "nonzero_coefficient_count": 15266,
+      "exact_norm_squared": {
+        "numerator": 241622749669892253723452388219552174124352818355304053111820461089,
+        "denominator": 210624583337114373395836055367340864637790190801098222508621955072
+      },
+      "norm_lower": {
+        "numerator": 1071061433440496667163143,
+        "denominator": 1000000000000000000000000
+      },
+      "norm_upper": {
+        "numerator": 133882679180062083395393,
+        "denominator": 125000000000000000000000
+      },
+      "comparison_only_reported_binary64_norm": 1.0710614334404966
+    },
+    "action": {
+      "action_interval_sha256": "acc81eaa75b01208f3269059258d348bb346ea6a80a16f395bb0d2d76762fe47",
+      "maximum_output_interval_width": {
+        "numerator": 195673689,
+        "denominator": 250000000000000000000000000000
+      },
+      "normalized_residual_interval_width": {
+        "numerator": 1719,
+        "denominator": 1000000000000000000000000
+      },
+      "mean_mode_modulus_upper": {
+        "numerator": 87,
+        "denominator": 1000000000000000000000000
+      },
+      "components": [
+        {
+          "component": "interior",
+          "coefficient_count": 15714,
+          "squared_normalized_lower": {
+            "numerator": 65275176717479039487532470079342066682498516140598970173361027031457408104652081270542565376,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "squared_normalized_upper": {
+            "numerator": 65275176717479515863887190369597816095112898229974470338971293456856423284160864626822610944,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "normalized_lower": {
+            "numerator": 17648385713196173,
+            "denominator": 1000000000000000000000000
+          },
+          "normalized_upper": {
+            "numerator": 17648385713196239,
+            "denominator": 1000000000000000000000000
+          }
+        },
+        {
+          "component": "horizontal_exterior",
+          "coefficient_count": 49152,
+          "squared_normalized_lower": {
+            "numerator": 2989795615830121797885084126521302002874665167274377705936674247646457229167282048941257826423013376,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "squared_normalized_upper": {
+            "numerator": 2989795615830121820228726317125553736240161658310821262894074949354140725780179094915419207496630272,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "normalized_lower": {
+            "numerator": 5972026325214126371,
+            "denominator": 50000000000000000000000
+          },
+          "normalized_upper": {
+            "numerator": 119440526504282527867,
+            "denominator": 1000000000000000000000000
+          }
+        },
+        {
+          "component": "vertical_exterior",
+          "coefficient_count": 271005,
+          "squared_normalized_lower": {
+            "numerator": 9264433772806132491399671635818289832417670553340159018138568168616307856438087617668320614940672,
+            "denominator": 41914865618242940930359625339224368908353088722958122212782713417351942997157721038092859089374542236328125
+          },
+          "squared_normalized_upper": {
+            "numerator": 46322168864030726786681121783306629752334963370505962928698397220863199527751453774572974365474816,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "normalized_lower": {
+            "numerator": 14867070521135080351,
+            "denominator": 1000000000000000000000000
+          },
+          "normalized_upper": {
+            "numerator": 594682820845403627,
+            "denominator": 40000000000000000000000
+          }
+        },
+        {
+          "component": "total",
+          "coefficient_count": 335871,
+          "squared_normalized_lower": {
+            "numerator": 3036117849969329177821121972232863531378820202539594641626337261850565799906880591681680700040282112,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "squared_normalized_upper": {
+            "numerator": 3036117849969329264494923302796050735590312716794225455797243685546297382164353832850856808684716032,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "normalized_lower": {
+            "numerator": 120362242704953528549,
+            "denominator": 1000000000000000000000000
+          },
+          "normalized_upper": {
+            "numerator": 30090560676238382567,
+            "denominator": 250000000000000000000000
+          }
+        }
+      ],
+      "diagnostics": {
+        "exterior": {
+          "energy": "exterior",
+          "coefficient_count": 320157,
+          "squared_normalized_lower": {
+            "numerator": 3036117784694152460342082484700393452036753520041078501027367088489538768449472487029599429497716736,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "squared_normalized_upper": {
+            "numerator": 178595163805538385118553378759344727411323330687136895636633726269117877959290032275881893050712064,
+            "denominator": 12327901652424394391282242746830696737750908447928859474347856887456453822693447364144958555698394775390625
+          }
+        },
+        "horizontal_shells": [
+          {
+            "energy": "horizontal_shell_1",
+            "coefficient_count": 16384,
+            "squared_normalized_lower": {
+              "numerator": 1651801130253117355140958714678993108950611865147600193151023309863115535001610124423897497661865984,
+              "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+            },
+            "squared_normalized_upper": {
+              "numerator": 1651801130253117374059376555406556105671500772245732015199779748950716945286402144505581168918265856,
+              "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+            }
+          },
+          {
+            "energy": "horizontal_shell_2",
+            "coefficient_count": 16384,
+            "squared_normalized_lower": {
+              "numerator": 1669254883897860723504390797324041724401172638928806357768972784131725173625407743635975307264,
+              "denominator": 41914865618242940930359625339224368908353088722958122212782713417351942997157721038092859089374542236328125
+            },
+            "squared_normalized_upper": {
+              "numerator": 8346274419489313547282090298980352134157977540995020474983151294872430544564438436600774393856,
+              "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+            }
+          },
+          {
+            "energy": "horizontal_shell_3",
+            "coefficient_count": 16384,
+            "squared_normalized_lower": {
+              "numerator": 78705067017799114908265169993430721983260664486093109926697770171730649149400223381096596993212416,
+              "denominator": 12327901652424394391282242746830696737750908447928859474347856887456453822693447364144958555698394775390625
+            },
+            "squared_normalized_upper": {
+              "numerator": 267597227860516991371160495925739730043305345617509650534764043450425781612646477194280287560794112,
+              "denominator": 41914865618242940930359625339224368908353088722958122212782713417351942997157721038092859089374542236328125
+            }
+          }
+        ],
+        "nyquist_edge_exterior": {
+          "energy": "nyquist_edge_exterior",
+          "coefficient_count": 5289,
+          "squared_normalized_lower": {
+            "numerator": 108842563912036942415030226590128631791553180324489531491603486490488733696,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          },
+          "squared_normalized_upper": {
+            "numerator": 108926416383419434294301451192019259603060132954078650947682150568400257024,
+            "denominator": 209574328091214704651798126696121844541765443614790611063913567086759714985788605190464295446872711181640625
+          }
+        },
+        "nyquist_edge_exterior_fraction_lower": {
+          "numerator": 595784834621535630153027268,
+          "denominator": 16619168707817115467649123128931150754144537389004429
+        },
+        "nyquist_edge_exterior_fraction_upper": {
+          "numerator": 596243828134731436954040617,
+          "denominator": 16619168707817114993214759237297671999583616659345838
+        }
+      }
+    },
+    "analytic": {
+      "cyclic_residual_lower": {
+        "numerator": 120362242704953528549,
+        "denominator": 1000000000000000000000000
+      },
+      "cyclic_residual_upper": {
+        "numerator": 30090560676238382567,
+        "denominator": 250000000000000000000000
+      },
+      "b242_retained_operator_upper": {
+        "numerator": 128927917006184766250000000000900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009,
+        "denominator": 30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "b239_exact_outside_grid_bound_sha256": "1c22b9a8db612d28d0f8cc6ffffcecdc2a00aad1604afbb10c7612df3b678148",
+      "outside_grid_upper": {
+        "numerator": 1,
+        "denominator": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "full_analytic_residual_lower": {
+        "numerator": 3610867152220688850285233749999999999099999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999991,
+        "denominator": 30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "full_analytic_residual_upper": {
+        "numerator": 3761320218829711369,
+        "denominator": 31250000000000000000000
+      },
+      "lower_bound_strictly_positive": true
+    },
+    "truth": {
+      "exact_dyadic_b241_candidate_norm_certified": true,
+      "exact_algebraic_cyclic_candidate_action_enclosed": true,
+      "b241_binary64_fft_scalar_used_as_certificate_premise": false,
+      "full_infinite_profile_residual_for_one_dyadic_candidate_enclosed": true,
+      "this_exact_dyadic_candidate_proved_not_in_adjoint_kernel": true,
+      "lower_bound_uniform_over_other_vectors": false,
+      "adjoint_kernel_absent": false,
+      "normalized_cofinal_sequence_constructed": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "c07c3e947d295ab58589bb9ae9b54409208cb455ca93274082cd154915caa3d8"
+}

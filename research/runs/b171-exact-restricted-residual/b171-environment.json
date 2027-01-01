@@ -1,0 +1,15 @@
+{
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "compiler_flags": "-std=gnu++20 -O3 -DNDEBUG -fopenmp -Wall -Wextra -Wconversion -Werror -lquadmath",
+  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "hardware_threads": 32,
+  "kernel": "Linux 7.0.0-28-generic x86_64 GNU/Linux",
+  "libgomp_sha256": "135f3c8f006d2fe5e68e51281c7974cb991a03de3bfb3593d68d174dfcf854d1",
+  "libquadmath_sha256": "353d31394be238ed265989ac09741a2892c14ddabfac0b30f3f26a237a8bd5d2",
+  "numpy": "2.4.3",
+  "openmp_threads": 32,
+  "pydantic": "2.12.5",
+  "python": "CPython 3.14.3",
+  "rounding_model": "IEEE binary128 round-to-nearest, unit roundoff 2^-113, no fast-math",
+  "schema_version": "b171-environment-v1"
+}

@@ -1,0 +1,318 @@
+{
+  "schema_version": "b182-one-peak-periodized-gaussian-ray-optimum-v1",
+  "source": {
+    "sealed_b181_commit": "1724501e0632746f82e92af7d80a609271f6ce8f",
+    "sealed_b181_tag": "breakthrough-181-kinetic-contact-exclusion",
+    "compact_profile_commit": "fe48523c724044622ad7f23ff6b12cc880affe14",
+    "critical_scaling_commit": "b259cf8cbc44849e36f41ba172c145bce642fd81",
+    "dependencies": [
+      {
+        "role": "b181_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_kinetic_contact_exclusion.py",
+        "sha256": "ce715f4f40d6e4e88f31379bb83ebfafa8d0fe21e2989d25df7b454a60db84ef"
+      },
+      {
+        "role": "b181_proof",
+        "path": "proofs/b181-kinetic-contact-exclusion.md",
+        "sha256": "23af65f1d04d0172f2f2dfa0adde82ab53f85cd6b632c6927224ed6cd490d8e7"
+      },
+      {
+        "role": "b181_certificate",
+        "path": "research/runs/b181-kinetic-contact-exclusion/b181-kinetic-contact-exclusion.json",
+        "sha256": "c370c6c09732abb46c2a1a835f140dd962c9b0bc4ad056a7ccd3dc0f7e9ace2d"
+      },
+      {
+        "role": "b181_summary",
+        "path": "research/runs/b181-kinetic-contact-exclusion/b181-summary.json",
+        "sha256": "33f6a8245d16db2a3378e6e7a389259d1e38c4bee410b046160d6d7960a32c08"
+      },
+      {
+        "role": "compact_positive_stretching_proof",
+        "path": "proofs/stretching-envelope-variational-dichotomy.md",
+        "sha256": "d1217c83020ec91e55c8213c77373feeedfc9867021da412239a0e738674dbed"
+      },
+      {
+        "role": "localized_critical_scaling_proof",
+        "path": "proofs/stationary-sequence-compactness-tail.md",
+        "sha256": "884d912f994870fcaae1ddc7f8b7e0511064ed3040947a0e83ff7200decfa7f4"
+      }
+    ],
+    "execution_closure": [
+      {
+        "role": "ns_persistence_package_init",
+        "module": "ns_persistence",
+        "path": "src/ns_persistence/__init__.py",
+        "sha256": "3172ab29115e925501591239b3b9f0b3a3761fd9f94b9d7cfb7aee5078878cb4"
+      },
+      {
+        "role": "certification_package_init",
+        "module": "ns_persistence.certification",
+        "path": "src/ns_persistence/certification/__init__.py",
+        "sha256": "3c6dbc8a8e403b7bc9c77677d137c8ef51b02f4e6107d13cfdb285285a299213"
+      },
+      {
+        "role": "genuinely_3d_module",
+        "module": "ns_persistence.certification.genuinely_3d",
+        "path": "src/ns_persistence/certification/genuinely_3d.py",
+        "sha256": "dde05de014b9dcd8c1a2306f3c9d278689c5d6786e4b48d39b83762b48fed422"
+      },
+      {
+        "role": "intervals_module",
+        "module": "ns_persistence.certification.intervals",
+        "path": "src/ns_persistence/certification/intervals.py",
+        "sha256": "c51fe17ec80564ea2f27d89b24d138de433b0da2a0573dcc9a566bd09981b480"
+      },
+      {
+        "role": "local_persistence_module",
+        "module": "ns_persistence.certification.local_persistence",
+        "path": "src/ns_persistence/certification/local_persistence.py",
+        "sha256": "0df82f9b7b814dd2484e6fdfa67523d5b173d138f3a25b388eb9e1c0b144f76e"
+      },
+      {
+        "role": "diagnostics_module",
+        "module": "ns_persistence.diagnostics",
+        "path": "src/ns_persistence/diagnostics.py",
+        "sha256": "02212cdc8e1c22cd93f4271aa105dff52dc4dc6cb54c0737e2913fb7bffc9e71"
+      },
+      {
+        "role": "lattice_module",
+        "module": "ns_persistence.lattice",
+        "path": "src/ns_persistence/lattice.py",
+        "sha256": "facbbaf6fe23d829ce80f0c2ba046640850fc634cb5cbf5e4ecc33f1f52a5b45"
+      },
+      {
+        "role": "mode_networks_module",
+        "module": "ns_persistence.mode_networks",
+        "path": "src/ns_persistence/mode_networks.py",
+        "sha256": "167aded3339fcee77788847dde2cdc7af1ea0fe37a4a42ece5b28a6a17122854"
+      },
+      {
+        "role": "models_module",
+        "module": "ns_persistence.models",
+        "path": "src/ns_persistence/models.py",
+        "sha256": "8e6b754384d82a19afb3028b8e3e5e6801a21019ce9d1bd6f4e7755cca302462"
+      },
+      {
+        "role": "optimizers_module",
+        "module": "ns_persistence.optimizers",
+        "path": "src/ns_persistence/optimizers.py",
+        "sha256": "12550c00b2fc2b8252915650bc9d02187e12fca10923e50ab2b6c4dda5d3eeff"
+      },
+      {
+        "role": "sparse_diagnostics_module",
+        "module": "ns_persistence.sparse_diagnostics",
+        "path": "src/ns_persistence/sparse_diagnostics.py",
+        "sha256": "eff3bc65d228a9ab7bebbc10144c09880280d4a83c73fdf09ac6c3047378e483"
+      },
+      {
+        "role": "spectral_module",
+        "module": "ns_persistence.spectral",
+        "path": "src/ns_persistence/spectral.py",
+        "sha256": "37201c33c531ca2962cc0559636c6a8c10f759a40ddbc94ba4dee75534929708"
+      },
+      {
+        "role": "triads_module",
+        "module": "ns_persistence.triads",
+        "path": "src/ns_persistence/triads.py",
+        "sha256": "e5adf901ec348bc09d5f3e117f782afc3170aaa1366d6baa22cb5e43de803911"
+      },
+      {
+        "role": "types_module",
+        "module": "ns_persistence.types",
+        "path": "src/ns_persistence/types.py",
+        "sha256": "6e834b200ebe584fe85f81b12c5d98ba1e7cee2c6b076e35347a47eceb65f416"
+      }
+    ],
+    "every_dependency_byte_locked": true,
+    "b181_certificate_strictly_reparsed_with_local_models": true,
+    "b181_summary_strictly_reparsed_with_local_models": true,
+    "b181_summary_artifacts_rehashed": true,
+    "compact_profile_and_scaling_proofs_locked": true,
+    "every_executed_package_import_byte_locked": true,
+    "no_b181_runtime_import": true,
+    "b182_module_promoted_separately_from_execution_closure": true
+  },
+  "compact_existence": {
+    "profile": "W_in_Cc_infinity_R3_divW=0_E=e>0_S=s>0_D=d>0",
+    "support": "supp_W_subset_ball_Rsupp",
+    "placement": "V_lambda=lambda^(1/2)*W(lambda*(x-x0))_in_one_torus_chart",
+    "threshold": "lambda>max(Rsupp/pi,8*e^2*d/(pi^2*s^2))",
+    "scaling": "E=e_D=lambda^2*d_S=lambda^(3/2)*s",
+    "xi_formula": "Xi_D=lambda^2*pi^4*s^4/(64*e^4*d^2)",
+    "zero_image_error": true,
+    "xi_strictly_greater_than_one": true
+  },
+  "gaussian_definition": {
+    "l2_pairing": "physical_torus_integral",
+    "raw_fourier_coefficients": "hat_f_k=V^(-1)*integral_T3_f*exp(-ikx)",
+    "b181_unitary_coefficients": "f_k=sqrt(V)*hat_f_k",
+    "euclidean_unfolding_has_hidden_volume_factor": false,
+    "vector_potential": "A=-(0,x^3*z^2,x^3*y^3*z^2)*exp(-abs(x)^2)",
+    "euclidean_velocity": "W=curl(A)",
+    "concentration": 10000000,
+    "periodized_potential": "A_lambda=lambda^(-1/2)*sum_m_A(lambda*(x-x0+2*pi*m))",
+    "periodized_velocity": "V_lambda=curl(A_lambda)",
+    "one_peak_meaning": "one_periodized_Euclidean_packet_per_fundamental_cell",
+    "unique_spatial_maximum_certified": false,
+    "smooth_real_periodic_divergence_free_mean_zero": true
+  },
+  "polynomial_majorants": {
+    "w_actual_l1": 19,
+    "w_cap": 40,
+    "w_degree": 9,
+    "vorticity_actual_l1": 146,
+    "vorticity_cap": 880,
+    "vorticity_degree": 10,
+    "grad_vorticity_actual_l1": 1870,
+    "grad_vorticity_cap": 31680,
+    "grad_vorticity_degree": 11,
+    "grad_w_actual_l1": 236,
+    "grad_w_cap": 1320,
+    "grad_w_degree": 10
+  },
+  "euclidean_invariants": {
+    "kinetic_energy": "h0=h_ratio*(pi/2)^(3/2)",
+    "kinetic_energy_ratio": {
+      "numerator": 8013,
+      "denominator": 65536
+    },
+    "enstrophy": "e0=e_ratio*(pi/2)^(3/2)",
+    "enstrophy_ratio": {
+      "numerator": 87129,
+      "denominator": 65536
+    },
+    "dissipation": "d0=d_ratio*(pi/2)^(3/2)",
+    "dissipation_ratio": {
+      "numerator": 1316919,
+      "denominator": 32768
+    },
+    "stretching": "s0=s_ratio*(pi/3)^(3/2)",
+    "stretching_ratio": {
+      "numerator": 185,
+      "denominator": 7776
+    },
+    "stretching_positive": true,
+    "exact_polynomial_gaussian_calculus": true
+  },
+  "image_tails": {
+    "quadratic_unfolding": "fix_m_and_sum_h=n-m_over_Z3_with_penalty_exp(-Lambda^2*abs(h)^2/2)",
+    "cubic_unfolding": "fix_m_and_sum_p=n-m_q=l-m_over_Z3xZ3_with_penalty_exp(-(abs(P)^2+abs(Q)^2+abs(P-Q)^2)/3)",
+    "pi_bounds": "3<pi<4",
+    "quadratic_shell_count": "(2j+1)^3-(2j-1)^3=24j^2+2<=26j^2",
+    "cubic_shell_count": "(2j+1)^6-(2j-1)^6<=729j^6",
+    "quadratic_penalty": "exp(-18*lambda^2*j^2)",
+    "cubic_penalty": "exp(-12*lambda^2*j^2)",
+    "exponential_series": "exp(-T)<=40!/T^40",
+    "exp_series_shell_bound": "j^K*exp(-T*j^2)<=40!*j^(-(80-K))/T^40",
+    "integral_test": "sum_j>=1_j^(-p)<=1+1/(p-1)=p/(p-1)_for_p>1",
+    "kinetic_energy_relative_tail_upper": {
+      "numerator": 226937004445634813489164671619865500589,
+      "denominator": 1121708785637965690712800569638074588141307685873471200466156005859375000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "enstrophy_relative_tail_upper": {
+      "numerator": 1023842505322879409063556225367424944692371,
+      "denominator": 11536064917116081157828397671881968944429530665729544125497341156005859375000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "dissipation_relative_tail_upper": {
+      "numerator": 6491345202105269376354333228784626391679509,
+      "denominator": 78305827979273039400435392879759333986319780329665718454634770750999450683593750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "stretching_relative_tail_upper": {
+      "numerator": 7876549539421384587262082120186883970928416147512419826059061,
+      "denominator": 2223047896236261876216910859938025168958120048046112060546875000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "kinetic_energy_relative_tail_below_one_percent": true,
+    "enstrophy_relative_tail_below_one_percent": true,
+    "dissipation_relative_tail_below_one_percent": true,
+    "stretching_relative_tail_below_one_percent": true,
+    "kinetic_energy_two_sided": "99*lambda^(-2)*h0/100<=H_lambda<=101*lambda^(-2)*h0/100",
+    "enstrophy_two_sided": "99*e0/100<=e_lambda<=101*e0/100",
+    "dissipation_two_sided": "99*lambda^2*d0/100<=d_lambda<=101*lambda^2*d0/100",
+    "stretching_two_sided": "99*lambda^(3/2)*s0/100<=s_lambda<=101*lambda^(3/2)*s0/100",
+    "stretching_positive": true
+  },
+  "xi_gate": {
+    "ray_optimum": "c_theta=4*nu*D/(3*S)",
+    "necessary_observable": "Xi_D=Theta(V)*D(V)/(2*E(V))",
+    "quotient": "Xi_D=pi^4*S^4/(64*E^4*D^2)",
+    "xi_d_ideal_identity": "Xi_D_ideal=lambda^2*q_D*pi",
+    "q_d": {
+      "numerator": 177009501798029142866914181120000,
+      "denominator": 254051444187062923611805981900241552808587289
+    },
+    "xi_h_observable": "Xi_H=Theta(V)*E(V)/H(V)",
+    "xi_h_quotient": "Xi_H=pi^4*S^4/(32*E^2*D^3*H)",
+    "xi_h_ideal_identity": "Xi_H_ideal=lambda^2*q_H*pi",
+    "q_h": {
+      "numerator": 177009501798029142866914181120000,
+      "denominator": 353142848046167144634886775570590434067623363
+    },
+    "relative_lower": {
+      "numerator": 99,
+      "denominator": 100
+    },
+    "relative_upper": {
+      "numerator": 101,
+      "denominator": 100
+    },
+    "pi_lower": 3,
+    "xi_d_certified_lower": {
+      "numerator": 2591596115824944680714490525777920000000000000000000000,
+      "denominator": 13701200390888207117221340485105781298361513668919083
+    },
+    "xi_d_certified_lower_strictly_greater_than_one": true,
+    "xi_h_certified_lower": {
+      "numerator": 2591596115824944680714490525777920000000000000000000000,
+      "denominator": 19045280152498775896643964800196943823500153092003561
+    },
+    "xi_h_certified_lower_strictly_greater_than_136": true,
+    "theta_lower": {
+      "numerator": 25915961158249446807144905257779200000000,
+      "denominator": 207088008786604997516372395991059468163951683358689413
+    },
+    "theta_upper": {
+      "numerator": 736787189516525344656695172797353164800000000,
+      "denominator": 3615173706106759134270210474796053923331123562673933301279
+    },
+    "theta_strictly_between_1e_minus_14_and_one": true
+  },
+  "algebraic_contact": {
+    "ray_optimal_state": "u_star=c_theta*V_lambda",
+    "ray_optimal_saturation": "theta(u_star)=Theta(V_lambda)",
+    "implicit_root": "(1+z_star)*exp(-z_star)=Theta_with_unique_z_star>0",
+    "root_upper_proof": "g(100)<101*20!/100^20<1e-14<Theta_implies_z_star<100",
+    "root_strict_upper": 100,
+    "reference": "E_ref=E_star*exp(-z_star)",
+    "ratio": "r_star=E_star/E_ref=exp(z_star)",
+    "exact_gap_identity": "F/C0=Theta*r_star-(1+z_star)=0",
+    "kinetic_compatibility": "E_ref/H_star=Xi_H/(1+z_star)>136/101>1",
+    "static_algebraic_contact_certified": true,
+    "forward_preimage_or_first_contact_certified": false
+  },
+  "primitive_fourier": {
+    "primitive_mode": "k=(1,0,0)",
+    "frequency": "xi=1/lambda",
+    "potential_component_factor": "xi*(6-xi^2)*exp(-xi^2/4)",
+    "exact_nonzero_gate": "0<lambda^(-2)<6",
+    "velocity_third_component_nonzero": true,
+    "nontrivial_isotropic_integer_replication_excluded": true
+  },
+  "truth": {
+    "compact_support_zero_error_existence_core_certified": true,
+    "explicit_periodized_gaussian_witness_certified": true,
+    "exact_one_peak_ray_optimum_xi_d_gt_one_certified": true,
+    "exact_one_peak_xi_h_gt_136_certified": true,
+    "kinetically_compatible_algebraic_contact_certified": true,
+    "reference_enstrophy_selected": true,
+    "first_contact_certified": false,
+    "contact_derivative_sign_certified": false,
+    "reachability_certified": false,
+    "nse_trajectory_constructed": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_ONE_PEAK_PERIODIZED_GAUSSIAN_KINETICALLY_COMPATIBLE_ALGEBRAIC_CONTACT_ONLY"
+  },
+  "mathematical_sha256": "a49bd995c7c90cbe51a9fafdfd7c2ceab108820bcedd557dbc2f26f87929d2e6"
+}

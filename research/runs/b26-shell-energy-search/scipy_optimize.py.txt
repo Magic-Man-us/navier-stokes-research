@@ -1,0 +1,5 @@
+from __future__ import annotations
+
+
+def linprog(*args: object, **kwargs: object) -> None:
+    raise RuntimeError("linprog is unavailable in the discovery-only import")

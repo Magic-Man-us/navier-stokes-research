@@ -1,0 +1,328 @@
+{
+  "source": {
+    "sealed_b182_commit": "f0613d4d7c54a6e8677b45900090f0b0a1a73c0b",
+    "dependencies": [
+      {
+        "role": "b181_proof",
+        "path": "proofs/b181-kinetic-contact-exclusion.md",
+        "sha256": "23af65f1d04d0172f2f2dfa0adde82ab53f85cd6b632c6927224ed6cd490d8e7"
+      },
+      {
+        "role": "b182_python_source",
+        "path": "src/ns_persistence/certification/periodized_gaussian_ray_optimum.py",
+        "sha256": "1d11868e8ca76d82225fb10ac8331810675ad62ea610c6f96370651217f30b43"
+      },
+      {
+        "role": "b182_proof",
+        "path": "proofs/b182-one-peak-periodized-gaussian-ray-optimum.md",
+        "sha256": "fb99042e6b1514ecf196fdefddd5f45ffcf7e0738642027a35b981ec5c82f01b"
+      },
+      {
+        "role": "b182_certificate",
+        "path": "research/runs/b182-one-peak-periodized-gaussian-ray-optimum/b182-one-peak-periodized-gaussian-ray-optimum.json",
+        "sha256": "566e7cbeb66930dc44f5ef07289470e8416c4f79ffd1071102b2378fb39aedef"
+      },
+      {
+        "role": "b182_summary",
+        "path": "research/runs/b182-one-peak-periodized-gaussian-ray-optimum/b182-summary.json",
+        "sha256": "6ab3c0725dec0093e27155e8bb03eea8f392a5667e351f80d586b557948cdcdf"
+      },
+      {
+        "role": "b51_test",
+        "path": "tests/test_b46_sixth_order_h2_tail_residence.py",
+        "sha256": "03dcd90cf766d7b57cad4aa19e0a7fab0779cd0d929c2633f637c4f967822633"
+      },
+      {
+        "role": "b51_proof",
+        "path": "proofs/b46-sixth-order-h2-tail-residence.md",
+        "sha256": "9056d140099af5e3dae0c1e4ac735e1cba211b56cae370b23d273087ebc4ea48"
+      },
+      {
+        "role": "b52_test",
+        "path": "tests/test_b46_hgamma_sign_reversal_bracket.py",
+        "sha256": "5be939ef31d614abf0ee584761b21126be87acb06b5e4e2df7be1b42f705fe36"
+      },
+      {
+        "role": "b52_proof",
+        "path": "proofs/b46-hgamma-sign-reversal-bracket.md",
+        "sha256": "c9637680d65966c5cdfe67abe35b4f6e97dd48d37512800de8b421a0716ab9fd"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/__init__.py",
+        "sha256": "3172ab29115e925501591239b3b9f0b3a3761fd9f94b9d7cfb7aee5078878cb4"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/diagnostics.py",
+        "sha256": "02212cdc8e1c22cd93f4271aa105dff52dc4dc6cb54c0737e2913fb7bffc9e71"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/lattice.py",
+        "sha256": "facbbaf6fe23d829ce80f0c2ba046640850fc634cb5cbf5e4ecc33f1f52a5b45"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/mode_networks.py",
+        "sha256": "167aded3339fcee77788847dde2cdc7af1ea0fe37a4a42ece5b28a6a17122854"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/models.py",
+        "sha256": "8e6b754384d82a19afb3028b8e3e5e6801a21019ce9d1bd6f4e7755cca302462"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/optimizers.py",
+        "sha256": "12550c00b2fc2b8252915650bc9d02187e12fca10923e50ab2b6c4dda5d3eeff"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/spectral.py",
+        "sha256": "37201c33c531ca2962cc0559636c6a8c10f759a40ddbc94ba4dee75534929708"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/triads.py",
+        "sha256": "e5adf901ec348bc09d5f3e117f782afc3170aaa1366d6baa22cb5e43de803911"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "src/ns_persistence/types.py",
+        "sha256": "6e834b200ebe584fe85f81b12c5d98ba1e7cee2c6b076e35347a47eceb65f416"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_b46_paired_wiener_five_residence.py",
+        "sha256": "133fbf8b7aea46747025deca5dbc0132753fe19dd3928b8e86c1813ca92ee0de"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_b46_scalar_scale_residence_optimization.py",
+        "sha256": "7ce296294988e14d8716609bc9d2c64d6c36103215ccdc1c226a414c1d948a23"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_b46_time_weighted_wiener_four_residence.py",
+        "sha256": "5f46bcf27380e56dd70b0c860550e445aeef4a2fd3757fe3ff437111251d1652"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_b46_wiener_residence_majorant.py",
+        "sha256": "b7fabdd1f6603023bb8ded33283bb947d31e0796ad2265789d8bf68f1bde7622"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_balanced_multiseed_second_jet_obstruction.py",
+        "sha256": "da88dd6141299b94606a6ba77fdf4868b2b2ad46a5e58114b77022a2bbf5cc5d"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_dilated_phase_balanced_depth_three_launch.py",
+        "sha256": "f53441007a8da9d70661044e1552e9b4bd9d7981e0c60f7664440143d89d3e29"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_finite_support_clean_edge_obstruction.py",
+        "sha256": "a95aacb3357e51a0d394601410bee3224891af18b7b71b346b98878e24530346"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_h1_compact_h2_bounded_p1_neighborhood.py",
+        "sha256": "e4a302a7813f95d6dcf31d38fef89822050e9b1b5b8db3981c2953f3e5f8758f"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_moving_normal_residual_sign_obstruction.py",
+        "sha256": "c446f4c81e1606368e12cbc6986fe23148d1938e7373693e786d69c7361b671a"
+      },
+      {
+        "role": "b46_execution_closure",
+        "path": "tests/test_temporal_bernstein_initial_jet_obstruction.py",
+        "sha256": "c95c6563e4e1b502c6ed9018b63786243057367215768cd0285edb55ed66c49a"
+      },
+      {
+        "role": "b183_execution_closure",
+        "path": "src/ns_persistence/certification/__init__.py",
+        "sha256": "3c6dbc8a8e403b7bc9c77677d137c8ef51b02f4e6107d13cfdb285285a299213"
+      },
+      {
+        "role": "b183_execution_closure",
+        "path": "src/ns_persistence/certification/genuinely_3d.py",
+        "sha256": "dde05de014b9dcd8c1a2306f3c9d278689c5d6786e4b48d39b83762b48fed422"
+      },
+      {
+        "role": "b183_execution_closure",
+        "path": "src/ns_persistence/certification/intervals.py",
+        "sha256": "c51fe17ec80564ea2f27d89b24d138de433b0da2a0573dcc9a566bd09981b480"
+      },
+      {
+        "role": "b183_execution_closure",
+        "path": "src/ns_persistence/certification/local_persistence.py",
+        "sha256": "0df82f9b7b814dd2484e6fdfa67523d5b173d138f3a25b388eb9e1c0b144f76e"
+      },
+      {
+        "role": "b183_execution_closure",
+        "path": "src/ns_persistence/sparse_diagnostics.py",
+        "sha256": "eff3bc65d228a9ab7bebbc10144c09880280d4a83c73fdf09ac6c3047378e483"
+      }
+    ]
+  },
+  "scale_free_target": {
+    "concentration": 10000000,
+    "terminal_state": "u_star(x)=nu*lambda*U_lambda(lambda*(x-x0))",
+    "normalized_profile": "U_lambda(y)=alpha_lambda*sum_m W(y+2*pi*lambda*m)",
+    "normalized_amplitude": "alpha_lambda=4*D(V_lambda)/(3*lambda^(1/2)*S(V_lambda))",
+    "backward_clock": "sigma=nu*lambda^2*(t_star-t)",
+    "backward_equation": "v_sigma+Delta_v=Q(v,v)",
+    "backward_mild_equation": "v(sigma)=exp(-sigma*Delta)U+integral_0^sigma exp(-(sigma-r)*Delta)Q(v,v)dr",
+    "retained_concentration_dependence": "U_lambda_and_the_2*pi*lambda_torus_retain_lambda_dependence",
+    "increasing_lambda_cannot_improve_reachability_certified": false
+  },
+  "linear_inverse_heat": {
+    "fourier_periodization": "hat_V_lambda(k)=V_T^(-1)*lambda^(-5/2)*exp(-i*k*x0)*hat_W(k/lambda)",
+    "gaussian_form": "hat_W(xi)=P(xi)*exp(-abs(xi)^2/4)",
+    "axis_component": "hat_W_3(xi,0,0)=pi^(3/2)*xi^2*(xi^2-6)*exp(-xi^2/4)/16",
+    "radius": {
+      "numerator": 1,
+      "denominator": 4
+    },
+    "physical_window": "0<T<1/(4*nu*lambda^2)",
+    "physical_window_at_lambda": "0<T<2.5e-15/nu",
+    "membership": "exp(-sigma*Delta_y)U_lambda_is_L2_if_and_only_if_0<=sigma<1/4",
+    "square_obstruction_two_adic_valuation": 15,
+    "fixed_gaussian_weight_ratio": "exp(a*abs(p+q)^2)/(exp(a*abs(p)^2)*exp(a*abs(q)^2))=exp(2*a*p_dot_q)",
+    "fixed_gaussian_weight_not_convolution_algebra": true,
+    "nonlinear_backward_solution_certified": false,
+    "forward_range_obstruction_certified": false
+  },
+  "enstrophy_drop": {
+    "theta_lower": {
+      "numerator": 25915961158249446807144905257779200000000,
+      "denominator": 207088008786604997516372395991059468163951683358689413
+    },
+    "theta_upper": {
+      "numerator": 736787189516525344656695172797353164800000000,
+      "denominator": 3615173706106759134270210474796053923331123562673933301279
+    },
+    "theta_upper_comparison": "Theta_upper<33*(4/11)^32<33*exp(-32)=g(32)",
+    "root_equation": "g(z_star)=(1+z_star)*exp(-z_star)=Theta",
+    "root_interval": "32<z_star<100",
+    "reference_ratio": "exp(-100)<E_ref/E_star=exp(-z_star)<exp(-32)<2^(-32)",
+    "required_relative_drop": "1-E_ref/E_star>1-2^(-32)",
+    "dissipation_ratio_lower": {
+      "numerator": 9657406,
+      "denominator": 325927
+    },
+    "dissipation_ratio_upper": {
+      "numerator": 88672546,
+      "denominator": 2875257
+    },
+    "backward_log_enstrophy_slope_upper": {
+      "numerator": -9657406,
+      "denominator": 977781
+    },
+    "backward_log_enstrophy_slope_lower": {
+      "numerator": -88672546,
+      "denominator": 8625771
+    },
+    "endpoint_slope_identity": "d_sigma_log_E_at_zero=-D(V_lambda)/(3*lambda^2*E(V_lambda))",
+    "frozen_slope_time_lower": {
+      "numerator": 138012336,
+      "denominator": 44336273
+    },
+    "frozen_slope_time_upper": {
+      "numerator": 15644496,
+      "denominator": 4828703
+    },
+    "frozen_slope_comparison_is_diagnostic_only": true
+  },
+  "heat_ray_contact": {
+    "exact_full_pde_family": "u(t)=a*exp(-nu*Lambda*t)*v_for_Lambda_v=lambda*v_and_P(v_dot_grad_v)=0",
+    "normalized_time": "s=2*nu*lambda*t",
+    "normalized_gap": "F/C0=s-1-kappa*exp(s)",
+    "kappa": "kappa=exp(-3/2)/2",
+    "launch_enstrophy": "E0^2=4*nu^4*lambda*exp(3/2)/gamma",
+    "contact_time": "t_star=3/(4*nu*lambda)",
+    "contact_state": "z=-3/2_and_r=exp(-3/2)_and_theta*r=-1/2_and_F=0",
+    "crossing_derivative": "d_t(F/C0)_at_contact=nu*lambda>0",
+    "first_upward_crossing": true,
+    "negative_production_sector_only": true,
+    "dangerous_nonnegative_gap_sector_addressed": false
+  },
+  "two_d_three_c_amplitude_gate": {
+    "family": "u_alpha=(v,alpha*b)_with_a=alpha^2",
+    "affine_invariants": "H=Hv+a*Hb_and_E=Ev+a*Eb_and_R=Rv+a*Rb_and_E0=Ev0+a*Eb0",
+    "necessary_gate": "Xi_H=nu^3*R/(gamma*E^2*H)>=1",
+    "derivative_numerator": "Rb*E*H-2*Eb*R*H-Hb*R*E",
+    "derivative_polynomial_coefficients": [
+      "Rb*Ev*Hv-2*Eb*Rv*Hv-Hb*Rv*Ev",
+      "Rb*(Ev*Hb+Eb*Hv)-2*Eb*(Rv*Hb+Rb*Hv)-Hb*(Rv*Eb+Rb*Ev)",
+      "-2*Rb*Eb*Hb"
+    ],
+    "polynomial_degree": 2,
+    "exact_candidates": "a=0_positive_roots_of_derivative_polynomial_and_a_to_infinity_with_R>0",
+    "b46_all_amplitudes_decided_on_b52_slab": true,
+    "general_two_d_three_c_contact_decided": false
+  },
+  "b46_amplitude_orbit_no_go": {
+    "certified_slab": {
+      "numerator": 19,
+      "denominator": 20000000000
+    },
+    "scalar_unit_palinstrophy_lower": {
+      "numerator": 540000000000000000000,
+      "denominator": 1
+    },
+    "scalar_unit_stretching_upper": {
+      "numerator": 1000000,
+      "denominator": 1
+    },
+    "scalar_unit_production_upper": {
+      "numerator": -539999999999999000000,
+      "denominator": 1
+    },
+    "scalar_unit_production": "Rb=Tb-Pb<-539999999999999000000<0",
+    "planar_base_production": "Rv=-Pv<0",
+    "all_amplitude_production": "R(a,s)=Rv(s)+a*Rb(s)<0_for_every_finite_a>=0",
+    "gate_result": "Xi_H(a,s)<0<1_for_every_finite_a>=0",
+    "boundary_supremum": "sup_a>=0_Xi_H(a,s)=0_approached_only_as_a_to_infinity",
+    "scalar_kinetic_upper": {
+      "numerator": 3000,
+      "denominator": 1
+    },
+    "scalar_enstrophy_upper": {
+      "numerator": 900000000000,
+      "denominator": 1
+    },
+    "stationary_coarse_upper": {
+      "numerator": 187743975073488600000,
+      "denominator": 1
+    },
+    "stationary_constant_comparison": "40*L^2*Eb+200*L^4*Hb<187743975073488600000<q=Pb-Tb",
+    "stationary_quadratic_geometry": "one_negative_root_and_one_positive_root_with_positive_root_a_strict_minimum",
+    "dangerous_contact_excluded_on_slab": true,
+    "outside_slab_decided": false
+  },
+  "truth": {
+    "exact_coefficient_normalized_backward_reduction_certified": true,
+    "exact_linear_inverse_heat_radius_certified": true,
+    "exact_required_enstrophy_drop_certified": true,
+    "exact_negative_sector_actual_contact_certified": true,
+    "exact_two_d_three_c_amplitude_screen_certified": true,
+    "exact_b46_all_amplitude_slab_no_go_certified": true,
+    "nonlinear_backward_solution_certified": false,
+    "b182_forward_preimage_certified": false,
+    "b182_forward_preimage_excluded": false,
+    "dangerous_first_contact_certified": false,
+    "dangerous_first_contact_excluded": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B182_LINEAR_BACKWARD_RADIUS_AND_POSITIVE_SECTOR_REACHABILITY_FRONTIER_ONLY"
+  },
+  "schema_version": "b183-b182-semigroup-range-frontier-v1",
+  "mathematical_sha256": "f4d1f76e620042bef4e048e1b2bdd749ac183bdf48eb7db981c6a2f7d1737aa8"
+}

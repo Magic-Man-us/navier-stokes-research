@@ -1,0 +1,197 @@
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from math import cos, pi, sin, sqrt
+from pathlib import Path
+
+import numpy as np
+
+import b21_scout as scout
+import test_finite_support_clean_edge_obstruction as exact
+import test_weighted_normal_residual_monomial_obstruction as weighted
+
+ONE = (0, 0, 1)
+FIVE_A = (0, 1, 2)
+FIVE_B = (0, 2, 1)
+
+ONE_BASE = 14.0
+FIVE_A_BASE = 1750.0
+FIVE_B_BASE = 2650.0
+ACTIVE_Q = 326.0
+ACTIVE_D = 526.0
+ACTIVE_Q2 = 926.0
+STRETCHING = 190.0
+TRIPLE = 570.0
+
+
+def to_float(shape: exact.ExactField) -> scout.Field:
+    return {
+        mode: np.asarray([complex(float(real), float(imaginary)) for real, imaginary in value])
+        for mode, value in shape.items()
+    }
+
+
+def parameter_bounds(
+    level: int,
+    energy: float,
+    energy_one: float,
+    energy_five: float,
+) -> tuple[float, float]:
+    lower = max(-energy, -4.0 * energy_one / (level - 5))
+    upper = 4.0 * energy_five / (level - 1)
+    epsilon = 1e-7 * (upper - lower)
+    return lower + epsilon, upper - epsilon
+
+
+def build(
+    wave_number: int,
+    energy: float,
+    energy_one_base: float,
+    energy_five_base: float,
+    parameter: float,
+    split_angle: float,
+    orientation_angle: float,
+    phase_angle: float = 0.0,
+    one_phase: float = 0.0,
+) -> scout.Field:
+    level = wave_number * wave_number
+    source = to_float(weighted._build("b"))
+    energy_one = energy_one_base + (level - 5) * parameter / 4.0
+    energy_five = energy_five_base - (level - 1) * parameter / 4.0
+    energy_new = energy + parameter
+
+    field = dict(source)
+    scout.set_mode(
+        field,
+        ONE,
+        np.exp(1j * one_phase) * sqrt(energy_one / ONE_BASE) * source[ONE],
+    )
+    scout.set_mode(
+        field,
+        FIVE_A,
+        cos(split_angle) * sqrt(energy_five / FIVE_A_BASE) * source[FIVE_A],
+    )
+    scout.set_mode(
+        field,
+        FIVE_B,
+        np.exp(1j * phase_angle)
+        * sin(split_angle)
+        * sqrt(energy_five / FIVE_B_BASE)
+        * source[FIVE_B],
+    )
+    scout.set_mode(
+        field,
+        (0, 0, wave_number),
+        sqrt(energy_new / (2 * level))
+        * np.asarray((cos(orientation_angle) + 0j, sin(orientation_angle) + 0j, 0 + 0j)),
+    )
+    return field
+
+
+def endpoint(field: scout.Field) -> tuple[float, ...]:
+    norm = scout.inner(field, field)
+    nonlinear = scout.nonlinear(field)
+    stretching = scout.inner(field, nonlinear)
+    lambda_field = scout.lam(field)
+    dissipation = scout.inner(field, lambda_field)
+    z_bar = scout.add(
+        scout.scale(nonlinear, norm / stretching),
+        scout.scale(lambda_field, -norm / dissipation),
+    )
+    stretching_rate = 1.5 * scout.stretching_derivative(field, z_bar) / stretching
+    dissipation_rate = 3 * scout.inner(z_bar, lambda_field) / dissipation
+    return norm, stretching, dissipation, stretching_rate - dissipation_rate, dissipation_rate
+
+
+def evaluate(task: tuple[int, float, float, float, int, int, int]) -> dict[str, object]:
+    wave_number, energy, energy_one, energy_five, orientation_index, t_points, angle_points = task
+    level = wave_number * wave_number
+    orientation_angle = 2 * pi * orientation_index / 12
+    minimum, maximum = parameter_bounds(level, energy, energy_one, energy_five)
+    candidates: list[tuple[float, float, float, float, float]] = []
+    c_minimum = float("inf")
+    c_maximum = -float("inf")
+    for parameter in np.linspace(minimum, maximum, t_points):
+        rows = []
+        for split_angle in np.linspace(-pi, pi, angle_points):
+            values = endpoint(
+                build(
+                    wave_number,
+                    energy,
+                    energy_one,
+                    energy_five,
+                    float(parameter),
+                    float(split_angle),
+                    orientation_angle,
+                )
+            )
+            rows.append((float(split_angle), values[3], values[4]))
+            c_minimum = min(c_minimum, values[3])
+            c_maximum = max(c_maximum, values[3])
+        for left, right in zip(rows, rows[1:], strict=False):
+            if left[1] == 0 or left[1] * right[1] < 0:
+                weight = -left[1] / (right[1] - left[1])
+                candidates.append(
+                    (
+                        float(parameter),
+                        left[0] + weight * (right[0] - left[0]),
+                        left[2],
+                        left[1],
+                        right[1],
+                    )
+                )
+    return {
+        "wave_number": wave_number,
+        "level": level,
+        "energy": energy,
+        "energy_one": energy_one,
+        "energy_five": energy_five,
+        "orientation_index": orientation_index,
+        "parameter_range": [minimum, maximum],
+        "C_range": [c_minimum, c_maximum],
+        "roots": candidates,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--t-points", type=int, default=81)
+    parser.add_argument("--angle-points", type=int, default=81)
+    parser.add_argument("--wave-numbers", nargs="+", type=int, default=[3, 4])
+    parser.add_argument("--energies", nargs="+", type=float, default=[18, 72, 162, 450])
+    parser.add_argument(
+        "--one-energies", nargs="+", type=float, default=[19600, 22400, 24696, 27440]
+    )
+    parser.add_argument("--five-energies", nargs="+", type=float, default=[4400, 8800])
+    parser.add_argument("--output", default="/tmp/b26_b_shell_moduli_scout.json")
+    arguments = parser.parse_args()
+    tasks = [
+        (wave_number, energy, energy_one, energy_five, orientation, arguments.t_points, arguments.angle_points)
+        for wave_number in arguments.wave_numbers
+        for energy in arguments.energies
+        for energy_one in arguments.one_energies
+        for energy_five in arguments.five_energies
+        for orientation in range(12)
+    ]
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        rows = list(executor.map(evaluate, tasks))
+    candidates = [row for row in rows if row["roots"]]
+    root_rates = [root[2] for row in candidates for root in row["roots"]]
+    document = {
+        "tasks": len(tasks),
+        "field_evaluations": len(tasks) * arguments.t_points * arguments.angle_points,
+        "candidate_tasks": len(candidates),
+        "root_brackets": len(root_rates),
+        "root_rD_range": [min(root_rates), max(root_rates)] if root_rates else None,
+        "both_rD_signs": bool(root_rates and min(root_rates) < 0 < max(root_rates)),
+        "candidates": candidates,
+    }
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    print(json.dumps({key: value for key, value in document.items() if key != "candidates"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

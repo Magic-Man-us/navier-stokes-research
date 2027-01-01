@@ -1,0 +1,271 @@
+from __future__ import annotations
+
+import sys
+import hashlib
+from fractions import Fraction
+from pathlib import Path
+
+ROOT = Path(".")
+sys.path.insert(0, str(ROOT / "tests"))
+
+import test_b56_attenuated_two_scale_launch as b56
+import test_finite_support_clean_edge_obstruction as exact
+import test_moving_normal_residual_sign_obstruction as moving
+
+Gaussian = tuple[Fraction, Fraction]
+Vector = tuple[Gaussian, Gaussian, Gaussian]
+Field = dict[tuple[int, int, int], Vector]
+
+ZERO: Gaussian = (Fraction(), Fraction())
+
+
+def gadd(a: Gaussian, b: Gaussian) -> Gaussian:
+    return a[0] + b[0], a[1] + b[1]
+
+
+def gmul(a: Gaussian, b: Gaussian) -> Gaussian:
+    return a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]
+
+
+def gscale(a: Gaussian, c: Fraction) -> Gaussian:
+    return c * a[0], c * a[1]
+
+
+def imul(a: Gaussian, n: int) -> Gaussian:
+    return -n * a[1], n * a[0]
+
+
+def vadd(a: Vector, b: Vector) -> Vector:
+    return tuple(gadd(x, y) for x, y in zip(a, b, strict=True))  # type: ignore[return-value]
+
+
+def vscale(a: Vector, c: Gaussian) -> Vector:
+    return tuple(gmul(c, x) for x in a)  # type: ignore[return-value]
+
+
+def project(k: tuple[int, int, int], v: Vector) -> Vector:
+    k2 = sum(x * x for x in k)
+    dot = ZERO
+    for ki, vi in zip(k, v, strict=True):
+        dot = gadd(dot, gscale(vi, Fraction(ki)))
+    return tuple(
+        gadd(vi, gscale(dot, Fraction(-ki, k2)))
+        for ki, vi in zip(k, v, strict=True)
+    )  # type: ignore[return-value]
+
+
+def norm2(field: Field) -> Fraction:
+    return sum(x[0] * x[0] + x[1] * x[1] for v in field.values() for x in v)
+
+
+def add_mode(field: Field, k: tuple[int, int, int], v: Vector) -> None:
+    old = field.get(k, (ZERO, ZERO, ZERO))
+    out = vadd(old, v)
+    if any(x != ZERO for x in out):
+        field[k] = out
+    elif k in field:
+        del field[k]
+
+
+def split() -> tuple[Field, Field]:
+    u = b56._composite(b56.AMPLITUDE)
+    p = {k: v for k, v in u.items() if k[2] == 0}
+    s = {k: v for k, v in u.items() if k[2] != 0}
+    return p, s
+
+
+def interaction(p: Field, s: Field) -> tuple[Field, Field, Field]:
+    phase: Field = {}
+    tilt: Field = {}
+    covector_tilt: Field = {}
+    for kp, vp in p.items():
+        for ks, vs in s.items():
+            k = tuple(a + b for a, b in zip(kp, ks, strict=True))
+            scalar = vs[0]
+            x = vscale(vp, gmul(scalar, (0, kp[0])))
+            y = (gmul(vp[2], gmul(scalar, (0, ks[2]))), ZERO, ZERO)
+            z = (ZERO, ZERO, gmul(vp[0], gmul(scalar, (0, -ks[2]))))
+            add_mode(phase, k, project(k, x))
+            add_mode(tilt, k, project(k, y))
+            add_mode(covector_tilt, k, project(k, z))
+    return phase, tilt, covector_tilt
+
+
+def inner(a: Field, b: Field) -> Fraction:
+    total = Fraction()
+    for k in set(a) | set(b):
+        av = a.get(k, (ZERO, ZERO, ZERO))
+        bv = b.get(k, (ZERO, ZERO, ZERO))
+        for x, y in zip(av, bv, strict=True):
+            total += x[0] * y[0] + x[1] * y[1]
+    return total
+
+
+def combine(a: Field, b: Field, ca: Fraction, cb: Fraction) -> Field:
+    out: Field = {}
+    for k in set(a) | set(b):
+        v = tuple(
+            gadd(gscale(x, ca), gscale(y, cb))
+            for x, y in zip(a.get(k, (ZERO, ZERO, ZERO)), b.get(k, (ZERO, ZERO, ZERO)), strict=True)
+        )
+        if any(x != ZERO for x in v):
+            out[k] = v  # type: ignore[assignment]
+    return out
+
+
+def scale(field: Field, c: Fraction) -> Field:
+    return {k: tuple(gscale(x, c) for x in v) for k, v in field.items()}  # type: ignore[return-value]
+
+
+def add(*fields: Field) -> Field:
+    out: Field = {}
+    for field in fields:
+        for k, v in field.items():
+            add_mode(out, k, v)
+    return out
+
+
+def derivative(field: Field, axis: int, times: int = 1) -> Field:
+    out = field
+    for _ in range(times):
+        out = {
+            k: tuple(gmul((0, k[axis]), x) for x in v)
+            for k, v in out.items()
+        }  # type: ignore[assignment]
+    return out
+
+
+def scalar_component(field: Field, component: int) -> dict[tuple[int, int, int], Gaussian]:
+    return {k: v[component] for k, v in field.items() if v[component] != ZERO}
+
+
+def scalar_derivative(
+    field: dict[tuple[int, int, int], Gaussian], axis: int, times: int = 1
+) -> dict[tuple[int, int, int], Gaussian]:
+    out = field
+    for _ in range(times):
+        out = {k: gmul((0, k[axis]), x) for k, x in out.items()}
+    return out
+
+
+def scalar_product(
+    left: dict[tuple[int, int, int], Gaussian],
+    right: dict[tuple[int, int, int], Gaussian],
+) -> dict[tuple[int, int, int], Gaussian]:
+    out: dict[tuple[int, int, int], Gaussian] = {}
+    for kl, vl in left.items():
+        for kr, vr in right.items():
+            k = tuple(a + b for a, b in zip(kl, kr, strict=True))
+            out[k] = gadd(out.get(k, ZERO), gmul(vl, vr))
+    return {k: v for k, v in out.items() if v != ZERO}
+
+
+def scalar_times_field(
+    scalar: dict[tuple[int, int, int], Gaussian], field: Field
+) -> Field:
+    out: Field = {}
+    for ks, vs in scalar.items():
+        for kf, vf in field.items():
+            k = tuple(a + b for a, b in zip(ks, kf, strict=True))
+            add_mode(out, k, vscale(vf, vs))
+    return out
+
+
+def scalar_times_component_to_e1(
+    scalar: dict[tuple[int, int, int], Gaussian],
+    field: Field,
+    component: int,
+) -> Field:
+    product = scalar_product(scalar, scalar_component(field, component))
+    return {k: (v, ZERO, ZERO) for k, v in product.items()}
+
+
+def laplace(field: Field) -> Field:
+    return scale(moving._lambda(field), Fraction(-1))
+
+
+def first(field: Field) -> Field:
+    return add(laplace(field), exact._nonlinear(field))
+
+
+def linearized(center: Field, direction: Field) -> Field:
+    return exact._linearized_nonlinear(center, direction)
+
+
+def launch_derivatives(p: Field, s: Field) -> tuple[Field, Field, Field, Field]:
+    pt = first(p)
+    st = laplace(s)
+    ptt = add(laplace(pt), linearized(p, pt))
+    stt = laplace(st)
+    ss = scalar_component(s, 0)
+    sts = scalar_component(st, 0)
+    szs = scalar_derivative(ss, 2)
+    szzzs = scalar_derivative(ss, 2, 3)
+    s2s = scalar_product(ss, ss)
+
+    qt = add(
+        pt,
+        scale(scalar_times_field(ss, derivative(p, 0)), Fraction(-1)),
+        scalar_times_component_to_e1(szs, p, 2),
+    )
+    ct = add(qt, st)
+    qtt = add(
+        ptt,
+        scale(scalar_times_field(sts, derivative(p, 0)), Fraction(-1)),
+        scale(scalar_times_field(ss, derivative(pt, 0)), Fraction(-2)),
+        scalar_times_field(s2s, derivative(p, 0, 2)),
+        scalar_times_component_to_e1(szzzs, p, 2),
+        scale(scalar_times_component_to_e1(szs, pt, 2), Fraction(2)),
+        scale(
+            scalar_times_component_to_e1(
+                scalar_product(szs, ss), derivative(p, 0), 2
+            ),
+            Fraction(-2),
+        ),
+    )
+    ctt = add(qtt, stt)
+    u = add(p, s)
+    f0 = add(ct, scale(laplace(u), Fraction(-1)), scale(exact._nonlinear(u), Fraction(-1)))
+    fp = add(ctt, scale(laplace(ct), Fraction(-1)), scale(linearized(u, ct), Fraction(-1)))
+    return ct, ctt, f0, fp
+
+
+def main() -> None:
+    p, s = split()
+    phase, tilt, covector_tilt = interaction(p, s)
+    original = combine(phase, tilt, Fraction(1), Fraction(1))
+    shifted = combine(phase, tilt, Fraction(0), Fraction(2))
+    covector = combine(tilt, covector_tilt, Fraction(1), Fraction(1))
+    print("support", len(p), len(s), len(phase), len(tilt), len(original), len(shifted))
+    for name, field in (("phase", phase), ("tilt", tilt), ("original", original), ("shifted", shifted), ("covector", covector)):
+        n2 = norm2(field)
+        print(name, "norm2", n2, "float", float(n2) ** 0.5)
+    for n in (1, 2):
+        x = {k: v for k, v in phase.items() if abs(k[2]) == n}
+        y = {k: v for k, v in tilt.items() if abs(k[2]) == n}
+        f0 = combine(x, y, Fraction(1), Fraction(1))
+        d = combine(x, y, Fraction(-1), Fraction(1))
+        lam = -inner(f0, d) / inner(d, d)
+        best = combine(f0, d, Fraction(1), lam)
+        print("grade", n, "lambda_real", lam, float(lam), "best", float(norm2(best)) ** 0.5, "orig", float(norm2(f0)) ** 0.5)
+    # Print two scalar-bearing modes and the ratio needed to cancel individual rows.
+    scalar_modes = [(k, v) for k, v in p.items() if v[2] != ZERO]
+    print("scalar_modes", len(scalar_modes))
+    for k, v in scalar_modes[:10]:
+        print(k, v[2])
+    # First nonzero shifted coefficient proves the a_t=s candidate has a first-order defect.
+    k = sorted(shifted)[0]
+    print("witness", k, shifted[k])
+    _, _, f0, fp = launch_derivatives(p, s)
+    fp_n2 = norm2(fp)
+    print("defect_taylor", len(f0), float(norm2(f0)) ** 0.5, len(fp), float(fp_n2) ** 0.5, hashlib.sha256(str(fp_n2).encode()).hexdigest())
+    print("f0_equals_shifted", f0 == shifted)
+    bt = add(laplace(s), linearized(p, s))
+    b122_gp = linearized(s, bt)
+    b122_n2 = norm2(b122_gp)
+    print("b122_source_taylor", len(b122_gp), float(b122_n2) ** 0.5, hashlib.sha256(str(b122_n2).encode()).hexdigest())
+    print("p_max_k2", max(sum(x * x for x in k) for k in p))
+
+
+if __name__ == "__main__":
+    main()

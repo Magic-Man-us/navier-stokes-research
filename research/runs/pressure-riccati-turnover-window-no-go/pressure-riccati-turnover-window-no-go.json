@@ -1,0 +1,98 @@
+{
+  "source": {
+    "source_schema": "pressure-riccati-depletion-no-go-v1",
+    "source_mathematical_sha256": "bccf961a38731df9be1ee8f6bc3ee6e98dc27fec69d5ead85a857f891c615e67",
+    "smooth_trigonometric_polynomial": true,
+    "true_three_dimensional_periodic_state": true,
+    "local_smooth_ns_initial_datum": true
+  },
+  "scaling": {
+    "ns_sign_convention": "u_t=N(u)+nu*Delta(u)_with_N=-P[(u_dot_grad)u]",
+    "rescaled_solution": "u_A(t,x)=A*U^(nu/A)(A*t,x)",
+    "rescaled_equation": "U_s=N(U)+epsilon*Delta(U)",
+    "epsilon": "epsilon=nu/A",
+    "enstrophy_amplitude_power": 2,
+    "palinstrophy_amplitude_power": 2,
+    "stretching_amplitude_power": 3,
+    "logarithmic_stretching_amplitude_power": 1,
+    "pressure_numerator_amplitude_power": 4,
+    "viscous_numerator_amplitude_power": 3,
+    "qcal_amplitude_power": 2,
+    "physical_time_amplitude_power": -1,
+    "integrated_margin_amplitude_power": 1,
+    "integrated_constant_amplitude_power": -1,
+    "exact_qcal_covariance": "Qcal_nu[u_A](t)=A^2*Qcal_epsilon[U](A*t)"
+  },
+  "initial_margins": {
+    "positive_r": {
+      "numerator": 2,
+      "denominator": 9
+    },
+    "positive_r_squared": {
+      "numerator": 4,
+      "denominator": 81
+    },
+    "positive_qcal_zero": {
+      "numerator": 268,
+      "denominator": 27
+    },
+    "positive_margin_formula": "Qcal_epsilon(v)-theta*r(v)^2=4*(201-theta)/81-4*epsilon/27",
+    "negative_r": {
+      "numerator": -2,
+      "denominator": 9
+    },
+    "negative_r_positive_part_squared": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "negative_qcal_zero": {
+      "numerator": 268,
+      "denominator": 27
+    },
+    "negative_margin_formula": "Qcal_epsilon(-v)=268/27+4*epsilon/27"
+  },
+  "local_continuity": {
+    "sufficient_initial_regularity": "v_in_H^5(T^3)_divergence_free",
+    "solution_class": "unique_H^5_strong_solutions",
+    "uniform_solution_space": "bounded_in_C([0,c];H^5(T^3))",
+    "convergence_topology": "C([0,c];H^3(T^3))",
+    "common_rescaled_interval_exists": true,
+    "denominator_stays_positive": true,
+    "pressure_map_is_continuous": true,
+    "observable_map": "(epsilon,U)->(r(U),Qcal_epsilon(U))_is_jointly_continuous",
+    "horizon_kind": "existential_not_numerically_certified",
+    "input_status": "standard_local_Euler_NS_wellposedness_and_inviscid_limit",
+    "quantitative_rate_required": false
+  },
+  "no_go": {
+    "candidate_integral_bound": "integral_I_Qcal_nu<=theta*integral_I_r_+^2+C0*nu^2*lambda1^2*abs(I)",
+    "positive_branch_quantifiers": "for_every_theta<201_exists_c_theta,delta_theta,epsilon_theta>0_then_for_every_nu,lambda1>0_and_finite_C0>=0_exists_A0_for_every_A>=A0",
+    "positive_branch_conclusion": "on_I_A=[0,c_theta/A]_r>=A/9_and_Qcal_nu-theta*r_+^2>=delta_theta*A^2",
+    "negative_branch_quantifiers": "exists_c_minus,q_minus,epsilon_minus>0_then_for_every_finite_theta_and_nu,lambda1>0_and_finite_C0>=0_exists_A0_for_every_A>=A0",
+    "negative_branch_conclusion": "on_I_A=[0,c_minus/A]_r<=-A/9_so_r_+=0_and_Qcal_nu>=q_minus*A^2",
+    "pointwise_entire_turnover_window_failure": true,
+    "unweighted_integral_failure": true,
+    "leading_integral_order": "positive_margin_is_order_A",
+    "additive_allowance_order": "C0*nu^2*lambda1^2*abs(I_A)_is_order_A^-1",
+    "result_status": "proven_from_exact_covariance_and_standard_local_analytic_input"
+  },
+  "truth_boundary": {
+    "exact_amplitude_time_covariance_certified": true,
+    "source_initial_margins_certified": true,
+    "standard_local_analytic_input_explicit": true,
+    "true_three_dimensional_periodic_trajectory": true,
+    "unweighted_turnover_window_bound_refuted": true,
+    "arbitrary_time_weight_refuted": false,
+    "order_a_endpoint_or_storage_corrector_refuted": false,
+    "fixed_physical_horizon_average_refuted": false,
+    "every_trajectory_dependent_pressure_mechanism_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "TURNOVER_WINDOW_UNWEIGHTED_PRESSURE_RICCATI_NO_GO_ONLY"
+  },
+  "schema_version": "pressure-riccati-turnover-window-no-go-v1",
+  "mathematical_sha256": "e41ebb884755c0ec46fb77ad093ac4724df5a529b9f53d9d74152b28a2995b61"
+}

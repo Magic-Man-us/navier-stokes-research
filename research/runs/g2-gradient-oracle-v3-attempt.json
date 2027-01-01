@@ -1,0 +1,50 @@
+{
+  "schema_version": "g2-gradient-oracle-attempt-v3",
+  "run_id": "g2-gradient-oracle-v3",
+  "checkpoint_artifact_directory": "research/runs/g2-gradient-oracle-v3",
+  "started_at": "2026-09-03T04:23:31.608866Z",
+  "process": {
+    "working_directory": "/tmp/ns-g2-gate8a-impl",
+    "python_executable": "/tmp/ns-g2-gate8a-impl/.venv/bin/python3",
+    "original_argv": [
+      "/tmp/ns-g2-gate8a-impl/.venv/bin/python3",
+      "-m",
+      "ns_persistence.experiments.g2_gradient_oracle",
+      "--output-directory",
+      "research/runs/g2-gradient-oracle-v3"
+    ],
+    "process_argv": [
+      "/tmp/ns-g2-gate8a-impl/src/ns_persistence/experiments/g2_gradient_oracle.py",
+      "--output-directory",
+      "research/runs/g2-gradient-oracle-v3"
+    ],
+    "uv_executable": "/usr/local/bin/uv",
+    "uv_run_recursion_depth": "1"
+  },
+  "environment": [
+    {
+      "name": "OPENBLAS_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "OMP_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "MKL_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "NUMEXPR_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "value": "1"
+    },
+    {
+      "name": "PYTHONPYCACHEPREFIX",
+      "value": "/tmp/ns-persistence-g2-gate8a-v3-pycache"
+    }
+  ]
+}

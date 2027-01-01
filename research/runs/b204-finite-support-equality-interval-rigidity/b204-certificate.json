@@ -1,0 +1,230 @@
+{
+  "schema_version": "b204-finite-support-equality-interval-rigidity-v1",
+  "verdict": "EXACT_FINITE_SUPPORT_EQUALITY_INTERVAL_RIGIDITY_ONLY",
+  "mathematics": {
+    "setting": {
+      "equation": "u_t+nu*L*u=N_with_L=-Delta_and_N=P(u_cross_curl_u)",
+      "domain": "smooth_mean_zero_periodic_divergence_free_NSE_on_a_nonempty_open_time_interval",
+      "viscosity": "nu>0",
+      "pairing": "physical_L2_pairing_with_Fourier_Parseval_factor_c_T>0",
+      "moments": "H=inner(u,u)/2_E=inner(u,Lu)/2_D=inner(Lu,Lu)_S=inner(Lu,N)",
+      "centered_objects": "x=D/(2E)_lambda=E/H_alpha=S/(2E)_n=N-alpha*u_m=Lu-x*u",
+      "equality_hypothesis": "n=2nu*m_at_every_time_in_the_open_interval",
+      "nonzero_branch": "mean_zero_and_u_nonzero_imply_H>0_and_E>0"
+    },
+    "equality_reduction": {
+      "euler_energy_orthogonality": "inner(u,N)=0",
+      "alpha_identity": "alpha=2nu*(x-lambda)",
+      "nonlinear_reduction": "N=2nu*(L-lambda)*u",
+      "evolution_reduction": "u_t=nu*(L-2lambda)*u",
+      "mode_equation": "d_u_k/dt=nu*(mu_k-2lambda)*u_k",
+      "support_consequence": "every_Fourier_zero_stays_zero_and_every_nonzero_mode_keeps_its_complex_direction"
+    },
+    "reverse_heat": {
+      "base_time": "t0_is_any_time_in_the_equality_interval_tau=t-t0_v=u(t0)",
+      "reverse_heat_field": "w(tau)=exp(nu*L*tau)*v",
+      "quadratic_moments": "A=inner(w,w)_B=inner(w,Lw)_A0=inner(v,v)",
+      "common_factor": "gamma=A0/A",
+      "representation": "u(t)=(A0/A(tau))*exp(nu*L*tau)*v",
+      "spectral_centroid": "lambda=B/A",
+      "differential_check": "A_prime=2nu*B_and_gamma_prime/gamma=-2nu*lambda",
+      "support_is_fixed": true
+    },
+    "full_convolution": {
+      "fourier_series": "v=sum_k_v_k_exp(i*kappa_k*x)_mu_k=abs(kappa_k)^2_a_r=c_T*sum_(mu_k=r)_abs(v_k)^2",
+      "ordered_bilinear_term": "B_k(v_p,v_q)=P_k(v_p_cross_(i*kappa_q_cross_v_q))",
+      "exact_field_identity": "N(w)=(2nu/A0)*(A*Lw-B*w)",
+      "rate_identity": "sum_(p+q=k,mu_p+mu_q=sigma)_B_k(v_p,v_q)=(2nu/A0)*v_k*sum_(r:mu_k+2r=sigma)_(mu_k-r)*a_r",
+      "absent_outputs": "the_same_rate_identity_holds_when_v_k=0_and_then_every_right_side_rate_is_zero",
+      "no_galerkin_truncation": true,
+      "infinite_support_justification": "the_open_interval_reverse_heat_representation_gives_a_positive_exponential_spectral_moment_and_ratewise_uniqueness_on_smaller_subintervals"
+    },
+    "finite_support_rigidity": {
+      "shell_extrema": "m=min_occupied_mu_M=max_occupied_mu_and_mean_zero_implies_m>0",
+      "lowest_output": "choose_k0_with_mu_k0=m_and_v_k0_nonzero",
+      "forbidden_rate": "sigma_star=m+2M",
+      "left_side_ceiling": "every_occupied_input_pair_has_mu_p+mu_q<=2M<m+2M_so_the_left_coefficient_is_zero",
+      "right_side_coefficient": "the_right_coefficient_is_(2nu/A0)*(m-M)*a_M*v_k0_and_is_nonzero_if_m<M",
+      "contradiction": "finite_support_and_m<M_contradicts_the_exact_full_convolution_identity",
+      "conclusion": "finite_support_equality_interval_implies_one_Stokes_shell_and_equality_then_forces_N=0",
+      "trajectory": "u(t)=exp(-nu*M*(t-t0))*u(t0)",
+      "arbitrary_single_shell_fields_have_zero_nonlinearity": false
+    },
+    "equality_algebra_witness": {
+      "interpretation": "rational_two_shell_pointwise_witness_for_reduction_and_reverse_heat_derivatives_not_an_NSE_equality_interval",
+      "low_shell": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "high_shell": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "low_shell_squared_norm": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "high_shell_squared_norm": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "kinetic_energy": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "enstrophy": {
+        "numerator": 6,
+        "denominator": 1
+      },
+      "dissipation": {
+        "numerator": 36,
+        "denominator": 1
+      },
+      "viscosity": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "lambda_value": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "x": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "alpha": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "stretching": {
+        "numerator": 12,
+        "denominator": 1
+      },
+      "energy_pairing_with_nonlinearity": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "low_nonlinearity_multiplier": {
+        "numerator": -1,
+        "denominator": 1
+      },
+      "high_nonlinearity_multiplier": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "low_centered_multiplier": {
+        "numerator": -2,
+        "denominator": 1
+      },
+      "high_centered_multiplier": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "low_m_multiplier": {
+        "numerator": -2,
+        "denominator": 1
+      },
+      "high_m_multiplier": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "a0": {
+        "numerator": 6,
+        "denominator": 1
+      },
+      "b0": {
+        "numerator": 12,
+        "denominator": 1
+      },
+      "a_prime_at_zero": {
+        "numerator": 12,
+        "denominator": 1
+      },
+      "gamma_prime_at_zero": {
+        "numerator": -2,
+        "denominator": 1
+      },
+      "low_mode_time_rate": {
+        "numerator": -3,
+        "denominator": 2
+      },
+      "high_mode_time_rate": {
+        "numerator": 0,
+        "denominator": 1
+      }
+    },
+    "forbidden_rate_witness": {
+      "interpretation": "rational_shell_rate_witness_for_the_maximal_shell_contradiction_not_an_NSE_state",
+      "minimum_shell": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "maximum_shell": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "forbidden_rate": {
+        "numerator": 9,
+        "denominator": 1
+      },
+      "maximum_input_pair_rate": {
+        "numerator": 8,
+        "denominator": 1
+      },
+      "strict_rate_gap": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "minimum_shell_mass": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "maximum_shell_mass": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "total_mass": {
+        "numerator": 5,
+        "denominator": 1
+      },
+      "viscosity": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "right_coefficient_multiplier": {
+        "numerator": -6,
+        "denominator": 5
+      },
+      "lowest_output_coefficient_is_nonzero": true,
+      "left_coefficient_is_zero": true
+    },
+    "infinite_support_helicity": {
+      "shell_helicity": "h_r=c_T*sum_(mu_k=r)_Re(conj(v_k)_dot_(i*kappa_k_cross_v_k))",
+      "euler_helicity_orthogonality": "inner(curl_u,N)=0",
+      "exponential_constraint": "sum_r_r*h_r*exp(2nu*r*tau)=lambda(tau)*sum_r_h_r*exp(2nu*r*tau)",
+      "ratio_identity": "G=sum_r_h_r*exp(2nu*r*tau)_satisfies_(G/A)_prime=0",
+      "shellwise_conclusion": "there_is_a_real_constant_c_such_that_h_r=c*a_r_on_every_occupied_shell",
+      "helical_sector_form": "a_r_plus-a_r_minus=(c/sqrt(r))*(a_r_plus+a_r_minus)",
+      "zero_total_helicity": "if_total_helicity_is_zero_then_every_occupied_shell_has_zero_net_helicity",
+      "blocker": "infinite_support_has_no_maximal_shell_and_high_nearly_opposite_modes_can_feed_a_fixed_low_output_at_each_rate_so_exponential_tail_regularity_alone_does_not_close_high_high_to_low_cancellations",
+      "next_gate": "solve_or_exclude_the_full_exponent_resolved_high_high_to_low_coefficient_ladder_with_the_shellwise_helicity_constraints"
+    },
+    "truth": {
+      "exact_equality_reduction_certified": true,
+      "exact_reverse_heat_representation_certified": true,
+      "full_ordered_convolution_identity_certified": true,
+      "absent_output_identity_certified": true,
+      "finite_support_rigidity_certified": true,
+      "equality_forces_single_shell_plus_zero_nonlinearity": true,
+      "arbitrary_single_shell_zero_nonlinearity_certified": false,
+      "infinite_support_shellwise_helicity_constraint_certified": true,
+      "infinite_support_rigidity_certified": false,
+      "uniform_residual_gap_certified": false,
+      "continuation_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "7e30039db9219e6f13eea8500f2fa1dbc1c9b0c7cba5a1010eb3f57808f98356"
+}

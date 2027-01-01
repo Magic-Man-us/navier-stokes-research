@@ -1,0 +1,14 @@
+{
+  "schema_version": "b167-resource-manifest-v1",
+  "resources": [
+    {
+      "path": "/tmp/b167_rho12_hessian.npy",
+      "bytes": 1623132416,
+      "sha256": "3a320c6d755ece03246647abfdbad7a97c41b719fd2d2acce1080274ce7aebaf",
+      "tracked": false,
+      "reproducible_scratch_only": true,
+      "required_for_portable_evidence_validation": false,
+      "builder": "b167-rho12-dense-hessian.py.txt"
+    }
+  ]
+}

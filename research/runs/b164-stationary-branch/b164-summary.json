@@ -1,0 +1,35 @@
+{
+  "schema_version": "b164-stationary-branch-preflight-v1",
+  "scope": "floating_numerical_reconnaissance_no_proof",
+  "recommendation": "STOP",
+  "stop_reason": "coarse_B5_tail_Neumann_factor_exceeds_one",
+  "certificate_proved": false,
+  "normalized_invariants": {
+    "kinetic_energy": 1.0,
+    "enstrophy_E": 1.194789277745559,
+    "stretching_S": 0.04283604627554611,
+    "dissipation_D": 3.332925830910634,
+    "log_theta": -15.63377881003268,
+    "theta": 1.6230658178686665e-7
+  },
+  "complete_E_star_residual_trend": [
+    {"active_bandwidth": 1, "complete_residual": 3.394997953281811},
+    {"active_bandwidth": 2, "complete_residual": 0.6389711377771883},
+    {"active_bandwidth": 3, "complete_residual": 0.07836373692239479},
+    {"active_bandwidth": 4, "complete_residual": 0.008275848435533521}
+  ],
+  "tail_gate": {
+    "formula": "q_c(K)=4*D*M_v/(3*S*K^2)",
+    "sampled_multiplier_M_v": 0.498493,
+    "multiplier_source": "rounded_observational_N64_sample_not_rigorous_constant",
+    "q_values_rigorous": false,
+    "values": [
+      {"cutoff_K": 5, "q_c": 2.068588291945582},
+      {"cutoff_K": 8, "q_c": 0.808042301541243},
+      {"cutoff_K": 9, "q_c": 0.6384531765264143}
+    ],
+    "rigorous_inflation_applied": false,
+    "signed_collar_computed": false
+  },
+  "next_route": "rigorous_signed_B5_B8_collar_or_larger_low_cutoff_before_certificate"
+}

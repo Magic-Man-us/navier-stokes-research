@@ -1,0 +1,37 @@
+{
+  "schema_version": "b208-shear-kernel-rigidity-summary-v2",
+  "verdict": "EXACT_SHEAR_KERNEL_QUADRATIC_AND_CUBIC_TAYLOR_OBSTRUCTION_ONLY",
+  "mathematical_sha256": "b1860a38e0192dc91d55c051b602296b93d9b1ce21f65e32333f6b01da1bc998",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/shear_kernel_rigidity.py",
+      "sha256": "e80b0af066b9c39e7180a49e9a8da0c17b4eb34ba1885ba180edc0e78754caca"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b208-shear-kernel-rigidity.md",
+      "sha256": "0b009aa3b9f58a27784d53990ad5d5b7d1057e591ffc0a75ae413519092ad439"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b208-shear-kernel-rigidity.md",
+      "sha256": "73643aecd1948ff773003765e42d3013463df53fb1ed6e04b582f9c362a74311"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b208-shear-kernel-rigidity/README.md",
+      "sha256": "957e22660938edb9da17d8b0faa2966c14565095979848d74256d7c58a4b3b65"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b208-shear-kernel-rigidity/b208-certificate.json",
+      "sha256": "a67c7a93ede319ccf498d47bf561afe8ba8f8aec75ab0a03d1f17368d5cc56bb"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b208_shear_kernel_rigidity.py",
+      "sha256": "55d000642544cae47f5e8d26076e04bb19189d55b176217415ebcd128ebe23df"
+    }
+  ]
+}

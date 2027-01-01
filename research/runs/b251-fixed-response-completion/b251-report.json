@@ -1,0 +1,137 @@
+{
+  "schema_version": "b251-fixed-response-completion-v1",
+  "verdict": "FIXED_RESPONSE_COMPLETION_AND_EXACT_SOURCE_CERTIFIED",
+  "payload": {
+    "dependencies": {
+      "b233_source_sha256": "558e1b69d5a25b4df6e1ed99d33c9a9ed313ef5d9d4d26ae54c64ea1d65eae1e",
+      "b234_source_sha256": "65becf1463a54ab27080e75ab26fedaf5f1dc4a0794ccd5d1adbfbec231c90b0",
+      "b242_source_sha256": "888bd8a602608ea0172f6116c59d45741e82031160c521e6e2a7152ebafd7db4",
+      "b242_report_sha256": "ea5558cb0ce9e56ae7fde6ebf0460b02fefbc2ad218d9bfd6c74392a3bb04ee7",
+      "b245_source_sha256": "cf244c85f9b105012c836b3c292aa1f311aa80c67479f75919c4c8e3ab89ea85",
+      "b247_source_sha256": "4221cb0cd4f93159cdc49682e481e92fe75d7721a0a2d12b4e58acdbb679fe17",
+      "b249_source_sha256": "028ec5822816872bd7bc8c043972b931e213ac08f22e58da69be320cb4057d8f",
+      "b250_source_sha256": "3ee1d64a9cd3aaf1c9b5c3d6a9a1921a1c0707f08f7556d1d4c1309012095b93",
+      "b249_archive_sha256": "cd70fe32b4c502ef2d0e1c75cd283c7f8ce9dfc70c4eeb80f609c01341c97688",
+      "b250_report_sha256": "4199cd56bb3247333b1b09afa875eeb8921df0ee13ce555143223ff0d11a71ef",
+      "proof_sha256": "6b257ac55cc25a626180d19f60f520dd5e1fb1d38ca8378e24439380aa1e36e7"
+    },
+    "theorem": {
+      "normal_operator": "H=beta^2*I+T_star*T",
+      "arbitrary_response": "g=V*X_for_any_frozen_X",
+      "square_identity": "f_star*H^-1*f-f_star*g-g_star*f+g_star*H*g=(H^-1/2*f-H^1/2*g)_star*(H^-1/2*f-H^1/2*g)",
+      "lower_matrix": "L_X=beta*(D_P+C_star*X+X_star*C-beta^2*Y_star*D_Q*Y-(A_q*Y)_star*D_Q^-1*(A_q*Y))",
+      "solve_required_for_validity": false,
+      "trial_injectivity_required_for_validity": false,
+      "directed_positive_L_X_implies_current_adjoint_invertible": true
+    },
+    "response": {
+      "path": "research/runs/b251-fixed-response-completion/b251-response.npy",
+      "shape": [
+        153,
+        8
+      ],
+      "dtype": "<c16",
+      "file_sha256": "0896af337bd5b1251b9f9f6b7394673414a95fccf21a097f7237345dd5d82118",
+      "raw_c_order_sha256": "af7efa26648f357edce8ccbac96d2962fd9ef971d1807b1d0b9322b1eff20abc",
+      "entries_interpreted_as_exact_gaussian_dyadics": true,
+      "selected_by_single_thread_binary_head_solve": true,
+      "solve_used_only_for_discovery": true,
+      "nondirected_spectral_norm": 13.799369631565202,
+      "nondirected_inverse_completion_final_difference": 7.081618253081004e-22,
+      "nondirected_inverse_lower_minimum": 1.3245012774003493e-10,
+      "nondirected_completion_lower_minimum": 1.3245012774018703e-10
+    },
+    "source_cross": {
+      "definition": "C_J=U_star*K_J",
+      "sign_convention": "K_J=positive_i_times_multiplier_times_binary_profile",
+      "dimensions": [
+        153,
+        8
+      ],
+      "denominator": 6,
+      "profile_exponent": -141,
+      "trial_minimum_exponent_lower": -62,
+      "trial_minimum_exponent_upper": -22,
+      "real_numerator_maximum_bits": 201,
+      "imaginary_numerator_maximum_bits": 203,
+      "source_incidences": 49152,
+      "nonzero_source_incidences": 49128,
+      "unique_archive_rows": 9216,
+      "profile_coefficient_count": 3081,
+      "profile_vertical_shift_lower": -513,
+      "profile_vertical_shift_upper": 513,
+      "integer_width_bytes": 64,
+      "profile_fixed_sha256": "b5a21311355095064261d7d7d7beb61870456d25d7c7c45d89efb25d931f08bd",
+      "canonical_sha256": "398c6229079a697809788985421c78d79bc97dde33185499b0c4264fb2723fe1",
+      "exact_linear_completion_sha256": "05c9eb00c4c3fced73dd603e0a70783e3edad194e711a48eb9e6343d8c9bb048",
+      "reconstructed_nondirected_norm": 13.804608751439313,
+      "maximum_difference_from_b249_blas": 3.8243920066937856e-14,
+      "independent_reconstruction_returned_go": true
+    },
+    "b249_correction": {
+      "coefficient_window": 768,
+      "first_moment_common_denominator": 1000000000000000000000000000000,
+      "first_moment_numerators": [
+        2906759737854785,
+        147020328462,
+        2902274994273088
+      ],
+      "correct_shift_divisors": [
+        1,
+        2,
+        3
+      ],
+      "erroneous_shift_divisors": [
+        1,
+        2,
+        30
+      ],
+      "correct_aggregate_numerator": 1452846842291267,
+      "correct_aggregate_denominator": 375000000000000000000000000000,
+      "erroneous_aggregate_numerator": 5631704527177723,
+      "erroneous_aggregate_denominator": 1875000000000000000000000000000,
+      "corrected_nondirected_action_error": 8.4980912135e-8,
+      "corrected_nondirected_metric_error": 1.7191862569e-7,
+      "corrected_fixed_response_allowance": 3.4701763554824944e-13,
+      "b249_exact_archive_affected": false,
+      "b250_exact_coercivity_affected": false,
+      "b252_must_recompute_directed_bridge": true
+    },
+    "pilot": {
+      "arithmetic": "longdouble_center_radius_fft_with_b242_root_intervals_and_bounded_blas_reductions",
+      "proof_evidence": false,
+      "response_maximum_radius": 1.965798e-11,
+      "raw_action_maximum_radius": 1.046762e-9,
+      "action_gram_maximum_entry_radius": 1.407605e-9,
+      "action_gram_maximum_radius_row_sum": 8.35091e-9,
+      "diffusion_gram_maximum_radius_row_sum": 21.73702,
+      "action_final_scale_contribution": 8.35091e-17,
+      "diffusion_final_scale_contribution": 2.173702e-23,
+      "final_center_minimum": 1.3245012774007055e-10,
+      "wall_seconds": 113.1,
+      "maximum_resident_kib": 9107148,
+      "process_swaps": 0,
+      "full_action_complex_entries": 106185366,
+      "fixed_response_action_complex_entries": 5552176,
+      "action_entry_reduction_factor": 19.125
+    },
+    "truth": {
+      "completion_lower_theorem_proved": true,
+      "inverse_removed_from_promotion_gate": true,
+      "exact_binary_head_source_cross_proved": true,
+      "response_witness_frozen_as_exact_dyadics": true,
+      "directed_action_pilot_used_as_proof": false,
+      "finite_head_action_gram_directed": false,
+      "analytic_profile_bridge_directed_for_fixed_response": false,
+      "final_eight_by_eight_matrix_positive": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "1c3aecd5b47a03a5f490e04541bde862040ba0304bb6712841b4e7546ce9bbac"
+}

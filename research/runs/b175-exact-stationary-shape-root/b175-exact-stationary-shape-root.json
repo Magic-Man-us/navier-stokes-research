@@ -1,0 +1,454 @@
+{
+  "schema_version": "b175-exact-stationary-shape-root-v1",
+  "source": {
+    "dependencies": [
+      {
+        "role": "b168_python_source",
+        "path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+        "sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815"
+      },
+      {
+        "role": "b168_certificate",
+        "path": "research/runs/b168-directed-tail/b168-directed-tail-multiplier.json",
+        "sha256": "435f5672483dcd7c137bdcb84d755cb92cc0ea8dba402b5cc6fad128f73bb3f7"
+      },
+      {
+        "role": "b168_summary",
+        "path": "research/runs/b168-directed-tail/b168-summary.json",
+        "sha256": "e037d8f80f26aec92f653fd873d9a6278d67b84ff9be58dff7ec936db94fb90e"
+      },
+      {
+        "role": "b169_python_source",
+        "path": "src/ns_persistence/certification/forced_stationary_regularity.py",
+        "sha256": "60d4e7f903ded8b4e876a8c2b74f4b21e10e3de3f657ae93c329efeee22a3cf2"
+      },
+      {
+        "role": "b169_certificate",
+        "path": "research/runs/b169-forced-regularity/b169-forced-regularity-certificate.json",
+        "sha256": "4dc1c6235855c7997a881968d13ddb09ae0f5396e3d1c76003f758442d17246b"
+      },
+      {
+        "role": "b169_proof",
+        "path": "proofs/b169-forced-stationary-shape-regularity.md",
+        "sha256": "8e3a2a772a6278fbf41dfa69e8432f51a7a7fd4d540fe27fba7fac936cbca214"
+      },
+      {
+        "role": "b170_python_source",
+        "path": "src/ns_persistence/certification/stationary_center_bridge.py",
+        "sha256": "dbfd19a0c9a043609e7d22e3f90d8f2ab130163ed7f439b0409723024738e6b6"
+      },
+      {
+        "role": "b170_certificate",
+        "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+        "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+      },
+      {
+        "role": "b170_summary",
+        "path": "research/runs/b170-canonical-center/b170-summary.json",
+        "sha256": "51bcae41757fca29ea64b94ff4cd972fd72f6945e3040307c7fcc2f8bdfe28a8"
+      },
+      {
+        "role": "b171_python_source",
+        "path": "src/ns_persistence/certification/stationary_restricted_residual.py",
+        "sha256": "9141e44a228c8ac8aaae3b3195813fda4d3925d958ba8962aa57ce0d2ca552bb"
+      },
+      {
+        "role": "b171_certificate",
+        "path": "research/runs/b171-exact-restricted-residual/b171-exact-restricted-residual-certificate.json",
+        "sha256": "621827cbc393ffaf1e08d642a791236ce074e29560fd22457a5c6a8afd0f1391"
+      },
+      {
+        "role": "b171_summary",
+        "path": "research/runs/b171-exact-restricted-residual/b171-summary.json",
+        "sha256": "87a1c7068b7ae5a8b994e489cb8fc03d033831d18b57dc3e609e3698a85ad669"
+      },
+      {
+        "role": "b172_python_source",
+        "path": "src/ns_persistence/certification/stationary_low_block.py",
+        "sha256": "ef668240294471e326d0c90b863b07459f18eee60f249c8545609ce40eb2cae4"
+      },
+      {
+        "role": "b172_cpp_verifier",
+        "path": "research/runs/b172-exact-low-block/b172-direct-low-block.cpp",
+        "sha256": "b29f775fb77157674782cadc3c7206b2956f8399b98c02dd1940fe2df6bb550a"
+      },
+      {
+        "role": "b172_certificate",
+        "path": "research/runs/b172-exact-low-block/b172-exact-low-block-coercivity.json",
+        "sha256": "ffdd4a71f83ce854ab0ce4b321bcd7d690ff6c7c6a110e7743a19d55c2a99251"
+      },
+      {
+        "role": "b172_summary",
+        "path": "research/runs/b172-exact-low-block/b172-summary.json",
+        "sha256": "4456a7d9cad37a2d2bd3a14bcec06c0fea17ace9d4220fe5c728505d926c89ed"
+      },
+      {
+        "role": "b173_python_source",
+        "path": "src/ns_persistence/certification/stationary_low_collar.py",
+        "sha256": "c4a04c6dc76fbe4617873bc1347bd8fe6cea8b058518c8bf58c4052aeafc97f6"
+      },
+      {
+        "role": "b173_cpp_verifier",
+        "path": "research/runs/b173-exact-low-collar/b173-direct-low-collar.cpp",
+        "sha256": "f19cb05e08a1cb13ba320de32631da2680296c79cd1f68a2eb05ccbaaab732a1"
+      },
+      {
+        "role": "b173_certificate",
+        "path": "research/runs/b173-exact-low-collar/b173-exact-low-collar-cross.json",
+        "sha256": "959d52554707877f38be3c29e6345bb7322fa0f7d98e5af36cef1f54530fd04d"
+      },
+      {
+        "role": "b173_summary",
+        "path": "research/runs/b173-exact-low-collar/b173-summary.json",
+        "sha256": "25fb61f334cda40363a5b04b3213024b6b0ae8c02d47be69f21cb1259b2ac8f8"
+      },
+      {
+        "role": "b174_python_source",
+        "path": "src/ns_persistence/certification/stationary_tail_coercivity.py",
+        "sha256": "a6baa3abb509fc0850180b0a6b61c4558e4f14e14c67d021f74dc13971eb7a50"
+      },
+      {
+        "role": "b174_certificate",
+        "path": "research/runs/b174-exact-tail-coercivity/b174-exact-tail-coercivity.json",
+        "sha256": "d6e4fa060bb8d0657f7e09cf665e3f5fcf09513fca590fd7b43657e3366ca405"
+      },
+      {
+        "role": "b174_summary",
+        "path": "research/runs/b174-exact-tail-coercivity/b174-summary.json",
+        "sha256": "98866419ab9eb64b9929c80e30eedb0ebb0252795dfb53223e8b3667433563d4"
+      }
+    ],
+    "every_dependency_hash_approved": true,
+    "dependencies_revalidated_from_frozen_bytes": true
+  },
+  "spaces": {
+    "torus": "T3=(R/(2*pi*Z))^3",
+    "field_class": "real_mean_zero_divergence_free",
+    "x_space": "X=dot_H2",
+    "x_norm": "||h||_X^2=(h,Lambda*h)_E",
+    "coordinate_formula": "x_(k,j)=sqrt(2)*|k|^2*p_(k,j)",
+    "b_map": "B:X->R4=four_fixed_X_coordinate_evaluations",
+    "k_space": "K=ker(B)_in_X",
+    "k_dual": "K*=continuous_dual_of_K_with_X_norm",
+    "residual_map": "F(h)=DlogTheta(v32+h)|K_in_K*",
+    "hessian_map": "DF(h)=D2logTheta(v32+h)|K:K->K*",
+    "fixed_rows": [
+      {
+        "mode": [
+          0,
+          0,
+          1
+        ],
+        "component": 0,
+        "rho12_index": 0,
+        "rho32_index": 0
+      },
+      {
+        "mode": [
+          0,
+          1,
+          0
+        ],
+        "component": 2,
+        "rho12_index": 90,
+        "rho32_index": 250
+      },
+      {
+        "mode": [
+          1,
+          0,
+          0
+        ],
+        "component": 1,
+        "rho12_index": 1745,
+        "rho32_index": 12817
+      },
+      {
+        "mode": [
+          1,
+          0,
+          0
+        ],
+        "component": 0,
+        "rho12_index": 1744,
+        "rho32_index": 12816
+      }
+    ],
+    "wrong_container_indices_forbidden": true
+  },
+  "schur": {
+    "block_matrix": "[[cL,-beta],[-beta,cT]]",
+    "quadratic_form": "cL*||l||X^2-2*beta*||l||X*||t||X+cT*||t||X^2",
+    "low_coercivity": {
+      "numerator": 19,
+      "denominator": 125
+    },
+    "cross_norm": {
+      "numerator": 3,
+      "denominator": 20
+    },
+    "tail_coercivity": {
+      "numerator": 11,
+      "denominator": 25
+    },
+    "determinant": {
+      "numerator": 2219,
+      "denominator": 50000
+    },
+    "eigenvalue_formula": "mu12=37/125-sqrt(10809)/500",
+    "radicand": {
+      "numerator": 10809,
+      "denominator": 62500
+    },
+    "trace_half": {
+      "numerator": 37,
+      "denominator": 125
+    },
+    "sqrt_numerator": 10809,
+    "sqrt_integer_upper": 104,
+    "rational_lower": {
+      "numerator": 11,
+      "denominator": 125
+    },
+    "rational_lower_proved": true
+  },
+  "transfer": {
+    "center_transfer": {
+      "numerator": 93,
+      "denominator": 20000
+    },
+    "transfer_statement": "||D2f(v32)-D2f(v12)||_(X->X*)<eta",
+    "subtraction_count": 1,
+    "center_coercivity": {
+      "numerator": 1667,
+      "denominator": 20000
+    },
+    "center_coercivity_formula": "c0=11/125-93/20000=1667/20000",
+    "center_coercivity_exceeds_one_twelfth": true
+  },
+  "d3": {
+    "cubic_constant": {
+      "numerator": 143,
+      "denominator": 500
+    },
+    "center_distance": {
+      "numerator": 381,
+      "denominator": 200000000000
+    },
+    "root_radius": {
+      "numerator": 3,
+      "denominator": 250000000000
+    },
+    "total_radius": {
+      "numerator": 1917,
+      "denominator": 1000000000000
+    },
+    "radius_identity": "R=epsilon+r0=1917/1000000000000",
+    "stable_stretching_loss": "Ccub*(3*D*R+3*sqrt(D)*R^2+R^3)",
+    "third_derivative_formula": "K3=4*(s3/S+3*s2*s1/S^2+2*s1^3/S^3)+3*(3*e+/e^2+2*e+^3/e^3)+3*(12*x+/D^2+16*x+^3/D^3)",
+    "operator_statement": "abs(D3f(u)[a,b,c])<=K3(R)*||a||X*||b||X*||c||X",
+    "hessian_lipschitz_statement": "||D2f(u)-D2f(v)||_(X->X*)<=K3(R)*||u-v||X",
+    "enstrophy_minus": {
+      "lower": {
+        "numerator": 580269854329169246097521391899090044314983680471083453470292970630445930643631780200576896287344774447,
+        "denominator": 485667223056432267729865476705879726660601709763034880312953102434726071301302124544000000000000000000
+      },
+      "upper": {
+        "numerator": 2389582000000000003674889,
+        "denominator": 2000000000000000000000000
+      }
+    },
+    "dissipation_minus": {
+      "lower": {
+        "numerator": 1618695340009282278763932671681462842408023113784916651859184900157848640168852902542845566510369690441,
+        "denominator": 485667223056432267729865476705879726660601709763034880312953102434726071301302124544000000000000000000
+      },
+      "upper": {
+        "numerator": 3332934000000000003674889,
+        "denominator": 1000000000000000000000000
+      }
+    },
+    "stretching_minus": {
+      "lower": {
+        "numerator": 325063101631804597891484490005190980571425818011508623436485561199395653055062706518311241654900534001224603924479234697,
+        "denominator": 7588550360256754183279148073529370729071901715047420004889892225542594864082845696000000000000000000000000000000000000000
+      },
+      "upper": {
+        "numerator": 42837,
+        "denominator": 1000000
+      }
+    },
+    "enstrophy_floor": {
+      "numerator": 597,
+      "denominator": 500
+    },
+    "dissipation_floor": {
+      "numerator": 833,
+      "denominator": 250
+    },
+    "stretching_floor": {
+      "numerator": 8567,
+      "denominator": 200000
+    },
+    "denominator_floors_proved": true,
+    "k3": {
+      "lower": {
+        "numerator": 1377441144408399237101585716189121657946523214180437943905983015716905540437245799060393383537901807504359275378473044625790857069416771371214837337414637696944747697713269850588958363958354580793777523992210717171955060262961391099242508289098444036550848320806263271830070512938511994209978032905858527404952416651989912112606748913321887165821683714747605452132618057115030150434753460966755361566710516780553065607648164280592201049818937075104955642918453974482269991439998042970030089044136752266837005985890908226886748785824287282300933374669638024466263912357049670687272968903369755960033585498645239232128103493407044961153827585399699630756260286559953201338599586066614528689548789,
+        "denominator": 564811193337627538586396249917709321054711975603322870287838284202389552306617400809011647932184385944258354715019214107742596858200987191901567317189697012532789570436423773076471783026500528156292372836303099974934658539327931020624281721115434151062405506694054887635808316811458595977283657527177941039037196205603970099063170684339919052143716196005732770658057735793109133399696233173953914775936747657274505995589591654850186283810217045765153506653206596136095134321617081470155031580341937628204477495201884413760104881954314785850569158097056756463853451656214276688374322760218870830342490429267020346212892561684794683586480476330209414404508745728000000000000000000000000000
+      },
+      "upper": {
+        "numerator": 5450059621568109660730144882200171965475477371532712661950468844034774795309058025101223854483974296502994426290014882637275517702101481162553470688380586174265465769519695264613802261130066037837505253153967272205441395454182287287268050461786361584078516644675063692626020711608594677094061808243577032544448039021013996424740898625865178823992913270747783536894967738504803597454668247466385174456539409187436076948376959275138443295552028560826190454254713749936293723531997356233654334671295046698283425660051561483461794198741548223439054218363380118006157202530117148410086020306712182899488027506519444776956260741521715810686983321972494126569021082599656228607583264191907499178638607867729029373036898203314980970681339690990271744197294302299421127407856127502661784187912678799402611198971714362652434824220124742826380382898534337713727151852851233907139355415520697151226130458219474981924763768539565252949318710901274320608130318534041798798692635176192698992449577263763710538189096097534932040617669820360878685142591907065960890883714797944030025116181992745207430091210513339654660447404219989928173909272535524533629536387758017275495504087149465302845218590824654583468611888885498046875,
+        "denominator": 2234601059364315067092475292357692089784244684308828473892515644644063210992762771199187203853124738333642897340033087942483419083164876947096944730558050419643201497714251208332922086846230417257003494664675280572969495894747186302002701165872792306660506983518329100341849776815304074803467312524854800109056334445798767543911631447312952982268639800442977813467282309700235526832451506974069537952544842265987340118062342207427454733007495445060444327702172896567938978144868141438930125521228844127814194630226272411524203742064625835831796729507156403598616356175629224513670340741929137436687042810098661697648028512599714286280125679091876424223593525663003749100951371025492576908895553980518580959271370910704239544656888885073913170446132047438546503606711525374110977710595477889895107145158213252917446549183350803421519293506720874628450524769350495948871422311157703724546266531781164799111123535322168179705994440767255809909441371129295279503128917002563467720857958193298500313083723299639583189168935409574811956706390152377305218739333325592586135505889349574476764084808359780002176239938906736865976821526264435087316053231910764846834106124303928901106682901966926757711087679832064
+      }
+    },
+    "k3_target": 2439000,
+    "k3_target_proved": true
+  },
+  "residual": {
+    "residual_space": "K*_with_X_dual_norm",
+    "b171_directed_upper": {
+      "numerator": 211038433797120537145682595514716266877225498188405526101479198629243797,
+      "denominator": 242833611528216133864932738352939863330300854881517440156476551217363035650651062272
+    },
+    "target": {
+      "numerator": 1,
+      "denominator": 1000000000000
+    },
+    "target_proved": true
+  },
+  "radii": {
+    "signed_linearization": "H0=-DF(0)=-D2f(v32)|K:K->K*_is_positive",
+    "signed_inverse": "DF(0)^-1=-H0^-1",
+    "newton_map": "T(h)=h-DF(0)^-1F(h)=h+H0^-1F(h)",
+    "inverse_theorem": "Lax-Milgram_on_K_gives_||H0^-1||_(K*->K)<=1/c0",
+    "inverse_bound": {
+      "numerator": 20000,
+      "denominator": 1667
+    },
+    "delta_target": {
+      "numerator": 1,
+      "denominator": 1000000000000
+    },
+    "k3_target": 2439000,
+    "y_target": {
+      "numerator": 1,
+      "denominator": 83350000000
+    },
+    "z2_target": {
+      "numerator": 48780000000,
+      "denominator": 1667
+    },
+    "polynomial": "p(r)=Y+(1/2)*Z2*r^2-r",
+    "dimensional_polynomial": "q(r)=(K3/2)*r^2-c0*r+delta",
+    "two_y_z2": {
+      "numerator": 9756,
+      "denominator": 13894445
+    },
+    "dimensional_discriminant": {
+      "numerator": 13884689,
+      "denominator": 2000000000
+    },
+    "normalized_discriminant": {
+      "numerator": 13884689,
+      "denominator": 13894445
+    },
+    "small_root_formula": "r_minus=2*delta/(c0+sqrt(c0^2-2*K3*delta))",
+    "root_lower": {
+      "numerator": 1,
+      "denominator": 83350000000
+    },
+    "root_upper": {
+      "numerator": 3,
+      "denominator": 250000000000
+    },
+    "lower_polynomial_value": {
+      "numerator": 2439,
+      "denominator": 13894445000000000000
+    },
+    "upper_polynomial_value": {
+      "numerator": -3049,
+      "denominator": 125000000000000000000
+    },
+    "root_bracket_proved": true,
+    "contraction_bound": {
+      "numerator": 7317,
+      "denominator": 20837500
+    },
+    "contraction_proved": true,
+    "fixed_slice_root_exists": true,
+    "fixed_slice_root_unique_in_ball": true,
+    "root_coercivity": {
+      "numerator": 20830183,
+      "denominator": 250000000
+    },
+    "fixed_slice_local_coercivity_proved": true
+  },
+  "ward": {
+    "raw_generators": "Gamma_raw(w)=(w,partial_1*w,partial_2*w,partial_3*w)",
+    "center_rank_statement": "sigma_min(B*Gamma_raw(v12))>1/2",
+    "center_sigma_lower": {
+      "numerator": 1,
+      "denominator": 2
+    },
+    "perturbation_statement": "||B*(Gamma_raw(w)-Gamma_raw(v12))||2<=sqrt(2)*||w-v12||X",
+    "total_radius": {
+      "numerator": 1917,
+      "denominator": 1000000000000
+    },
+    "sqrt_two_strict_upper": {
+      "numerator": 3,
+      "denominator": 2
+    },
+    "perturbation_upper": {
+      "numerator": 5751,
+      "denominator": 2000000000000
+    },
+    "remaining_sigma_lower": {
+      "numerator": 999999994249,
+      "denominator": 2000000000000
+    },
+    "actual_root_ward_matrix_invertible": true
+  },
+  "stationarity": {
+    "annihilator_identity": "ann(K)=ran(B_prime)_in_X*",
+    "b_surjective_from_x_star_orthonormal_rows": true,
+    "restricted_root_equation": "DlogTheta(w)|K=0",
+    "multiplier_representation": "DlogTheta(w)=B_prime*lambda_in_X*",
+    "fixed_rows_are_unit_modes": true,
+    "b_prime_lambda_x_star_norm": "||B_prime*lambda||X*=|lambda|2",
+    "b_prime_lambda_e_star_norm": "||B_prime*lambda||E*=|lambda|2",
+    "lambda_h2_bound": "|lambda|2<=4*C_S/abs(S)+3*sqrt(2*e)/e+6/sqrt(D)",
+    "ward_identity_used_in_lambda_bound": false,
+    "noncircular_bootstrap": "B169_H2_multiplier_bound_then_forced_H2_to_H3_before_translation_Ward",
+    "amplitude_euler_identity": "DlogTheta(w)[w]=0",
+    "translation_differentiability": "w_in_H3_implies_partial_j*w_in_H2",
+    "translation_ward_identities": "DlogTheta(w)[partial_j*w]=0_for_j=1,2,3",
+    "ward_multiplier_equation": "(B*Gamma_raw(w))^T*lambda=0",
+    "multiplier_eliminated": true,
+    "full_stationary_equation": "DlogTheta(w)=0_in_X*",
+    "proof_order": [
+      "restricted_root",
+      "annihilator_multiplier",
+      "noncircular_B169_bootstrap",
+      "amplitude_and_translation_Ward",
+      "actual_root_Ward_rank",
+      "multiplier_zero"
+    ]
+  },
+  "truth": {
+    "exact_stationary_shape_exists": true,
+    "fixed_slice_root_unique_in_certified_ball": true,
+    "fixed_slice_local_coercivity_certified": true,
+    "full_stationary_shape_equation_certified": true,
+    "ward_multiplier_elimination_certified": true,
+    "quotient_local_maximality_certified": false,
+    "global_maximality_certified": false,
+    "sharp_constant_certified": false,
+    "navier_stokes_stationary_solution_certified": false,
+    "navier_stokes_trajectory_theorem_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "ONE_EXACT_FULL_STATIONARY_SHAPE_ROOT"
+  },
+  "mathematical_sha256": "43fb042749017f833315b72e89af28150ba2bb8916047263378108d429a934c7"
+}

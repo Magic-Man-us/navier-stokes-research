@@ -1,0 +1,1038 @@
+from __future__ import annotations
+
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import resource
+import signal
+import struct
+import sys
+import time
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated, Literal, Self
+
+import numpy as np
+import scipy
+import scipy.fft as fft
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+type PositiveInteger = Annotated[int, Field(gt=0)]
+type NonnegativeInteger = Annotated[int, Field(ge=0)]
+type NonnegativeFloat = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+type PositiveFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
+type Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+type Mode = tuple[int, int, int]
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+PRIOR_CROSS_PATH = Path("/tmp/b88_phase1b_cross_preflight.py")
+SCRIPT_PATH = Path("/tmp/b88_phase1b_cross_preflight_v2.py")
+PROMOTED_PHASE1A_PATH = REPOSITORY_ROOT / "research/b88-transformed-fft-preflight.py.txt"
+EXPECTED_PRIOR_CROSS_DIGEST = "ba5a99d443cff909624545d7e0eb878e662047f7f77468387e4b8f369234081f"
+EXPECTED_PROMOTED_DIGEST = "d1350bfc9034fe68b408bdbadc2bc3588a6f7050ad65c4106315f48305f64889"
+EXPECTED_LAUNCH_SOURCE_DIGEST = "18cb6a487320955c73d16ecd0ba9608d283339e149360638afd768b6f01a0c3d"
+EXPECTED_EXACT_SOURCE_DIGEST = "a95aacb3357e51a0d394601410bee3224891af18b7b71b346b98878e24530346"
+HORIZONTAL_SIZE = 2_560
+VERTICAL_SIZE = 30
+HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE = 854
+VERTICAL_STRICT_CUTOFF_EXCLUSIVE = 10
+FFT_WORKERS = 32
+WALL_LIMIT_SECONDS = 30 * 60
+RSS_CAP_BYTES = 64 * 2**30
+BINARY64_RELATIVE_GATE = 2.0**-38
+MAXIMUM_MODE_RELATIVE_GATE = 2.0**-5
+PROJECTION_FORGERY_MINIMUM_RELATIVE_ERROR = 2.0**-10
+EXPECTED_U_SUPPORT = 44
+EXPECTED_P_SUPPORT = 40
+EXPECTED_S_SUPPORT = 4
+EXPECTED_FULL_NONLINEAR_SUPPORT = 622
+EXPECTED_RETAINED_FULL_SUPPORT = 574
+EXPECTED_PP_SUPPORT = 462
+EXPECTED_RETAINED_PP_SUPPORT = 414
+EXPECTED_CROSS_SUPPORT = 160
+EXPECTED_CROSS_BANDS = (-2, -1, 1, 2)
+SCHEMA_VERSION = "b88-phase1b-cross-preflight-v2"
+
+
+class TerminalStatus(StrEnum):
+    BUDGET_FAILURE = "BudgetFailure"
+    KERNEL_MISMATCH = "KernelMismatch"
+    KERNEL_PASS = "KernelPass"
+
+
+class BudgetFailure(RuntimeError):
+    pass
+
+
+class KernelMismatch(RuntimeError):
+    pass
+
+
+class FrozenModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+
+class ArrayBudgetLine(FrozenModel):
+    name: str
+    count: PositiveInteger
+    bytes_per_item: PositiveInteger
+    total_bytes: PositiveInteger
+
+    @model_validator(mode="after")
+    def reconstructs_total(self) -> Self:
+        if self.total_bytes != self.count * self.bytes_per_item:
+            raise ValueError("array budget line does not multiply exactly")
+        return self
+
+
+class ArrayBudgetLedger(FrozenModel):
+    horizontal_cells: PositiveInteger
+    full_cells: PositiveInteger
+    complex128_horizontal_scalar_bytes: PositiveInteger
+    float64_horizontal_scalar_bytes: PositiveInteger
+    complex128_full_scalar_bytes: PositiveInteger
+    float64_full_scalar_bytes: PositiveInteger
+    lines: tuple[ArrayBudgetLine, ...]
+    declared_peak_bytes: PositiveInteger
+    rss_cap_bytes: PositiveInteger
+    margin_bytes: PositiveInteger
+
+    @model_validator(mode="after")
+    def closes_under_cap(self) -> Self:
+        peak = sum(line.total_bytes for line in self.lines)
+        if peak != self.declared_peak_bytes:
+            raise ValueError("declared peak does not equal the budget line sum")
+        if self.margin_bytes != self.rss_cap_bytes - peak:
+            raise ValueError("budget margin is inconsistent")
+        if self.margin_bytes <= 0:
+            raise ValueError("declared peak exceeds the RSS cap")
+        return self
+
+
+class FrozenConfiguration(FrozenModel):
+    horizontal_size: Literal[2560]
+    vertical_size: Literal[30]
+    horizontal_strict_cutoff_exclusive: Literal[854]
+    vertical_strict_cutoff_exclusive: Literal[10]
+    strict_mask_rule: Literal["3*abs(a)<2560 and 3*abs(b)<2560 and 3*abs(m)<30"]
+    dtype: Literal["complex128/binary64"]
+    scipy_fft_workers: Annotated[int, Field(ge=1, le=32)]
+    wall_limit_seconds: Literal[1800]
+    rss_cap_bytes: Literal[68719476736]
+    floating_target: Literal["P x curl(S) + S x curl(P)"]
+    p_inverse_dimension: Literal[2]
+    s_inverse_dimension: Literal[1]
+    q_forward_dimension: Literal[3]
+    p_p_enters_floating_path: Literal[False]
+    expected_cross_support: Literal[160]
+    fft_forward_evaluations: Literal[3]
+    exact_reference_evaluations: Literal[3]
+
+
+class SourceLedger(FrozenModel):
+    prior_cross_digest: Digest
+    promoted_phase1a_digest: Digest
+    launch_source_digest: Digest
+    exact_source_digest: Digest
+    script_digest: Digest
+
+
+class DirectCrossIntegrity(FrozenModel):
+    u_support: Literal[44]
+    p_support: Literal[40]
+    s_support: Literal[4]
+    full_nonlinear_support: Literal[622]
+    retained_full_support: Literal[574]
+    pp_support: Literal[462]
+    retained_pp_control_support: Literal[414]
+    cross_support: Literal[160]
+    retained_cross_support: Literal[160]
+    cross_vertical_bands: tuple[Literal[-2], Literal[-1], Literal[1], Literal[2]]
+    full_nonzero_vertical_equals_cross: Literal[True]
+    shear_self_interaction_zero: Literal[True]
+    p_only_vertical_zero: Literal[True]
+    s_only_horizontal_zero: Literal[True]
+    s_only_first_velocity_component: Literal[True]
+    p_p_absent_from_floating_path: Literal[True]
+    cross_inside_strict_mask: Literal[True]
+    u_digest: Digest
+    p_digest: Digest
+    s_digest: Digest
+    pp_digest: Digest
+    cross_digest: Digest
+    retained_cross_digest: Digest
+
+
+class RawCandidateMetrics(FrozenModel):
+    reference_l2: PositiveFloat
+    fft_exact_support_l2: PositiveFloat
+    full_target_output_l2: PositiveFloat
+    exact_support_error_l2: NonnegativeFloat
+    full_target_error_l2: NonnegativeFloat
+    global_relative_l2_error: NonnegativeFloat
+    maximum_mode_error: NonnegativeFloat
+    maximum_mode_error_to_reference_max: NonnegativeFloat
+    maximum_mode_relative_error: NonnegativeFloat
+    reference_maximum_mode_norm: PositiveFloat
+    reference_minimum_mode_norm: PositiveFloat
+    exact_zero_complement_maximum_norm: NonnegativeFloat
+    exact_zero_complement_modes_above_gate: NonnegativeInteger
+    exact_zero_complement_bitwise_nonzero: NonnegativeInteger
+    p_inverse_maximum_imaginary: NonnegativeFloat
+    p_curl_inverse_maximum_imaginary: NonnegativeFloat
+    s_inverse_maximum_imaginary: NonnegativeFloat
+    s_derivative_inverse_maximum_imaginary: NonnegativeFloat
+    output_mean_pre_zero_norm: NonnegativeFloat
+    output_mean_pre_zero_to_reference_max: NonnegativeFloat
+    output_maximum_hermitian_error: NonnegativeFloat
+    output_maximum_divergence: NonnegativeFloat
+    output_divergence_relative: NonnegativeFloat
+    maximum_retained_physical_wave_norm: PositiveFloat
+    physical_projection_forgery_relative_error: PositiveFloat
+    binary64_relative_gate: PositiveFloat
+    fft_cross_digest: Digest
+    exact_zero_complement_digest: Digest
+    physical_projection_forgery_digest: Digest
+
+
+class GatedCandidateMetrics(RawCandidateMetrics):
+    @model_validator(mode="after")
+    def gates_close(self) -> Self:
+        gate = self.binary64_relative_gate
+        if self.global_relative_l2_error > gate:
+            raise ValueError("cross global L2 error exceeds the binary64 gate")
+        if self.maximum_mode_error_to_reference_max > gate:
+            raise ValueError("a cross mode exceeds the reference-scaled binary64 gate")
+        if self.maximum_mode_relative_error > MAXIMUM_MODE_RELATIVE_GATE:
+            raise ValueError("a cross mode exceeds the per-mode relative gate")
+        if self.exact_zero_complement_maximum_norm / self.reference_maximum_mode_norm > gate:
+            raise ValueError("an exact-zero complement mode exceeds the binary64 gate")
+        if self.exact_zero_complement_modes_above_gate != 0:
+            raise ValueError("exact-zero complement modes exceed the binary64 gate")
+        if self.output_mean_pre_zero_to_reference_max > gate:
+            raise ValueError("the output mean residue exceeds the binary64 gate")
+        if self.output_maximum_hermitian_error / self.reference_maximum_mode_norm > gate:
+            raise ValueError("output Hermitian error exceeds the binary64 gate")
+        if self.output_divergence_relative > gate:
+            raise ValueError("output divergence exceeds the binary64 gate")
+        if (
+            self.physical_projection_forgery_relative_error
+            <= PROJECTION_FORGERY_MINIMUM_RELATIVE_ERROR
+        ):
+            raise ValueError("the transformed-coordinate projector forgery was not detected")
+        return self
+
+
+class ResourceLedger(FrozenModel):
+    wall_seconds: NonnegativeFloat
+    maximum_rss_kib: PositiveInteger
+    memory_available_before_bytes: PositiveInteger
+    process_swap_before_kib: NonnegativeInteger
+    process_swap_final_kib: NonnegativeInteger
+    fft_workers: Literal[32]
+
+
+class KernelPassRecord(FrozenModel):
+    schema_version: Literal["b88-phase1b-cross-preflight-v2"]
+    status: Literal[TerminalStatus.KERNEL_PASS]
+    configuration: FrozenConfiguration
+    budget: ArrayBudgetLedger
+    inherited_integrity: object
+    direct_integrity: DirectCrossIntegrity
+    raw_metrics: RawCandidateMetrics
+    gated_metrics: GatedCandidateMetrics
+    sources: SourceLedger
+    resources: ResourceLedger
+
+    @model_validator(mode="after")
+    def resource_gates_close(self) -> Self:
+        if self.resources.maximum_rss_kib * 1_024 > self.configuration.rss_cap_bytes:
+            raise ValueError("actual maximum RSS exceeds the frozen cap")
+        if self.resources.wall_seconds > self.configuration.wall_limit_seconds:
+            raise ValueError("actual wall time exceeds the frozen cap")
+        if self.resources.process_swap_before_kib != 0:
+            raise ValueError("the process had swap before allocation")
+        if self.resources.process_swap_final_kib != 0:
+            raise ValueError("the process used swap")
+        return self
+
+
+class FailureRecord(FrozenModel):
+    schema_version: Literal["b88-phase1b-cross-preflight-v2"]
+    status: Literal[TerminalStatus.BUDGET_FAILURE, TerminalStatus.KERNEL_MISMATCH]
+    reason: str
+    configuration: FrozenConfiguration
+    budget: ArrayBudgetLedger
+    sources: SourceLedger
+    raw_metrics: RawCandidateMetrics | None
+    resources: ResourceLedger
+
+
+def emit(stage: str, **values: object) -> None:
+    sys.stdout.write(json.dumps({"stage": stage, **values}, sort_keys=True) + "\n")
+    sys.stdout.flush()
+
+
+def sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_prior_cross() -> object:
+    observed = sha256_path(PRIOR_CROSS_PATH)
+    if observed != EXPECTED_PRIOR_CROSS_DIGEST:
+        raise KernelMismatch(f"prior cross script digest changed: observed {observed}")
+    loader = importlib.machinery.SourceFileLoader(
+        "b88_phase1b_cross_v1_locked_for_v2", str(PRIOR_CROSS_PATH)
+    )
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    if spec is None:
+        raise KernelMismatch("could not create a loader spec for the prior cross script")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[loader.name] = module
+    loader.exec_module(module)
+    return module
+
+
+def configure_promoted(promoted: object) -> None:
+    promoted.SCRIPT_PATH = SCRIPT_PATH
+    promoted.HORIZONTAL_SIZE = HORIZONTAL_SIZE
+    promoted.VERTICAL_SIZE = VERTICAL_SIZE
+    promoted.HORIZONTAL_STRICT_CUTOFF = HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE
+    promoted.VERTICAL_STRICT_CUTOFF = VERTICAL_STRICT_CUTOFF_EXCLUSIVE
+    promoted.EXPECTED_LAUNCH_SUPPORT = EXPECTED_U_SUPPORT
+    promoted.EXPECTED_LAUNCH_EXTENTS = (754, 754, 2)
+    promoted.EXPECTED_EXACT_NONLINEAR_SUPPORT = EXPECTED_FULL_NONLINEAR_SUPPORT
+    promoted.EXPECTED_RETAINED_NONLINEAR_SUPPORT = EXPECTED_RETAINED_FULL_SUPPORT
+    promoted.FFT_WORKERS = FFT_WORKERS
+    promoted.WALL_LIMIT_SECONDS = WALL_LIMIT_SECONDS
+    promoted.RSS_CAP_BYTES = RSS_CAP_BYTES
+
+
+def array_budget() -> ArrayBudgetLedger:
+    horizontal_cells = HORIZONTAL_SIZE * HORIZONTAL_SIZE
+    full_cells = horizontal_cells * VERTICAL_SIZE
+    complex_horizontal = horizontal_cells * np.dtype(np.complex128).itemsize
+    float_horizontal = horizontal_cells * np.dtype(np.float64).itemsize
+    complex_full = full_cells * np.dtype(np.complex128).itemsize
+    float_full = full_cells * np.dtype(np.float64).itemsize
+    lines = (
+        ArrayBudgetLine(
+            name="P spectrum, three 2D complex128 components",
+            count=3,
+            bytes_per_item=complex_horizontal,
+            total_bytes=3 * complex_horizontal,
+        ),
+        ArrayBudgetLine(
+            name="P physical velocity, three 2D float64 components",
+            count=3,
+            bytes_per_item=float_horizontal,
+            total_bytes=3 * float_horizontal,
+        ),
+        ArrayBudgetLine(
+            name="P physical curl, three 2D float64 components",
+            count=3,
+            bytes_per_item=float_horizontal,
+            total_bytes=3 * float_horizontal,
+        ),
+        ArrayBudgetLine(
+            name="2D complex arithmetic and transform scratch",
+            count=3,
+            bytes_per_item=complex_horizontal,
+            total_bytes=3 * complex_horizontal,
+        ),
+        ArrayBudgetLine(
+            name="one physical Q component",
+            count=1,
+            bytes_per_item=float_full,
+            total_bytes=float_full,
+        ),
+        ArrayBudgetLine(
+            name="raw Q spectrum, three complex128 components",
+            count=3,
+            bytes_per_item=complex_full,
+            total_bytes=3 * complex_full,
+        ),
+        ArrayBudgetLine(
+            name="3D complex FFT result",
+            count=1,
+            bytes_per_item=complex_full,
+            total_bytes=complex_full,
+        ),
+        ArrayBudgetLine(
+            name="projection complex scratch",
+            count=2,
+            bytes_per_item=complex_horizontal,
+            total_bytes=2 * complex_horizontal,
+        ),
+        ArrayBudgetLine(
+            name="real horizontal mask, wave, and complement scratch",
+            count=4,
+            bytes_per_item=float_horizontal,
+            total_bytes=4 * float_horizontal,
+        ),
+        ArrayBudgetLine(
+            name="SciPy FFT worker and transpose reserve",
+            count=1,
+            bytes_per_item=16 * 2**30,
+            total_bytes=16 * 2**30,
+        ),
+        ArrayBudgetLine(
+            name="Python, exact fields, models, and allocator reserve",
+            count=1,
+            bytes_per_item=2 * 2**30,
+            total_bytes=2 * 2**30,
+        ),
+    )
+    peak = sum(line.total_bytes for line in lines)
+    return ArrayBudgetLedger(
+        horizontal_cells=horizontal_cells,
+        full_cells=full_cells,
+        complex128_horizontal_scalar_bytes=complex_horizontal,
+        float64_horizontal_scalar_bytes=float_horizontal,
+        complex128_full_scalar_bytes=complex_full,
+        float64_full_scalar_bytes=float_full,
+        lines=lines,
+        declared_peak_bytes=peak,
+        rss_cap_bytes=RSS_CAP_BYTES,
+        margin_bytes=RSS_CAP_BYTES - peak,
+    )
+
+
+def memory_available_bytes() -> int:
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1]) * 1_024
+    raise BudgetFailure("MemAvailable was absent from /proc/meminfo")
+
+
+def maximum_rss_kib() -> int:
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+
+
+def process_swap_kib() -> int:
+    for line in Path("/proc/self/status").read_text().splitlines():
+        if line.startswith("VmSwap:"):
+            return int(line.split()[1])
+    raise BudgetFailure("VmSwap was absent from /proc/self/status")
+
+
+def source_ledger(promoted: object) -> SourceLedger:
+    ledger = SourceLedger(
+        prior_cross_digest=sha256_path(PRIOR_CROSS_PATH),
+        promoted_phase1a_digest=sha256_path(PROMOTED_PHASE1A_PATH),
+        launch_source_digest=sha256_path(promoted.SOURCE_LAUNCH_PATH),
+        exact_source_digest=sha256_path(promoted.SOURCE_EXACT_PATH),
+        script_digest=sha256_path(SCRIPT_PATH),
+    )
+    if ledger.prior_cross_digest != EXPECTED_PRIOR_CROSS_DIGEST:
+        raise KernelMismatch("prior cross script source lock failed")
+    if ledger.promoted_phase1a_digest != EXPECTED_PROMOTED_DIGEST:
+        raise KernelMismatch("promoted Phase 1A source lock failed")
+    if ledger.launch_source_digest != EXPECTED_LAUNCH_SOURCE_DIGEST:
+        raise KernelMismatch("launch source lock failed")
+    if ledger.exact_source_digest != EXPECTED_EXACT_SOURCE_DIGEST:
+        raise KernelMismatch("exact source lock failed")
+    return ledger
+
+
+def direct_integrity(
+    promoted: object,
+    u_field: object,
+    p_field: object,
+    s_field: object,
+    reference: object,
+    retained_reference: object,
+    cross: object,
+) -> DirectCrossIntegrity:
+    pp = {mode: value for mode, value in reference.items() if mode[2] == 0}
+    full_nonzero = {mode: value for mode, value in reference.items() if mode[2] != 0}
+    retained_pp = {
+        mode: value
+        for mode, value in pp.items()
+        if promoted.inside_strict_mask(promoted.transformed_mode(mode))
+    }
+    retained_cross = {
+        mode: value
+        for mode, value in cross.items()
+        if promoted.inside_strict_mask(promoted.transformed_mode(mode))
+    }
+    shear_self = promoted.exact._nonlinear(s_field)
+    bands = tuple(sorted({mode[2] for mode in cross}))
+    if len(u_field) != EXPECTED_U_SUPPORT:
+        raise KernelMismatch("U0 support changed")
+    if len(p_field) != EXPECTED_P_SUPPORT or len(s_field) != EXPECTED_S_SUPPORT:
+        raise KernelMismatch("P0/S0 split changed")
+    if len(reference) != EXPECTED_FULL_NONLINEAR_SUPPORT:
+        raise KernelMismatch("full exact nonlinear support changed")
+    if len(retained_reference) != EXPECTED_RETAINED_FULL_SUPPORT:
+        raise KernelMismatch("full retained support changed")
+    if len(pp) != EXPECTED_PP_SUPPORT or len(retained_pp) != EXPECTED_RETAINED_PP_SUPPORT:
+        raise KernelMismatch("P-P control support changed")
+    if len(cross) != EXPECTED_CROSS_SUPPORT or len(retained_cross) != EXPECTED_CROSS_SUPPORT:
+        raise KernelMismatch("not all 160 cross modes are retained")
+    if bands != EXPECTED_CROSS_BANDS:
+        raise KernelMismatch("cross vertical bands changed")
+    if full_nonzero != cross:
+        raise KernelMismatch("full nonzero-vertical exact field is not exactly Q")
+    if shear_self:
+        raise KernelMismatch("shear self-interaction is nonzero")
+    if any(mode[2] != 0 for mode in p_field):
+        raise KernelMismatch("P0 contains nonzero vertical wave number")
+    if any(mode[0] != 0 or mode[1] != 0 for mode in s_field):
+        raise KernelMismatch("S0 contains nonzero horizontal wave number")
+    if any(promoted.exact_vector_to_array(value)[1:].any() for value in s_field.values()):
+        raise KernelMismatch("S0 is not solely in the first velocity component")
+    return DirectCrossIntegrity(
+        u_support=len(u_field),
+        p_support=len(p_field),
+        s_support=len(s_field),
+        full_nonlinear_support=len(reference),
+        retained_full_support=len(retained_reference),
+        pp_support=len(pp),
+        retained_pp_control_support=len(retained_pp),
+        cross_support=len(cross),
+        retained_cross_support=len(retained_cross),
+        cross_vertical_bands=bands,
+        full_nonzero_vertical_equals_cross=True,
+        shear_self_interaction_zero=True,
+        p_only_vertical_zero=True,
+        s_only_horizontal_zero=True,
+        s_only_first_velocity_component=True,
+        p_p_absent_from_floating_path=True,
+        cross_inside_strict_mask=True,
+        u_digest=promoted.exact_field_digest(u_field, transform=True),
+        p_digest=promoted.exact_field_digest(p_field, transform=True),
+        s_digest=promoted.exact_field_digest(s_field, transform=True),
+        pp_digest=promoted.exact_field_digest(pp, transform=True),
+        cross_digest=promoted.exact_field_digest(cross, transform=True),
+        retained_cross_digest=promoted.exact_field_digest(retained_cross, transform=True),
+    )
+
+
+def inverse_real_checked(values: np.ndarray, stage: str) -> tuple[np.ndarray, float]:
+    transformed = fft.ifftn(values, norm="forward", workers=FFT_WORKERS, overwrite_x=False)
+    maximum_imaginary = float(np.max(np.abs(transformed.imag)))
+    maximum_real = float(np.max(np.abs(transformed.real)))
+    if maximum_imaginary > BINARY64_RELATIVE_GATE * max(1.0, maximum_real):
+        raise KernelMismatch(f"{stage} inverse is not Hermitian within the frozen gate")
+    return np.asarray(transformed.real, dtype=np.float64), maximum_imaginary
+
+
+def embed_p(promoted: object, p_field: object) -> np.ndarray:
+    spectrum = np.zeros((3, HORIZONTAL_SIZE, HORIZONTAL_SIZE), dtype=np.complex128)
+    occupied: set[tuple[int, int]] = set()
+    for physical, value in p_field.items():
+        transformed = promoted.transformed_mode(physical)
+        if transformed[2] != 0 or not promoted.inside_strict_mask(transformed):
+            raise KernelMismatch("P0 mode is outside the direct 2D strict mask")
+        index = transformed[0] % HORIZONTAL_SIZE, transformed[1] % HORIZONTAL_SIZE
+        if index in occupied:
+            raise KernelMismatch("P0 modes collide in the direct 2D embedding")
+        occupied.add(index)
+        spectrum[:, index[0], index[1]] = promoted.exact_vector_to_array(value)
+    return spectrum
+
+
+def embed_s(promoted: object, s_field: object) -> np.ndarray:
+    spectrum = np.zeros(VERTICAL_SIZE, dtype=np.complex128)
+    occupied: set[int] = set()
+    for physical, value in s_field.items():
+        transformed = promoted.transformed_mode(physical)
+        if transformed[0] != 0 or transformed[1] != 0:
+            raise KernelMismatch("S0 mode is outside the direct 1D vertical line")
+        if not promoted.inside_strict_mask(transformed):
+            raise KernelMismatch("S0 mode is outside the strict mask")
+        index = transformed[2] % VERTICAL_SIZE
+        if index in occupied:
+            raise KernelMismatch("S0 modes collide in the direct 1D embedding")
+        occupied.add(index)
+        vector = promoted.exact_vector_to_array(value)
+        if np.any(vector[1:] != 0.0):
+            raise KernelMismatch("S0 has a non-first velocity component")
+        spectrum[index] = vector[0]
+    return spectrum
+
+
+def direct_cross_once(
+    promoted: object,
+    p_field: object,
+    s_field: object,
+    transformed_cross: dict[Mode, object],
+) -> tuple[np.ndarray, dict[Mode, np.ndarray], tuple[float, float, float, float], float]:
+    emit("direct_allocation_begin", maximum_rss_kib=maximum_rss_kib())
+    p_hat = embed_p(promoted, p_field)
+    p_physical = np.empty((3, HORIZONTAL_SIZE, HORIZONTAL_SIZE), dtype=np.float64)
+    p_inverse_imaginary = 0.0
+    for component in range(3):
+        values, imaginary = inverse_real_checked(p_hat[component], f"P component {component}")
+        p_physical[component] = values
+        p_inverse_imaginary = max(p_inverse_imaginary, imaginary)
+        del values
+    emit("p_inverse_complete", maximum_rss_kib=maximum_rss_kib())
+
+    first_axis = promoted.signed_axis(HORIZONTAL_SIZE)
+    second_axis = promoted.signed_axis(HORIZONTAL_SIZE)
+    vertical_axis = promoted.signed_axis(VERTICAL_SIZE)
+    first_grid = first_axis[:, None]
+    second_grid = second_axis[None, :]
+    physical_x = -46 * first_grid + 9 * second_grid
+    physical_y = 9 * first_grid + 46 * second_grid
+    complex_scratch = np.empty((HORIZONTAL_SIZE, HORIZONTAL_SIZE), dtype=np.complex128)
+    complex_term = np.empty_like(complex_scratch)
+    p_curl = np.empty_like(p_physical)
+    curl_terms = (
+        (2, physical_y, None, None),
+        (None, None, 2, physical_x),
+        (1, physical_x, 0, physical_y),
+    )
+    p_curl_inverse_imaginary = 0.0
+    for component, (
+        positive_component,
+        positive_wave,
+        negative_component,
+        negative_wave,
+    ) in enumerate(curl_terms):
+        complex_scratch.fill(0.0)
+        if positive_component is not None and positive_wave is not None:
+            np.multiply(p_hat[positive_component], positive_wave, out=complex_scratch)
+        if negative_component is not None and negative_wave is not None:
+            np.multiply(p_hat[negative_component], negative_wave, out=complex_term)
+            np.subtract(complex_scratch, complex_term, out=complex_scratch)
+        np.multiply(complex_scratch, 1j, out=complex_scratch)
+        transformed, imaginary = inverse_real_checked(
+            complex_scratch, f"P curl component {component}"
+        )
+        p_curl[component] = transformed
+        p_curl_inverse_imaginary = max(p_curl_inverse_imaginary, imaginary)
+        del transformed
+    del p_hat, complex_scratch, complex_term
+    emit("p_curl_inverse_complete", maximum_rss_kib=maximum_rss_kib())
+
+    s_hat = embed_s(promoted, s_field)
+    s_physical, s_inverse_imaginary = inverse_real_checked(s_hat, "S component 0")
+    s_derivative_hat = 1j * vertical_axis * s_hat
+    s_derivative, s_derivative_inverse_imaginary = inverse_real_checked(
+        s_derivative_hat, "S vertical derivative"
+    )
+    del s_hat, s_derivative_hat
+    emit("s_inverse_complete", maximum_rss_kib=maximum_rss_kib())
+
+    raw = np.empty((3, HORIZONTAL_SIZE, HORIZONTAL_SIZE, VERTICAL_SIZE), dtype=np.complex128)
+    q_physical = np.empty((HORIZONTAL_SIZE, HORIZONTAL_SIZE, VERTICAL_SIZE), dtype=np.float64)
+    for component in range(3):
+        for vertical_index in range(VERTICAL_SIZE):
+            if component == 0:
+                np.multiply(
+                    p_physical[2],
+                    -s_derivative[vertical_index],
+                    out=q_physical[:, :, vertical_index],
+                )
+            elif component == 1:
+                np.multiply(
+                    p_curl[2], -s_physical[vertical_index], out=q_physical[:, :, vertical_index]
+                )
+            else:
+                np.multiply(
+                    p_physical[0],
+                    s_derivative[vertical_index],
+                    out=q_physical[:, :, vertical_index],
+                )
+                q_physical[:, :, vertical_index] += p_curl[1] * s_physical[vertical_index]
+        transformed = fft.fftn(
+            q_physical,
+            norm="forward",
+            workers=FFT_WORKERS,
+            overwrite_x=False,
+        )
+        raw[component] = transformed
+        del transformed
+        emit(
+            "direct_q_forward_component",
+            component=component,
+            maximum_rss_kib=maximum_rss_kib(),
+        )
+    del q_physical, p_physical, p_curl, s_physical, s_derivative
+
+    unprojected = {mode: raw[:, *promoted.grid_index(mode)].copy() for mode in transformed_cross}
+    mean_pre_zero = float(np.linalg.norm(raw[:, 0, 0, 0]))
+    horizontal_mask = (np.abs(first_grid) < HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE) & (
+        np.abs(second_grid) < HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE
+    )
+    base_squared_wave = physical_x**2 + physical_y**2
+    longitudinal = np.empty((HORIZONTAL_SIZE, HORIZONTAL_SIZE), dtype=np.complex128)
+    projection_term = np.empty_like(longitudinal)
+    for vertical_index, vertical_mode in enumerate(vertical_axis):
+        if abs(int(vertical_mode)) >= VERTICAL_STRICT_CUTOFF_EXCLUSIVE:
+            raw[:, :, :, vertical_index] = 0.0
+            continue
+        safe_squared_wave = base_squared_wave + int(vertical_mode) ** 2
+        safe_squared_wave[0, 0] = 1
+        np.multiply(raw[0, :, :, vertical_index], physical_x, out=longitudinal)
+        np.multiply(raw[1, :, :, vertical_index], physical_y, out=projection_term)
+        np.add(longitudinal, projection_term, out=longitudinal)
+        np.multiply(raw[2, :, :, vertical_index], int(vertical_mode), out=projection_term)
+        np.add(longitudinal, projection_term, out=longitudinal)
+        np.divide(longitudinal, safe_squared_wave, out=longitudinal)
+        for component, wave in enumerate((physical_x, physical_y, int(vertical_mode))):
+            np.multiply(longitudinal, wave, out=projection_term)
+            np.subtract(
+                raw[component, :, :, vertical_index],
+                projection_term,
+                out=raw[component, :, :, vertical_index],
+            )
+            np.multiply(
+                raw[component, :, :, vertical_index],
+                horizontal_mask,
+                out=raw[component, :, :, vertical_index],
+            )
+    raw[:, 0, 0, 0] = 0.0
+    del longitudinal, projection_term, base_squared_wave
+    emit("direct_physical_leray_complete", maximum_rss_kib=maximum_rss_kib())
+    inverse_metrics = (
+        p_inverse_imaginary,
+        p_curl_inverse_imaginary,
+        s_inverse_imaginary,
+        s_derivative_inverse_imaginary,
+    )
+    return raw, unprojected, inverse_metrics, mean_pre_zero
+
+
+def sample_digest(samples: dict[Mode, np.ndarray]) -> str:
+    digest = hashlib.sha256()
+    for mode in sorted(samples):
+        digest.update(struct.pack(">iii", *mode))
+        for value in samples[mode]:
+            digest.update(struct.pack(">dd", float(value.real), float(value.imag)))
+    return digest.hexdigest()
+
+
+def raw_candidate_metrics(
+    promoted: object,
+    output: np.ndarray,
+    unprojected: dict[Mode, np.ndarray],
+    transformed_cross: dict[Mode, object],
+    inverse_metrics: tuple[float, float, float, float],
+    mean_pre_zero: float,
+) -> RawCandidateMetrics:
+    reference_samples = {
+        mode: promoted.exact_vector_to_array(value) for mode, value in transformed_cross.items()
+    }
+    observed = {mode: output[:, *promoted.grid_index(mode)].copy() for mode in transformed_cross}
+    reference_norms = {
+        mode: float(np.linalg.norm(value)) for mode, value in reference_samples.items()
+    }
+    errors = {
+        mode: float(np.linalg.norm(observed[mode] - reference_samples[mode]))
+        for mode in transformed_cross
+    }
+    reference_l2 = sum(value**2 for value in reference_norms.values()) ** 0.5
+    fft_exact_l2 = sum(float(np.linalg.norm(value)) ** 2 for value in observed.values()) ** 0.5
+    exact_error_l2 = sum(value**2 for value in errors.values()) ** 0.5
+    reference_maximum = max(reference_norms.values())
+    gate_absolute = BINARY64_RELATIVE_GATE * reference_maximum
+
+    exact_indices_by_vertical: dict[int, list[tuple[int, int]]] = {}
+    for mode in transformed_cross:
+        index = promoted.grid_index(mode)
+        exact_indices_by_vertical.setdefault(index[2], []).append((index[0], index[1]))
+    extra_squared = 0.0
+    extra_maximum = 0.0
+    extra_above_gate = 0
+    extra_bitwise_nonzero = 0
+    for vertical_index in range(VERTICAL_SIZE):
+        norm_squared = np.zeros((HORIZONTAL_SIZE, HORIZONTAL_SIZE), dtype=np.float64)
+        for component in range(3):
+            values = output[component, :, :, vertical_index]
+            norm_squared += values.real**2 + values.imag**2
+        for first_index, second_index in exact_indices_by_vertical.get(vertical_index, []):
+            norm_squared[first_index, second_index] = 0.0
+        extra_squared += float(np.sum(norm_squared))
+        extra_maximum = max(extra_maximum, float(np.sqrt(np.max(norm_squared))))
+        extra_above_gate += int(np.count_nonzero(norm_squared > gate_absolute**2))
+        extra_bitwise_nonzero += int(np.count_nonzero(norm_squared > 0.0))
+    full_error_l2 = (exact_error_l2**2 + extra_squared) ** 0.5
+    full_output_l2 = (fft_exact_l2**2 + extra_squared) ** 0.5
+
+    forgery = {
+        mode: promoted.projected_with_transformed_wave(mode, unprojected[mode])
+        for mode in transformed_cross
+    }
+    forgery_error = (
+        sum(
+            float(np.linalg.norm(forgery[mode] - reference_samples[mode])) ** 2
+            for mode in transformed_cross
+        )
+        ** 0.5
+    )
+    output_hermitian = promoted.hermitian_maximum(output)
+    emit("direct_q_hermitian_scan_complete", maximum_rss_kib=maximum_rss_kib())
+    output_divergence = promoted.divergence_maximum(output)
+    emit("direct_q_divergence_scan_complete", maximum_rss_kib=maximum_rss_kib())
+    maximum_wave = float(
+        np.sqrt(
+            promoted.BASIS_SQUARED_LENGTH * (2 * (HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE - 1) ** 2)
+            + (VERTICAL_STRICT_CUTOFF_EXCLUSIVE - 1) ** 2
+        )
+    )
+    complement_digest = hashlib.sha256(
+        (
+            f"{extra_squared.hex()}|{extra_maximum.hex()}|{extra_above_gate}|"
+            f"{extra_bitwise_nonzero}|{output_hermitian.hex()}|{output_divergence.hex()}"
+        ).encode()
+    ).hexdigest()
+    return RawCandidateMetrics(
+        reference_l2=reference_l2,
+        fft_exact_support_l2=fft_exact_l2,
+        full_target_output_l2=full_output_l2,
+        exact_support_error_l2=exact_error_l2,
+        full_target_error_l2=full_error_l2,
+        global_relative_l2_error=full_error_l2 / reference_l2,
+        maximum_mode_error=max(errors.values()),
+        maximum_mode_error_to_reference_max=max(errors.values()) / reference_maximum,
+        maximum_mode_relative_error=max(
+            errors[mode] / reference_norms[mode] for mode in transformed_cross
+        ),
+        reference_maximum_mode_norm=reference_maximum,
+        reference_minimum_mode_norm=min(reference_norms.values()),
+        exact_zero_complement_maximum_norm=extra_maximum,
+        exact_zero_complement_modes_above_gate=extra_above_gate,
+        exact_zero_complement_bitwise_nonzero=extra_bitwise_nonzero,
+        p_inverse_maximum_imaginary=inverse_metrics[0],
+        p_curl_inverse_maximum_imaginary=inverse_metrics[1],
+        s_inverse_maximum_imaginary=inverse_metrics[2],
+        s_derivative_inverse_maximum_imaginary=inverse_metrics[3],
+        output_mean_pre_zero_norm=mean_pre_zero,
+        output_mean_pre_zero_to_reference_max=mean_pre_zero / reference_maximum,
+        output_maximum_hermitian_error=output_hermitian,
+        output_maximum_divergence=output_divergence,
+        output_divergence_relative=output_divergence / (maximum_wave * reference_maximum),
+        maximum_retained_physical_wave_norm=maximum_wave,
+        physical_projection_forgery_relative_error=forgery_error / reference_l2,
+        binary64_relative_gate=BINARY64_RELATIVE_GATE,
+        fft_cross_digest=sample_digest(observed),
+        exact_zero_complement_digest=complement_digest,
+        physical_projection_forgery_digest=sample_digest(forgery),
+    )
+
+
+def resources(started: float, memory_before: int, swap_before: int) -> ResourceLedger:
+    return ResourceLedger(
+        wall_seconds=time.monotonic() - started,
+        maximum_rss_kib=max(1, maximum_rss_kib()),
+        memory_available_before_bytes=memory_before,
+        process_swap_before_kib=swap_before,
+        process_swap_final_kib=process_swap_kib(),
+        fft_workers=FFT_WORKERS,
+    )
+
+
+def failure_record(
+    status: Literal[TerminalStatus.BUDGET_FAILURE, TerminalStatus.KERNEL_MISMATCH],
+    reason: str,
+    configuration: FrozenConfiguration,
+    budget: ArrayBudgetLedger,
+    sources: SourceLedger,
+    raw_metrics: RawCandidateMetrics | None,
+    started: float,
+    memory_before: int,
+    swap_before: int,
+) -> FailureRecord:
+    return FailureRecord(
+        schema_version=SCHEMA_VERSION,
+        status=status,
+        reason=reason,
+        configuration=configuration,
+        budget=budget,
+        sources=sources,
+        raw_metrics=raw_metrics,
+        resources=resources(started, memory_before, swap_before),
+    )
+
+
+def main() -> int:
+    started = time.monotonic()
+    raw_metrics: RawCandidateMetrics | None = None
+    configuration = FrozenConfiguration(
+        horizontal_size=HORIZONTAL_SIZE,
+        vertical_size=VERTICAL_SIZE,
+        horizontal_strict_cutoff_exclusive=HORIZONTAL_STRICT_CUTOFF_EXCLUSIVE,
+        vertical_strict_cutoff_exclusive=VERTICAL_STRICT_CUTOFF_EXCLUSIVE,
+        strict_mask_rule="3*abs(a)<2560 and 3*abs(b)<2560 and 3*abs(m)<30",
+        dtype="complex128/binary64",
+        scipy_fft_workers=FFT_WORKERS,
+        wall_limit_seconds=WALL_LIMIT_SECONDS,
+        rss_cap_bytes=RSS_CAP_BYTES,
+        floating_target="P x curl(S) + S x curl(P)",
+        p_inverse_dimension=2,
+        s_inverse_dimension=1,
+        q_forward_dimension=3,
+        p_p_enters_floating_path=False,
+        expected_cross_support=EXPECTED_CROSS_SUPPORT,
+        fft_forward_evaluations=3,
+        exact_reference_evaluations=3,
+    )
+    prior = load_prior_cross()
+    pp_v1 = prior.load_v1()
+    promoted = pp_v1.load_promoted_phase1a()
+    configure_promoted(promoted)
+    sources = source_ledger(promoted)
+    budget = array_budget()
+    memory_before = memory_available_bytes()
+    swap_before = process_swap_kib()
+    emit(
+        "preallocation_ledger",
+        declared_peak_bytes=budget.declared_peak_bytes,
+        rss_cap_bytes=budget.rss_cap_bytes,
+        margin_bytes=budget.margin_bytes,
+        memory_available_before_bytes=memory_before,
+        process_swap_before_kib=swap_before,
+        script_digest=sources.script_digest,
+        numpy_version=np.__version__,
+        scipy_version=scipy.__version__,
+    )
+    if budget.declared_peak_bytes > RSS_CAP_BYTES:
+        record = failure_record(
+            TerminalStatus.BUDGET_FAILURE,
+            "declared array peak exceeds the frozen RSS cap",
+            configuration,
+            budget,
+            sources,
+            raw_metrics,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    if memory_before < budget.declared_peak_bytes:
+        record = failure_record(
+            TerminalStatus.BUDGET_FAILURE,
+            "host MemAvailable is below the declared peak ledger",
+            configuration,
+            budget,
+            sources,
+            raw_metrics,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    if swap_before != 0:
+        record = failure_record(
+            TerminalStatus.BUDGET_FAILURE,
+            "the preflight process had nonzero VmSwap before allocation",
+            configuration,
+            budget,
+            sources,
+            raw_metrics,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    try:
+        promoted.set_resource_guards()
+        u_field = promoted.launch._composite(promoted.launch.AMPLITUDE)
+        p_field = {mode: value for mode, value in u_field.items() if mode[2] == 0}
+        s_field = {mode: value for mode, value in u_field.items() if mode[0] == 0 and mode[1] == 0}
+        reference = promoted.exact._nonlinear(u_field)
+        cross = promoted.exact._linearized_nonlinear(p_field, s_field)
+        retained_reference, inherited_integrity = promoted.exact_integrity(u_field, reference)
+        integrity = direct_integrity(
+            promoted,
+            u_field,
+            p_field,
+            s_field,
+            reference,
+            retained_reference,
+            cross,
+        )
+        transformed_cross = {
+            promoted.transformed_mode(mode): value for mode, value in cross.items()
+        }
+        emit(
+            "exact_reference_complete",
+            cross_support=len(cross),
+            retained_cross_support=integrity.retained_cross_support,
+            cross_digest=integrity.cross_digest,
+            maximum_rss_kib=maximum_rss_kib(),
+        )
+        output, unprojected, inverse_metrics, mean_pre_zero = direct_cross_once(
+            promoted, p_field, s_field, transformed_cross
+        )
+        raw_metrics = raw_candidate_metrics(
+            promoted,
+            output,
+            unprojected,
+            transformed_cross,
+            inverse_metrics,
+            mean_pre_zero,
+        )
+        del output
+        emit("raw_candidate_metrics", metrics=raw_metrics.model_dump(mode="json"))
+        gated_metrics = GatedCandidateMetrics.model_validate(raw_metrics.model_dump())
+        record = KernelPassRecord(
+            schema_version=SCHEMA_VERSION,
+            status=TerminalStatus.KERNEL_PASS,
+            configuration=configuration,
+            budget=budget,
+            inherited_integrity=inherited_integrity,
+            direct_integrity=integrity,
+            raw_metrics=raw_metrics,
+            gated_metrics=gated_metrics,
+            sources=sources,
+            resources=resources(started, memory_before, swap_before),
+        )
+    except (MemoryError, promoted.BudgetFailure, BudgetFailure) as error:
+        record = failure_record(
+            TerminalStatus.BUDGET_FAILURE,
+            str(error),
+            configuration,
+            budget,
+            sources,
+            raw_metrics,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    except (promoted.KernelMismatch, KernelMismatch, ValueError) as error:
+        record = failure_record(
+            TerminalStatus.KERNEL_MISMATCH,
+            str(error),
+            configuration,
+            budget,
+            sources,
+            raw_metrics,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 3
+    except (OSError, RuntimeError) as error:
+        record = failure_record(
+            TerminalStatus.BUDGET_FAILURE,
+            f"FFT or runtime resource failure: {error}",
+            configuration,
+            budget,
+            sources,
+            raw_metrics,
+            started,
+            memory_before,
+            swap_before,
+        )
+        emit("terminal", record=record.model_dump(mode="json"))
+        return 2
+    finally:
+        signal.alarm(0)
+    emit("terminal", record=record.model_dump(mode="json"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

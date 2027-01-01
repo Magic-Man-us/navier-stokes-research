@@ -1,0 +1,62 @@
+{
+  "schema_version": "b168-directed-tail-summary-v1",
+  "scope": "partial_exact_multiplier_component_only",
+  "artifacts": [
+    {
+      "path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+      "sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815"
+    },
+    {
+      "path": "research/b168-directed-tail-multiplier.md",
+      "sha256": "c8d926ca48d6a0e05a0772a0103103e725cd6d994b602e3c171855379d368868"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/README.md",
+      "sha256": "fcf55d67e80aeb37da440270eba0fe8bd79ba9717f846779a09d7fa85814392e"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-direct-scan.cpp",
+      "sha256": "01fd71f28cbae633e5d389e1289957c30f8c76a5df859e71f035c38119306353"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-directed-input.json",
+      "sha256": "a28dbb06cc237e3c0486f6a01626a6259c1cd473e65b04851992ce029e6e0c28"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-rho12-fixed-coefficients.txt",
+      "sha256": "8c6432c7f65742ea7688e19c1f098dc4b641e30566a79609280e076bb73f243c"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-root24-table.txt",
+      "sha256": "cfe1c7baaaa36814b107a9ebe5e2c37341cf3288c28d06b04f53d6b8d83611a5"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-directed-grid-scan.json",
+      "sha256": "72c9d1d6698d467c03578c30310685e4a1a384c0fcad72e5433c294ef7fae280"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-resource-measurements.json",
+      "sha256": "61bf0eb246a10991680b4fe5c23fc25efb042bbf627ca847bb555322530d393a"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-directed-tail-multiplier.json",
+      "sha256": "435f5672483dcd7c137bdcb84d755cb92cc0ea8dba402b5cc6fad128f73bb3f7"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-environment.json",
+      "sha256": "a40c9365782e977cb3e1e9a38e93aff6ea9a3242f0b9baeefa68cbe3165f6764"
+    }
+  ],
+  "multiplier_upper": "47638013/45200000",
+  "strict_target": "53803/50000",
+  "proof_boundary": {
+    "d_s_e_tail_coercivity_certified": false,
+    "low_block_coercivity_certified": false,
+    "low_collar_cross_bound_certified": false,
+    "stationary_existence_certified": false,
+    "ward_multiplier_elimination_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "PARTIAL_EXACT_MULTIPLIER_ONLY"
+  }
+}

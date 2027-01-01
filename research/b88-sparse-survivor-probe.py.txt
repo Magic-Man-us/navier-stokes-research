@@ -1,0 +1,170 @@
+from __future__ import annotations
+
+import logging
+import sys
+from collections import defaultdict
+from math import exp
+from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+
+import test_b56_attenuated_two_scale_launch as b56  # noqa: E402
+import test_finite_support_clean_edge_obstruction as exact  # noqa: E402
+
+type Mode = tuple[int, int, int]
+type ComplexVector = tuple[complex, complex, complex]
+type ComplexField = dict[Mode, ComplexVector]
+type PairRow = tuple[Mode, int, int, ComplexVector]
+
+LATTICE_NORM_SQUARED = 2_197
+TIMES = (1e-9, 3e-9, 1e-8, 3e-8, 1e-7, 3e-7, 1e-6)
+MASS_TARGETS = (0.9, 0.99, 0.999, 0.999999)
+
+
+def mode_squared(mode: Mode) -> int:
+    return sum(component * component for component in mode)
+
+
+def transformed_mode(mode: Mode) -> Mode:
+    k_x, k_y, k_z = mode
+    a_numerator = -46 * k_x + 9 * k_y
+    b_numerator = 9 * k_x + 46 * k_y
+    if a_numerator % LATTICE_NORM_SQUARED or b_numerator % LATTICE_NORM_SQUARED:
+        raise ValueError(f"mode outside transformed lattice: {mode}")
+    return (
+        a_numerator // LATTICE_NORM_SQUARED,
+        b_numerator // LATTICE_NORM_SQUARED,
+        k_z,
+    )
+
+
+def complex_vector(value: exact.ExactVector) -> ComplexVector:
+    return tuple(
+        complex(float(component[0]), float(component[1])) for component in value
+    )
+
+
+def scale_vector(value: ComplexVector, scalar: float) -> ComplexVector:
+    return tuple(scalar * component for component in value)
+
+
+def add_vector(left: ComplexVector, right: ComplexVector) -> ComplexVector:
+    return tuple(
+        left_component + right_component
+        for left_component, right_component in zip(left, right, strict=True)
+    )
+
+
+def etd_factor(output_rate: int, input_rate: int, time: float) -> float:
+    if output_rate == input_rate:
+        return time * exp(-output_rate * time)
+    return (exp(-input_rate * time) - exp(-output_rate * time)) / (
+        output_rate - input_rate
+    )
+
+
+def pair_ledger(planar: exact.ExactField) -> tuple[PairRow, ...]:
+    curl = exact._field_curl(planar)
+    rows: list[PairRow] = []
+    for left_mode, left_value in planar.items():
+        for right_mode, right_value in curl.items():
+            output_mode = exact._add_modes(left_mode, right_mode)
+            projected = exact._project_mode(
+                output_mode,
+                exact._vector_cross(left_value, right_value),
+            )
+            if projected == exact.ZERO_VECTOR:
+                continue
+            rows.append(
+                (
+                    output_mode,
+                    mode_squared(output_mode),
+                    mode_squared(left_mode) + mode_squared(right_mode),
+                    complex_vector(projected),
+                )
+            )
+    return tuple(rows)
+
+
+def first_duhamel(rows: tuple[PairRow, ...], time: float) -> ComplexField:
+    result: defaultdict[Mode, ComplexVector] = defaultdict(
+        lambda: (0j, 0j, 0j)
+    )
+    for mode, output_rate, input_rate, value in rows:
+        result[mode] = add_vector(
+            result[mode],
+            scale_vector(value, etd_factor(output_rate, input_rate, time)),
+        )
+    return {
+        mode: value
+        for mode, value in result.items()
+        if any(component != 0j for component in value)
+    }
+
+
+def h1_squared(mode: Mode, value: ComplexVector) -> float:
+    return mode_squared(mode) * sum(abs(component) ** 2 for component in value)
+
+
+def mass_counts(field: ComplexField) -> tuple[int, ...]:
+    contributions = sorted(
+        (h1_squared(mode, value) for mode, value in field.items()), reverse=True
+    )
+    total = sum(contributions)
+    if total == 0.0:
+        return tuple(0 for _ in MASS_TARGETS)
+    counts: list[int] = []
+    running = 0.0
+    target_index = 0
+    for count, contribution in enumerate(contributions, start=1):
+        running += contribution
+        while (
+            target_index < len(MASS_TARGETS)
+            and running >= MASS_TARGETS[target_index] * total
+        ):
+            counts.append(count)
+            target_index += 1
+    return tuple(counts)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    launch = b56._composite(b56.AMPLITUDE)
+    planar = {mode: value for mode, value in launch.items() if mode[2] == 0}
+    rows = pair_ledger(planar)
+    exact_nonlinear = exact._nonlinear(planar)
+    logging.info(
+        "planar=%d ordered_rows=%d exact_output=%d",
+        len(planar),
+        len(rows),
+        len(exact_nonlinear),
+    )
+    logging.info("targets=%s", MASS_TARGETS)
+    for time in TIMES:
+        field = first_duhamel(rows, time)
+        ranked = sorted(
+            field.items(),
+            key=lambda item: h1_squared(item[0], item[1]),
+            reverse=True,
+        )
+        total = sum(h1_squared(mode, value) for mode, value in ranked)
+        logging.info(
+            "time=%.1e support=%d H1sq=%.12e mass_counts=%s",
+            time,
+            len(field),
+            total,
+            mass_counts(field),
+        )
+        for mode, value in ranked[:8]:
+            logging.info(
+                "  transformed=%s physical=%s k2=%d fraction=%.12e",
+                transformed_mode(mode),
+                mode,
+                mode_squared(mode),
+                h1_squared(mode, value) / total,
+            )
+
+
+if __name__ == "__main__":
+    main()

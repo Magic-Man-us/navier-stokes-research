@@ -1,0 +1,608 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import resource
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ns_persistence.experiments.tangential_stationarity import (
+    _normalized_parameters,
+    _ray_invariants,
+    _translation_tangents,
+    _transverse_basis,
+    representative_cube_support,
+)
+from ns_persistence.models import SpectralRunConfig
+from ns_persistence.spectral import SpectralOperators
+
+
+SIDE_LENGTH = 2.0 * math.pi
+VOLUME = SIDE_LENGTH**3
+SQRT_VOLUME = math.sqrt(VOLUME)
+LOW_GRID = 32
+COMPLETE_GRID = 44
+LANCZOS_STEPS = 45
+LANCZOS_SEEDS = (16450, 16451, 16452)
+CG_TOLERANCE = 1.0e-10
+CG_MAXIMUM_ITERATIONS = 1200
+NEWTON_MAXIMUM_ITERATIONS = 7
+PARAMETERS_PATH = Path("/tmp/b164_b4_parameters.json")
+OUTPUT_PATH = Path("/tmp/b164_radial_newton_preflight.json")
+CORRECTED_PATH = Path("/tmp/b164_radial_corrected_parameters.json")
+
+
+def canonical(mode: tuple[int, int, int]) -> bool:
+    return next(component for component in mode if component != 0) > 0
+
+
+def radial_support() -> tuple[tuple[int, int, int], ...]:
+    return tuple(
+        mode
+        for mode in (
+            (first, second, third)
+            for first in range(-7, 8)
+            for second in range(-7, 8)
+            for third in range(-7, 8)
+            if (first, second, third) != (0, 0, 0)
+            and first * first + second * second + third * third < 64
+        )
+        if canonical(mode)
+    )
+
+
+LOW_SUPPORT = radial_support()
+LOW_WEIGHTS = np.repeat(
+    np.asarray(
+        [math.sqrt(2.0) * sum(component * component for component in mode) for mode in LOW_SUPPORT],
+        dtype=np.float64,
+    ),
+    4,
+)
+TRANSVERSE_BASES = tuple(_transverse_basis(mode) for mode in LOW_SUPPORT)
+
+
+def spectral(grid_size: int, active_bandwidth: int) -> SpectralOperators:
+    return SpectralOperators(
+        SpectralRunConfig(
+            grid_size=grid_size,
+            viscosity=1.0,
+            side_length=SIDE_LENGTH,
+            seed=1645,
+            active_bandwidth=active_bandwidth,
+            absolute_tolerance=1.0e-10,
+            relative_tolerance=1.0e-10,
+        )
+    )
+
+
+def cross(left: np.ndarray, right: np.ndarray) -> np.ndarray:
+    return np.stack(
+        (
+            left[1] * right[2] - left[2] * right[1],
+            left[2] * right[0] - left[0] * right[2],
+            left[0] * right[1] - left[1] * right[0],
+        )
+    )
+
+
+def mode_index(mode: tuple[int, int, int], grid_size: int) -> tuple[int, int, int]:
+    return tuple(component % grid_size for component in mode)  # type: ignore[return-value]
+
+
+def field_from_parameters(
+    operators: SpectralOperators,
+    support: tuple[tuple[int, int, int], ...],
+    bases: tuple[tuple[np.ndarray, ...], ...],
+    parameters: np.ndarray,
+    *,
+    normalize: bool,
+) -> np.ndarray:
+    values = _normalized_parameters(parameters) if normalize else parameters
+    field = np.zeros(operators.velocity_shape, dtype=np.complex128)
+    for mode_number, mode in enumerate(support):
+        offset = 4 * mode_number
+        first, second = bases[mode_number]
+        coefficient = (
+            complex(values[offset], values[offset + 1]) * first
+            + complex(values[offset + 2], values[offset + 3]) * second
+        ) / SQRT_VOLUME
+        index = mode_index(mode, operators.grid_size)
+        negative = tuple(-component for component in mode)
+        negative_index = mode_index(negative, operators.grid_size)
+        field[:, *index] = coefficient
+        field[:, *negative_index] = np.conjugate(coefficient)
+    return operators.project(field)
+
+
+def parameters_from_field(
+    operators: SpectralOperators,
+    support: tuple[tuple[int, int, int], ...],
+    bases: tuple[tuple[np.ndarray, ...], ...],
+    field: np.ndarray,
+) -> np.ndarray:
+    result = np.empty(4 * len(support), dtype=np.float64)
+    for mode_number, mode in enumerate(support):
+        first, second = bases[mode_number]
+        coefficient = field[:, *mode_index(mode, operators.grid_size)]
+        alpha = SQRT_VOLUME * np.vdot(first, coefficient)
+        beta = SQRT_VOLUME * np.vdot(second, coefficient)
+        offset = 4 * mode_number
+        result[offset : offset + 4] = alpha.real, alpha.imag, beta.real, beta.imag
+    return result
+
+
+def lambda_inverse(operators: SpectralOperators, field: np.ndarray) -> np.ndarray:
+    result = operators.project(field) / operators._safe_wave_number_squared
+    result[:, 0, 0, 0] = 0.0
+    return operators.project(result)
+
+
+def energy_pair(operators: SpectralOperators, left: np.ndarray, right: np.ndarray) -> float:
+    return operators.energy_inner_product(operators.curl_hat(left), operators.curl_hat(right))
+
+
+class RawShapeOperator:
+    def __init__(self, operators: SpectralOperators, parameters: np.ndarray) -> None:
+        self.operators = operators
+        self.parameters = _normalized_parameters(parameters)
+        self.velocity = field_from_parameters(
+            operators, LOW_SUPPORT, TRANSVERSE_BASES, self.parameters, normalize=False
+        )
+        self.omega = operators.curl_hat(self.velocity)
+        self.z = operators.wave_number_squared * self.velocity
+        self.velocity_physical = operators.inverse_real(self.velocity)
+        self.omega_physical = operators.inverse_real(self.omega)
+        self.z_physical = operators.inverse_real(self.z)
+        self.nonlinear = operators.nonlinear_hat(self.velocity)
+        z_cross_v = cross(self.z_physical, self.velocity_physical)
+        adjoint = operators.project(
+            operators.forward(cross(self.omega_physical, self.z_physical))
+            + operators.curl_hat(operators.forward(z_cross_v))
+        )
+        self.g_s = operators.project(self.nonlinear + lambda_inverse(operators, adjoint))
+        invariants = _ray_invariants(operators, self.velocity)
+        self.e = invariants.enstrophy_quadratic
+        self.s = invariants.stretching_cubic
+        self.d = invariants.dissipation_quadratic
+        self.log_theta = invariants.log_theta_maximum
+        self.g = operators.project(
+            4.0 * self.g_s / self.s
+            - 3.0 * self.velocity / self.e
+            - 6.0 * self.z / self.d
+        )
+
+    def x_star_coordinates(self, field: np.ndarray) -> np.ndarray:
+        return math.sqrt(2.0) * parameters_from_field(
+            self.operators, LOW_SUPPORT, TRANSVERSE_BASES, field
+        )
+
+    def residual_coordinates(self) -> np.ndarray:
+        return self.x_star_coordinates(self.g)
+
+    def hvp(self, vector_x: np.ndarray) -> np.ndarray:
+        direction_parameters = np.asarray(vector_x / LOW_WEIGHTS, dtype=np.float64)
+        h = field_from_parameters(
+            self.operators,
+            LOW_SUPPORT,
+            TRANSVERSE_BASES,
+            direction_parameters,
+            normalize=False,
+        )
+        curl_h = self.operators.curl_hat(h)
+        lambda_h = self.operators.wave_number_squared * h
+        h_physical = self.operators.inverse_real(h)
+        curl_h_physical = self.operators.inverse_real(curl_h)
+        lambda_h_physical = self.operators.inverse_real(lambda_h)
+        j_h = self.operators.project(
+            self.operators.forward(
+                cross(h_physical, self.omega_physical)
+                + cross(self.velocity_physical, curl_h_physical)
+            )
+        )
+        product_curl = (
+            cross(lambda_h_physical, self.velocity_physical)
+            + cross(self.z_physical, h_physical)
+        )
+        d_a = self.operators.project(
+            self.operators.forward(
+                cross(curl_h_physical, self.z_physical)
+                + cross(self.omega_physical, lambda_h_physical)
+            )
+            + self.operators.curl_hat(self.operators.forward(product_curl))
+        )
+        d_g_s = self.operators.project(j_h + lambda_inverse(self.operators, d_a))
+        de = energy_pair(self.operators, self.velocity, h)
+        ds = energy_pair(self.operators, self.g_s, h)
+        dd = 2.0 * energy_pair(self.operators, h, self.z)
+        d_g = self.operators.project(
+            4.0 * (d_g_s / self.s - self.g_s * ds / self.s**2)
+            - 3.0 * (h / self.e - self.velocity * de / self.e**2)
+            - 6.0 * (lambda_h / self.d - self.z * dd / self.d**2)
+        )
+        return self.x_star_coordinates(d_g)
+
+
+def embedded_b4_parameters() -> np.ndarray:
+    source = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    source_support = representative_cube_support(4)
+    offsets = {mode: 4 * index for index, mode in enumerate(LOW_SUPPORT)}
+    result = np.zeros(4 * len(LOW_SUPPORT), dtype=np.float64)
+    for index, mode in enumerate(source_support):
+        result[offsets[mode] : offsets[mode] + 4] = source[4 * index : 4 * index + 4]
+    return _normalized_parameters(result)
+
+
+def gauge_basis(parameters: np.ndarray) -> tuple[np.ndarray, ...]:
+    tangents = _translation_tangents(LOW_SUPPORT, parameters)
+    orthonormal: list[np.ndarray] = []
+    for gauge in (parameters, *tangents):
+        candidate = np.asarray(LOW_WEIGHTS * gauge, dtype=np.float64)
+        for previous in orthonormal:
+            candidate -= float(np.dot(candidate, previous)) * previous
+        norm = float(np.linalg.norm(candidate))
+        if norm > 64.0 * np.finfo(np.float64).eps:
+            orthonormal.append(candidate / norm)
+    return tuple(orthonormal)
+
+
+def project(vector: np.ndarray, gauges: tuple[np.ndarray, ...]) -> np.ndarray:
+    result = vector.copy()
+    for gauge in gauges:
+        result -= float(np.dot(result, gauge)) * gauge
+    return result
+
+
+def lanczos(
+    shape: RawShapeOperator,
+    gauges: tuple[np.ndarray, ...],
+    seed: int,
+) -> dict[str, object]:
+    rng = np.random.default_rng(seed)
+    vector = project(rng.standard_normal(len(shape.parameters)), gauges)
+    vector /= np.linalg.norm(vector)
+    basis: list[np.ndarray] = []
+    diagonal: list[float] = []
+    off_diagonal: list[float] = []
+    previous = np.zeros_like(vector)
+    previous_beta = 0.0
+    started = time.perf_counter()
+    symmetry_defect = 0.0
+    for index in range(LANCZOS_STEPS):
+        basis.append(vector.copy())
+        image = project(shape.hvp(project(vector, gauges)), gauges)
+        residual = image - previous_beta * previous
+        alpha = float(np.dot(vector, residual))
+        residual -= alpha * vector
+        for existing in basis:
+            residual -= float(np.dot(existing, residual)) * existing
+        beta = float(np.linalg.norm(residual))
+        diagonal.append(alpha)
+        if index < LANCZOS_STEPS - 1:
+            off_diagonal.append(beta)
+        if index > 0:
+            symmetry_defect = max(
+                symmetry_defect,
+                abs(float(np.dot(previous, image)) - previous_beta),
+            )
+        if beta <= 1.0e-13:
+            break
+        previous = vector
+        previous_beta = beta
+        vector = residual / beta
+    matrix = np.diag(np.asarray(diagonal, dtype=np.float64))
+    for index, beta in enumerate(off_diagonal[: len(diagonal) - 1]):
+        matrix[index, index + 1] = beta
+        matrix[index + 1, index] = beta
+    eigenvalues = np.linalg.eigvalsh(matrix)
+    return {
+        "seed": seed,
+        "steps": len(diagonal),
+        "minimum_ritz": float(eigenvalues[0]),
+        "maximum_ritz": float(eigenvalues[-1]),
+        "minimum_absolute_ritz": float(np.min(np.abs(eigenvalues))),
+        "condition_estimate": float(np.max(np.abs(eigenvalues)) / np.min(np.abs(eigenvalues))),
+        "symmetry_recurrence_defect": symmetry_defect,
+        "wall_seconds": time.perf_counter() - started,
+        "ritz_eigenvalues": [float(value) for value in eigenvalues],
+    }
+
+
+def conjugate_gradient(
+    shape: RawShapeOperator,
+    gauges: tuple[np.ndarray, ...],
+    right_hand_side: np.ndarray,
+) -> tuple[np.ndarray, dict[str, object]]:
+    def apply(vector: np.ndarray) -> np.ndarray:
+        return -project(shape.hvp(project(vector, gauges)), gauges)
+
+    solution = np.zeros_like(right_hand_side)
+    residual = project(right_hand_side, gauges)
+    initial_norm = float(np.linalg.norm(residual))
+    direction = residual.copy()
+    residual_squared = float(np.dot(residual, residual))
+    history: list[dict[str, float]] = [{"iteration": 0.0, "relative_residual": 1.0}]
+    started = time.perf_counter()
+    termination = "iteration_budget"
+    for iteration in range(1, CG_MAXIMUM_ITERATIONS + 1):
+        image = apply(direction)
+        curvature = float(np.dot(direction, image))
+        if curvature <= 0.0:
+            termination = "nonpositive_curvature"
+            break
+        step = residual_squared / curvature
+        solution += step * direction
+        residual -= step * image
+        new_squared = float(np.dot(residual, residual))
+        relative = math.sqrt(new_squared) / initial_norm
+        if iteration <= 5 or iteration % 10 == 0 or relative <= CG_TOLERANCE:
+            history.append({"iteration": float(iteration), "relative_residual": relative})
+        if relative <= CG_TOLERANCE:
+            termination = "relative_tolerance"
+            residual_squared = new_squared
+            break
+        direction = residual + (new_squared / residual_squared) * direction
+        residual_squared = new_squared
+    true_relative_residual = float(
+        np.linalg.norm(apply(solution) - project(right_hand_side, gauges)) / initial_norm
+    )
+    return solution, {
+        "termination": termination,
+        "iterations": iteration,
+        "initial_norm": initial_norm,
+        "final_relative_residual": math.sqrt(residual_squared) / initial_norm,
+        "true_final_relative_residual": true_relative_residual,
+        "history": history,
+        "wall_seconds": time.perf_counter() - started,
+    }
+
+
+def corrected_support_summary(parameters: np.ndarray) -> dict[str, object]:
+    rows: list[tuple[tuple[int, int, int], float]] = []
+    for index, mode in enumerate(LOW_SUPPORT):
+        magnitude = float(np.linalg.norm(parameters[4 * index : 4 * index + 4]))
+        rows.append((mode, magnitude))
+    outside_b4 = [
+        (mode, magnitude)
+        for mode, magnitude in rows
+        if max(abs(component) for component in mode) > 4
+    ]
+    return {
+        "representatives_in_radial_container": len(rows),
+        "representatives_above_1e_15": sum(magnitude > 1.0e-15 for _, magnitude in rows),
+        "representatives_above_1e_12": sum(magnitude > 1.0e-12 for _, magnitude in rows),
+        "outside_B4_representatives_above_1e_15": sum(
+            magnitude > 1.0e-15 for _, magnitude in outside_b4
+        ),
+        "maximum_mode_norm_squared_above_1e_15": max(
+            sum(component * component for component in mode)
+            for mode, magnitude in rows
+            if magnitude > 1.0e-15
+        ),
+        "maximum_coordinate_bandwidth_above_1e_15": max(
+            max(abs(component) for component in mode)
+            for mode, magnitude in rows
+            if magnitude > 1.0e-15
+        ),
+        "outside_B4_coefficient_square_fraction": float(
+            sum(magnitude * magnitude for _, magnitude in outside_b4)
+        ),
+        "maximum_outside_B4_representative_magnitude": max(
+            magnitude for _, magnitude in outside_b4
+        ),
+    }
+
+
+def complete_support() -> tuple[tuple[int, int, int], ...]:
+    signed = set(LOW_SUPPORT) | {tuple(-component for component in mode) for mode in LOW_SUPPORT}
+    generated = signed | {
+        (left[0] + right[0], left[1] + right[1], left[2] + right[2])
+        for left in signed
+        for right in signed
+    }
+    generated.discard((0, 0, 0))
+    return tuple(sorted(mode for mode in generated if canonical(mode)))
+
+
+def complete_residual(parameters: np.ndarray) -> dict[str, object]:
+    operators = spectral(COMPLETE_GRID, active_bandwidth=14)
+    shape = RawShapeOperator(operators, parameters)
+    support = complete_support()
+    shells: dict[int, dict[str, float | int]] = {}
+    total_e_squared = 0.0
+    total_x_squared = 0.0
+    low_e_squared = 0.0
+    low_x_squared = 0.0
+    maximum_outside = 0.0
+    generated_set = set(support) | {tuple(-component for component in mode) for mode in support}
+    for mode in support:
+        coefficient = shape.g[:, *mode_index(mode, COMPLETE_GRID)]
+        length_squared = sum(component * component for component in mode)
+        l2_pair = 2.0 * VOLUME * float(np.vdot(coefficient, coefficient).real)
+        x_contribution = l2_pair
+        e_contribution = length_squared * l2_pair
+        total_x_squared += x_contribution
+        total_e_squared += e_contribution
+        if length_squared < 64:
+            low_x_squared += x_contribution
+            low_e_squared += e_contribution
+        shell = max(abs(component) for component in mode)
+        row = shells.setdefault(shell, {"representatives": 0, "E_star_squared": 0.0, "X_star_squared": 0.0})
+        row["representatives"] = int(row["representatives"]) + 1
+        row["E_star_squared"] = float(row["E_star_squared"]) + e_contribution
+        row["X_star_squared"] = float(row["X_star_squared"]) + x_contribution
+    axis = np.fft.fftfreq(COMPLETE_GRID, d=1.0 / COMPLETE_GRID).astype(np.int64)
+    for first in axis:
+        for second in axis:
+            for third in axis:
+                mode = int(first), int(second), int(third)
+                if mode == (0, 0, 0) or mode in generated_set:
+                    continue
+                maximum_outside = max(
+                    maximum_outside,
+                    float(np.linalg.norm(shape.g[:, *mode_index(mode, COMPLETE_GRID)])),
+                )
+    shell_rows = [
+        {
+            "bandwidth": shell,
+            "representatives": int(row["representatives"]),
+            "E_star_residual": math.sqrt(float(row["E_star_squared"])),
+            "X_star_residual": math.sqrt(float(row["X_star_squared"])),
+        }
+        for shell, row in sorted(shells.items())
+    ]
+    return {
+        "grid_size": COMPLETE_GRID,
+        "representatives": len(support),
+        "real_coordinates": 4 * len(support),
+        "maximum_coordinate_bandwidth": max(max(abs(component) for component in mode) for mode in support),
+        "E_star_complete": math.sqrt(total_e_squared),
+        "X_star_complete": math.sqrt(total_x_squared),
+        "E_star_low_radial": math.sqrt(low_e_squared),
+        "X_star_low_radial": math.sqrt(low_x_squared),
+        "E_star_outer": math.sqrt(max(0.0, total_e_squared - low_e_squared)),
+        "X_star_outer": math.sqrt(max(0.0, total_x_squared - low_x_squared)),
+        "maximum_coefficient_outside_pair_support": maximum_outside,
+        "zero_mode_norm": float(np.linalg.norm(shape.g[:, 0, 0, 0])),
+        "shells": shell_rows,
+        "log_theta": shape.log_theta,
+        "enstrophy": shape.e,
+        "stretching": shape.s,
+        "dissipation": shape.d,
+    }
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main() -> None:
+    started = time.perf_counter()
+    operators = spectral(LOW_GRID, active_bandwidth=10)
+    parameters = embedded_b4_parameters()
+    initial_shape = RawShapeOperator(operators, parameters)
+    initial_gauges = gauge_basis(parameters)
+    initial_residual = project(initial_shape.residual_coordinates(), initial_gauges)
+    lanczos_rows = [lanczos(initial_shape, initial_gauges, seed) for seed in LANCZOS_SEEDS]
+    largest_ritz = max(float(row["maximum_ritz"]) for row in lanczos_rows)
+    smallest_absolute = min(float(row["minimum_absolute_ritz"]) for row in lanczos_rows)
+    newton_rows: list[dict[str, object]] = []
+    stop_reason = "lanczos_positive_or_near_null"
+    if largest_ritz < -1.0e-6 and smallest_absolute > 1.0e-6:
+        stop_reason = "newton_iteration_budget"
+        for iteration in range(NEWTON_MAXIMUM_ITERATIONS):
+            shape = RawShapeOperator(operators, parameters)
+            gauges = gauge_basis(parameters)
+            residual = project(shape.residual_coordinates(), gauges)
+            residual_norm = float(np.linalg.norm(residual))
+            if residual_norm <= 1.0e-11:
+                stop_reason = "low_residual_tolerance"
+                break
+            correction, cg = conjugate_gradient(shape, gauges, residual)
+            if cg["termination"] != "relative_tolerance":
+                newton_rows.append(
+                    {
+                        "iteration": iteration,
+                        "before_residual": residual_norm,
+                        "log_theta": shape.log_theta,
+                        "cg": cg,
+                        "accepted_step": None,
+                    }
+                )
+                stop_reason = "cg_failure"
+                break
+            parameter_correction = correction / LOW_WEIGHTS
+            accepted_step: float | None = None
+            accepted_parameters: np.ndarray | None = None
+            accepted_residual = math.inf
+            accepted_log_theta = -math.inf
+            for power in range(13):
+                step = 0.5**power
+                candidate = _normalized_parameters(parameters + step * parameter_correction)
+                candidate_shape = RawShapeOperator(operators, candidate)
+                candidate_gauges = gauge_basis(candidate)
+                candidate_residual = float(
+                    np.linalg.norm(
+                        project(candidate_shape.residual_coordinates(), candidate_gauges)
+                    )
+                )
+                if candidate_residual < residual_norm:
+                    accepted_step = step
+                    accepted_parameters = candidate
+                    accepted_residual = candidate_residual
+                    accepted_log_theta = candidate_shape.log_theta
+                    break
+            newton_rows.append(
+                {
+                    "iteration": iteration,
+                    "before_residual": residual_norm,
+                    "after_residual": accepted_residual if accepted_step is not None else None,
+                    "log_theta_before": shape.log_theta,
+                    "log_theta_after": accepted_log_theta if accepted_step is not None else None,
+                    "cg": cg,
+                    "accepted_step": accepted_step,
+                    "correction_X_norm": float(np.linalg.norm(correction)),
+                }
+            )
+            if accepted_parameters is None:
+                stop_reason = "newton_line_search_failure"
+                break
+            parameters = accepted_parameters
+        else:
+            stop_reason = "newton_iteration_budget"
+    CORRECTED_PATH.write_text(json.dumps([float(value) for value in parameters], indent=2) + "\n")
+    final_shape = RawShapeOperator(operators, parameters)
+    final_gauges = gauge_basis(parameters)
+    final_low_residual = float(
+        np.linalg.norm(project(final_shape.residual_coordinates(), final_gauges))
+    )
+    complete_started = time.perf_counter()
+    complete = complete_residual(parameters)
+    complete_wall = time.perf_counter() - complete_started
+    driver_path = Path(__file__)
+    payload = {
+        "driver_sha256": sha256(driver_path),
+        "input_parameters_sha256": sha256(PARAMETERS_PATH),
+        "corrected_parameters_sha256": sha256(CORRECTED_PATH),
+        "scope": "floating_matrix_free_preflight_no_proof",
+        "low_grid": LOW_GRID,
+        "low_representatives": len(LOW_SUPPORT),
+        "low_real_coordinates": 4 * len(LOW_SUPPORT),
+        "gauge_rank": len(initial_gauges),
+        "quotient_dimension": 4 * len(LOW_SUPPORT) - len(initial_gauges),
+        "initial_low_X_star_residual": float(np.linalg.norm(initial_residual)),
+        "initial_log_theta": initial_shape.log_theta,
+        "lanczos": lanczos_rows,
+        "lanczos_largest_ritz_over_starts": largest_ritz,
+        "lanczos_smallest_absolute_ritz_over_starts": smallest_absolute,
+        "newton": newton_rows,
+        "termination": stop_reason,
+        "final_low_X_star_residual": final_low_residual,
+        "final_log_theta": final_shape.log_theta,
+        "corrected_support": corrected_support_summary(parameters),
+        "complete_residual": complete,
+        "complete_residual_wall_seconds": complete_wall,
+        "total_wall_seconds": time.perf_counter() - started,
+        "maximum_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "hard_verdict": (
+            "GO_FLOATING_PREFLIGHT_ONLY"
+            if stop_reason in {"low_residual_tolerance", "newton_iteration_budget"}
+            and largest_ritz < -1.0e-6
+            else "STOP"
+        ),
+        "nonclaims": [
+            "Lanczos does not certify spectral enclosure or negative definiteness.",
+            "CG and Newton convergence are floating observations only.",
+            "N44 complete residual is unvalidated floating evidence, not an interval enclosure.",
+            "No stationary shape, local maximum, sharp constant, or Navier-Stokes theorem is proved.",
+        ],
+    }
+    OUTPUT_PATH.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

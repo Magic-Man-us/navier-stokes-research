@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+
+import b164_radial_newton_preflight as base
+import b166_nested_radial_newton as nested
+
+
+PARAMETERS_PATH = Path("/tmp/b166_rho16_parameters.json")
+
+
+def main() -> None:
+    rho16_parameters = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    rho16_support = nested.support(16)
+    nested.configure(12, 40, 40)
+    source_rows = {
+        mode: rho16_parameters[4 * index : 4 * index + 4]
+        for index, mode in enumerate(rho16_support)
+    }
+    rho12_parameters = base._normalized_parameters(
+        np.concatenate([source_rows[mode] for mode in base.LOW_SUPPORT])
+    )
+    rho12_support = base.LOW_SUPPORT
+    rho12_gauge = np.column_stack(base.gauge_basis(rho12_parameters))
+
+    nested.configure(16, 52, 100)
+    offsets = {mode: 4 * index for index, mode in enumerate(base.LOW_SUPPORT)}
+    fixed_gauge = np.zeros((len(rho16_parameters), 4), dtype=np.float64)
+    for index, mode in enumerate(rho12_support):
+        offset = offsets[mode]
+        fixed_gauge[offset : offset + 4, :] = rho12_gauge[4 * index : 4 * index + 4, :]
+
+    raw_generators = (
+        rho16_parameters,
+        *base._translation_tangents(base.LOW_SUPPORT, rho16_parameters),
+    )
+    gamma = np.column_stack(
+        tuple(base.LOW_WEIGHTS * generator for generator in raw_generators)
+    )
+    ward = fixed_gauge.T @ gamma
+    translation_row_bounds: list[float] = []
+    translation_squared = 0.0
+    for axis in range(3):
+        row_squared = 0.0
+        for column in range(4):
+            tangent = base._translation_tangents(
+                base.LOW_SUPPORT,
+                fixed_gauge[:, column],
+            )[axis]
+            row_squared += float(np.dot(tangent, tangent))
+        translation_row_bounds.append(row_squared**0.5)
+        translation_squared += row_squared
+    raw_lipschitz = (4.0 + translation_squared) ** 0.5
+    normalized_lipschitz = raw_lipschitz * float(np.linalg.norm(np.linalg.inv(ward), 2))
+    singular_values = np.linalg.svd(ward, compute_uv=False)
+    print(
+        json.dumps(
+            {
+                "scope": "floating_ward_invertibility_no_certificate",
+                "fixed_slice": "rho12 gauges extended to rho16",
+                "gauge_orthonormal_defect": float(
+                    np.max(np.abs(fixed_gauge.T @ fixed_gauge - np.eye(4)))
+                ),
+                "ward_matrix": ward.tolist(),
+                "ward_sigma_minimum": float(singular_values[-1]),
+                "ward_norm": float(singular_values[0]),
+                "raw_lipschitz_frobenius_bound": raw_lipschitz,
+                "normalized_lipschitz_bound": normalized_lipschitz,
+                "translation_row_bounds": translation_row_bounds,
+                "raw_safe_radius": float(singular_values[-1]) / raw_lipschitz,
+                "normalized_safe_radius": 1.0 / normalized_lipschitz,
+                "truth_boundary": "floating Ward gate; no interval multiplier elimination",
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

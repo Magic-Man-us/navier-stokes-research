@@ -1,0 +1,37 @@
+{
+  "schema_version": "b198-spectral-fisher-action-summary-v2",
+  "verdict": "EXACT_CONDITIONAL_SPECTRAL_FISHER_ACTION_CONTINUATION_ONLY",
+  "mathematical_sha256": "6679fe4acc9ca3e5b08a60e47527d3ce38415955061cca13612f1ee913856de0",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/spectral_fisher_action_continuation.py",
+      "sha256": "430effcde735cb167916eea9a05639f990ef810eaec44185332b05b1f7f1e828"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b198-spectral-fisher-action-continuation.md",
+      "sha256": "5a56ed3893d645b153e1ea3d0335167a5bbb85976464723b2fe1e7507b1fc417"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b198-spectral-fisher-action-continuation.md",
+      "sha256": "b857900174104ad6da1fe2550a0670f6867194a46bec679c464492bb9c127c3d"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b198-spectral-fisher-action-continuation/README.md",
+      "sha256": "27096db6a71273011e398bd3fc93e0460f1d1924e7f57f64d1fa6adf85e6f959"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b198-spectral-fisher-action-continuation/b198-certificate.json",
+      "sha256": "d9f857c1b180a460574d18f69814b71a6a8113a256904d3af3217bebd4b1dd27"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b198_spectral_fisher_action_continuation.py",
+      "sha256": "a079bc0940bc6a218763981af4d7b992e5a1fac96092e4f6c1bf2ab82c0a6459"
+    }
+  ]
+}

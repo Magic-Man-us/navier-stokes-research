@@ -1,0 +1,90 @@
+from __future__ import annotations
+
+import logging
+from math import gcd
+
+MODULI = (2304, 4096, 7680)
+PRIME_COUNT = 12
+UPPER_BOUND = (1 << 31) - 1
+MILLER_RABIN_BASES = (2, 3, 5, 7, 11)
+
+
+def is_prime(value: int) -> bool:
+    if value < 2:
+        return False
+    for small in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if value == small:
+            return True
+        if value % small == 0:
+            return False
+    odd = value - 1
+    shifts = 0
+    while odd % 2 == 0:
+        shifts += 1
+        odd //= 2
+    for base in MILLER_RABIN_BASES:
+        if base >= value:
+            continue
+        witness = pow(base, odd, value)
+        if witness in (1, value - 1):
+            continue
+        for _ in range(shifts - 1):
+            witness = witness * witness % value
+            if witness == value - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def prime_factors(value: int) -> tuple[int, ...]:
+    factors: list[int] = []
+    divisor = 2
+    remaining = value
+    while divisor * divisor <= remaining:
+        if remaining % divisor == 0:
+            factors.append(divisor)
+            while remaining % divisor == 0:
+                remaining //= divisor
+        divisor += 1
+    if remaining > 1:
+        factors.append(remaining)
+    return tuple(factors)
+
+
+def root_of_exact_order(prime: int, order: int) -> int:
+    factors = prime_factors(order)
+    for candidate in range(2, 10_000):
+        if gcd(candidate, prime) != 1:
+            continue
+        root = pow(candidate, (prime - 1) // order, prime)
+        if root == 1 or pow(root, order, prime) != 1:
+            continue
+        if all(pow(root, order // factor, prime) != 1 for factor in factors):
+            return root
+    raise RuntimeError(f"no order-{order} root found modulo {prime}")
+
+
+def primes_for(order: int) -> tuple[tuple[int, int], ...]:
+    rows: list[tuple[int, int]] = []
+    multiplier = UPPER_BOUND // order
+    while multiplier > 0 and len(rows) < PRIME_COUNT:
+        candidate = multiplier * order + 1
+        if candidate <= UPPER_BOUND and is_prime(candidate):
+            rows.append((candidate, root_of_exact_order(candidate, order)))
+        multiplier -= 1
+    return tuple(rows)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    for order in MODULI:
+        rows = primes_for(order)
+        product_bits = sum(prime.bit_length() for prime, _ in rows)
+        logging.info("order=%d count=%d bit_sum=%d", order, len(rows), product_bits)
+        for prime, root in rows:
+            logging.info("  p=%d root=%d", prime, root)
+
+
+if __name__ == "__main__":
+    main()

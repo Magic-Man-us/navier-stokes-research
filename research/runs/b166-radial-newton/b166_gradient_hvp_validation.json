@@ -1,0 +1,44 @@
+{
+  "amplitude_covariance": {
+    "amplitude": 1.25,
+    "dissipation_relative_error": 1.5543122344752192e-15,
+    "enstrophy_relative_error": 2.6645352591003757e-15,
+    "gradient_relative_error": 1.635394534521071e-11,
+    "hvp_relative_error": 1.5625723265150187e-15,
+    "stretching_relative_error": 4.884981308350689e-15
+  },
+  "analytic_hvp_norm": 1.837975970030104,
+  "base_driver_sha256": "bf30386080d1d51831d2752400292443007d2fa3878b7b69f7d5781dde7aa47d",
+  "bilinear_symmetry": {
+    "absolute_defect": 1.5612511283791264e-17,
+    "left_pair": 0.0051153789112577145,
+    "relative_defect": 3.052073278370806e-15,
+    "right_pair": 0.00511537891125773
+  },
+  "driver_sha256": "d1758203a2ae5c5b8b010e480a55094f488bff59b9ca7866c3733a465f2a7fba",
+  "finite_differences": [
+    {
+      "absolute_error": 2.1591790039730092e-08,
+      "relative_error": 1.17475910413434e-08,
+      "step": 0.0002
+    },
+    {
+      "absolute_error": 5.397947904922117e-09,
+      "relative_error": 2.936897975240506e-09,
+      "step": 0.0001
+    },
+    {
+      "absolute_error": 1.34998305150841e-09,
+      "relative_error": 7.344943968371354e-10,
+      "step": 5e-05
+    }
+  ],
+  "gauge_rank": 4,
+  "grid_size": 52,
+  "nested_driver_sha256": "a0b5548482c00d2f2c57242a03f7008c24160dc3de2454a32eb42a31a49583db",
+  "parameters_sha256": "0ed4e1f238e5964a2819127f50a154e89c9285d2b0a0331697714ef3f12c6554",
+  "radius": 16,
+  "real_coordinates": 34140,
+  "scope": "floating_direct_gradient_hvp_validation_no_proof",
+  "truth_boundary": "floating deterministic validation of promoted formulas; no interval derivative or inverse enclosure"
+}

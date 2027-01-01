@@ -1,0 +1,157 @@
+{
+  "source": {
+    "sealed_b191_commit": "79b3163982fb12b070f2bbb9dd8ca38b6e22dc14",
+    "b191_mathematical_sha256": "27b4e2d05d7b0e39b485094eef08343bfb09e8e342cbe89d9c344dd0dfc97a4b",
+    "b191_summary_verified": true,
+    "b191_certificate_parsed": true,
+    "b191_transitive_closure_verified": true,
+    "dependencies": [
+      {
+        "role": "b191_source",
+        "path": "src/ns_persistence/certification/centered_incompressibility_depletion.py",
+        "sha256": "e9a917bca37c6455584228f895b1ac45c3947e65766801bd4b319ab6a05c95f4"
+      },
+      {
+        "role": "b191_proof",
+        "path": "proofs/b191-centered-incompressibility-depletion.md",
+        "sha256": "c0b1cafe6d4b3324e9b847af224ac45b699e30cfa600a6afe1fdda043d6f4511"
+      },
+      {
+        "role": "b191_research",
+        "path": "research/b191-centered-incompressibility-depletion.md",
+        "sha256": "1e82e18ea56375b90733eade60de1985cb65897c1581ac5b1fc7cd49da18ac46"
+      },
+      {
+        "role": "b191_evidence_readme",
+        "path": "research/runs/b191-centered-incompressibility-depletion/README.md",
+        "sha256": "7eccaf91b1fc51f16cd1845f1faff3ce8978e342c837292552f33819966bc9bb"
+      },
+      {
+        "role": "b191_certificate",
+        "path": "research/runs/b191-centered-incompressibility-depletion/b191-certificate.json",
+        "sha256": "91326229ad490b1388e137e78adc396d17d25b2a832c2107cd605278dec74980"
+      },
+      {
+        "role": "b191_summary",
+        "path": "research/runs/b191-centered-incompressibility-depletion/b191-summary.json",
+        "sha256": "a3e52a98ee3f539603f86d953805f001ba6265ee632b464c7553c4c87dcdc430"
+      },
+      {
+        "role": "b191_test",
+        "path": "tests/test_b191_centered_incompressibility_depletion.py",
+        "sha256": "507a6f6b6afbe8839a7682fded79904bf117801c06684e2eb052563218360e36"
+      }
+    ]
+  },
+  "defect": {
+    "inherited_fixed_direction_identity": "Q<=m(r,s)=min(g,h)_g=(1-r)^(1/4)*(1-s)^(1/4)_h=2*g*sqrt(r)+(r*s)^(1/4)*(sqrt(1-r)+sqrt(r))",
+    "kappa": {
+      "numerator": 97,
+      "denominator": 100
+    },
+    "kappa_squared": {
+      "numerator": 9409,
+      "denominator": 10000
+    },
+    "kappa_fourth": {
+      "numerator": 88529281,
+      "denominator": 100000000
+    },
+    "defect_d": {
+      "numerator": 11470719,
+      "denominator": 100000000
+    },
+    "defect_e": {
+      "numerator": 591,
+      "denominator": 10000
+    },
+    "defect_e_squared": {
+      "numerator": 349281,
+      "denominator": 100000000
+    },
+    "threshold_implication": "g>=kappa_implies_r<=d_and_s<=(d-r)/(1-r)",
+    "identity": "e^2-r*(d-r)/(1-r)=(r-e)^2/(1-r)",
+    "product_consequence": "r*s<=r*(d-r)/(1-r)<=e^2",
+    "monotonic_branch": "h<=2*kappa*sqrt(d)+sqrt(e)*(kappa^2+sqrt(d))",
+    "sqrt_d_upper": {
+      "numerator": 5297,
+      "denominator": 15625
+    },
+    "sqrt_e_upper": {
+      "numerator": 152,
+      "denominator": 625
+    },
+    "sqrt_one_plus_kappa_squared_upper": {
+      "numerator": 697,
+      "denominator": 500
+    },
+    "branch_substitution_upper": {
+      "numerator": 9462394,
+      "denominator": 9765625
+    },
+    "branch_rational_upper": {
+      "numerator": 94626669,
+      "denominator": 97656250
+    },
+    "strict_conclusion": "sup_[0,1]^2_m(r,s)<97/100"
+  },
+  "envelope": {
+    "normalized_stretching": "abs(S)<=(97/100)*(2^(5/4)/pi)*E^(3/4)*D^(3/4)*sqrt(1-alpha/x)_with_strictness_when_x>alpha",
+    "scaling": "X=81*rho^2/(16*pi^4)_delta=alpha/X_q=x/X_q>=delta",
+    "statewise_bound": "theta<=(388/100)*q^(1/4)*sqrt(q-delta)-3*q",
+    "centered_equality_case": "x=alpha_implies_q=delta_centered_vector=0_and_S=0",
+    "endpoint_value": "q=delta_implies_theta=Phi_kappa(delta)=-3*delta",
+    "strict_envelope": "theta<M_kappa(p)_for_every_nonzero_state_by_strict_depletion_when_q>delta_or_by_the_interior_maximum_when_q=delta",
+    "stationary_parameter": "y=1-delta/q_in_(0,1)",
+    "stationary_equation": "delta=kappa^4*(y+2)^4*(1-y)/(81*y^2)",
+    "maximizing_q": "q_star=kappa^4*(y+2)^4/(81*y^2)",
+    "exact_envelope": "M_kappa=kappa^4*(y+2)^3*(3*y-2)/(27*y^2)",
+    "exact_product_parameter": "p=16*pi^4*y^2/(kappa^4*(y+2)^4*(1-y))",
+    "critical_y": {
+      "numerator": 2,
+      "denominator": 3
+    },
+    "critical_delta": {
+      "numerator": 354117124,
+      "denominator": 854296875
+    },
+    "no_growth_product_coefficient": {
+      "numerator": 42187500,
+      "denominator": 88529281
+    },
+    "monotone_product_coefficient": {
+      "numerator": 100000000,
+      "denominator": 88529281
+    },
+    "monotone_envelope": {
+      "numerator": 88529281,
+      "denominator": 168750000
+    },
+    "coupling": "gamma*p*M_kappa=2*(3*y-2)/((y+2)*(1-y))"
+  },
+  "continuation": {
+    "no_growth_region": "p<=42187500*pi^4/88529281_implies_E_prime<=0",
+    "forward_invariant_region": "p<=100000000*pi^4/88529281_is_forward_invariant",
+    "equality_endpoint": "p(0)=100000000*pi^4/88529281_implies_dp_dtau(0)<0_then_local_existence_enters_the_strict_region",
+    "continuation": "p(0)<=100000000*pi^4/88529281_implies_global_smooth_continuation_for_the_stated_periodic_unforced_class",
+    "high_product_limit": {
+      "numerator": 88529281,
+      "denominator": 100000000
+    },
+    "high_product_no_go": "M_kappa_to_kappa^4_and_gamma*p*M_kappa-2_is_asymptotic_to_gamma*kappa^4*p-2_so_this_scalar_method_does_not_close_all_data"
+  },
+  "truth": {
+    "exact_uniform_depletion_certified": true,
+    "generalized_product_envelope_certified": true,
+    "closed_small_data_endpoint_continuation_certified": true,
+    "sharp_kappa_certified": false,
+    "b191_primary_source_bytes_packaged": false,
+    "saturating_nse_fields_constructed": false,
+    "all_data_continuation_certified": false,
+    "unrestricted_regularity_or_blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_SHARPER_NONSHARP_INCOMPRESSIBILITY_DEPLETION_AND_CLOSED_SMALL_DATA_CONTINUATION_ONLY"
+  },
+  "schema_version": "b193-sharpened-incompressibility-depletion-v1",
+  "mathematical_sha256": "7d41e1627926475d0600975661442cba3ca977697bc541914d4a2c9c94223c02"
+}

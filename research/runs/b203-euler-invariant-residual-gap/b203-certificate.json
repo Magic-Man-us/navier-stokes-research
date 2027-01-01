@@ -1,0 +1,394 @@
+{
+  "schema_version": "b203-euler-invariant-residual-gap-v1",
+  "verdict": "EXACT_STATE_DEPENDENT_EULER_INVARIANT_RESIDUAL_GAP_ONLY",
+  "mathematics": {
+    "setting": {
+      "equation": "u_t+nu*L*u=N_with_L=-Delta_and_N=P(u_cross_curl_u)",
+      "domain": "mean_zero_smooth_periodic_divergence_free_fields_on_T3",
+      "pairing": "physical_L2_inner_product",
+      "homogeneous_norms": "norm(f)_1_squared=inner(f,Lf)_norm(f)_minus1_squared=inner(f,L^-1f)",
+      "hypotheses": "H>0_E>0_V>0_A_c>0_C>0",
+      "moments": "H=inner(u,u)/2_E=inner(u,Lu)/2_D=inner(Lu,Lu)_Q3=inner(Lu,L2u)_S=inner(Lu,N)_T=inner(L2u,N)",
+      "centered_objects": "x=D/(2E)_V=Q3/D-x_n=N-S*u/(2E)_m=(L-x)u_A_c=norm(n)_1_squared/(D*E)_C=2*(T-x*S)/D",
+      "inverse_stokes": "L^-1_is_well_defined_on_mean_zero_fields"
+    },
+    "residual_identity": {
+      "definitions": "b=C/(2V)_r=n-b*m_rho=C^2/(4*E*A_c*V)",
+      "base_pairings": "norm(n)_1_squared=D*E*A_c_inner(n,Lm)=D*C/2_norm(m)_1_squared=D*V",
+      "exact_square": "norm(r)_1_squared=D*E*A_c*(1-rho)",
+      "cauchy_bound": "0<=rho<=1"
+    },
+    "euler_invariants": {
+      "energy_orthogonality": "inner(N,u)=0",
+      "vorticity_orthogonality": "inner(N,omega)=0",
+      "variables": "lambda=E/H_A=D-2*E^2/H_y=(L-lambda)u_K=inner(u,omega)_M=inner(Lu,omega)_Gamma=M-lambda*K_z=omega-K*u/(2H)",
+      "centered_orthogonality": "inner(u,y)=inner(u,z)=inner(n,z)=0",
+      "direction_pairings": "inner(m,y)=A_inner(m,z)=Gamma",
+      "residual_constraints": "inner(r,y)=S-b*A_inner(r,z)=-b*Gamma"
+    },
+    "gram_bound": {
+      "vectors": "f1=y_f2=z_v=(S-b*A,-b*Gamma)",
+      "gram": "G_ij=inner(f_i,L^-1*f_j)",
+      "nondegenerate_diagonals": "V>0_implies_g11>0_and_g22>0",
+      "range_proof": "c_in_kernel(G)_implies_sum_i_c_i*f_i=0_in_H^-1_hence_c_dot_v=0_so_v_is_in_Range(G)",
+      "pseudoinverse_bound": "norm(r)_1_squared>=v_transpose*G_plus*v",
+      "positive_definite_formula": "vT_Ginv_v=(g22*v1^2-2*g12*v1*v2+g11*v2^2)/(g11*g22-g12^2)",
+      "rho_gap": "rho<=1-(v_transpose*G_plus*v)/(D*E*A_c)",
+      "first_one_constraint": "rho<=1-(S-b*A)^2/(g11*D*E*A_c)",
+      "second_one_constraint": "rho<=1-b^2*Gamma^2/(g22*D*E*A_c)",
+      "singular_dispatch": "the_Moore_Penrose_formula_remains_exact_for_singular_G_and_the_range_condition_is_automatic"
+    },
+    "consequences": {
+      "equality_constraints": "rho=1_implies_S=b*A_and_Gamma=0",
+      "positive_spectral_variance": "V>0_implies_A>0",
+      "nonpositive_stretching": "S<=0_and_A>0_implies_rho<1",
+      "helicity_mismatch": "Gamma!=0_implies_rho<1",
+      "state_dependent_only": true,
+      "uniform_kappa_below_one": false
+    },
+    "homochiral": {
+      "helical_setting": "curl_mode_eigenvalues_are_sigma*abs(k)_with_one_fixed_sigma_in_{-1,1}",
+      "spectral_formula": "Gamma=sigma*sum_abs_u_k_squared*(mean(r^3)-mean(r)*mean(r^2))",
+      "strict_covariance": "Cov(r,r^2)>0_for_support_on_more_than_one_Stokes_shell",
+      "single_shell": "single_shell_implies_V=0",
+      "corollary": "under_V>0_a_strictly_homochiral_state_has_Gamma!=0_and_therefore_rho<1",
+      "mixed_chirality_required_for_nondegenerate_equality": true
+    },
+    "finite_witness": {
+      "interpretation": "rational_finite_dimensional_helical_Hilbert_witness_for_the_algebra_not_an_NSE_state",
+      "u": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 1,
+          "denominator": 1
+        }
+      },
+      "stokes_eigenvalues": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 4,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 9,
+          "denominator": 1
+        }
+      },
+      "curl_eigenvalues": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": -2,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 3,
+          "denominator": 1
+        }
+      },
+      "nonlinearity": {
+        "first": {
+          "numerator": -5,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 3,
+          "denominator": 1
+        }
+      },
+      "n": {
+        "first": {
+          "numerator": -50,
+          "denominator": 7
+        },
+        "second": {
+          "numerator": -1,
+          "denominator": 7
+        },
+        "third": {
+          "numerator": 6,
+          "denominator": 7
+        }
+      },
+      "m": {
+        "first": {
+          "numerator": -6,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": -3,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 2,
+          "denominator": 1
+        }
+      },
+      "r": {
+        "first": {
+          "numerator": -80,
+          "denominator": 21
+        },
+        "second": {
+          "numerator": 32,
+          "denominator": 21
+        },
+        "third": {
+          "numerator": -16,
+          "denominator": 63
+        }
+      },
+      "y": {
+        "first": {
+          "numerator": -11,
+          "denominator": 3
+        },
+        "second": {
+          "numerator": -2,
+          "denominator": 3
+        },
+        "third": {
+          "numerator": 13,
+          "denominator": 3
+        }
+      },
+      "z": {
+        "first": {
+          "numerator": 1,
+          "denominator": 3
+        },
+        "second": {
+          "numerator": -8,
+          "denominator": 3
+        },
+        "third": {
+          "numerator": 7,
+          "denominator": 3
+        }
+      },
+      "kinetic_energy": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "enstrophy": {
+        "numerator": 7,
+        "denominator": 1
+      },
+      "dissipation": {
+        "numerator": 98,
+        "denominator": 1
+      },
+      "third_stokes": {
+        "numerator": 794,
+        "denominator": 1
+      },
+      "stretching": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "transfer": {
+        "numerator": 270,
+        "denominator": 1
+      },
+      "x": {
+        "numerator": 7,
+        "denominator": 1
+      },
+      "variance": {
+        "numerator": 54,
+        "denominator": 49
+      },
+      "centered_transfer": {
+        "numerator": 60,
+        "denominator": 49
+      },
+      "centered_action": {
+        "numerator": 202,
+        "denominator": 2401
+      },
+      "rho": {
+        "numerator": 175,
+        "denominator": 303
+      },
+      "lambda_value": {
+        "numerator": 14,
+        "denominator": 3
+      },
+      "b": {
+        "numerator": 5,
+        "denominator": 9
+      },
+      "spectral_variance_a": {
+        "numerator": 98,
+        "denominator": 3
+      },
+      "helicity": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "helicity_stokes": {
+        "numerator": 20,
+        "denominator": 1
+      },
+      "gamma": {
+        "numerator": 32,
+        "denominator": 3
+      },
+      "residual_norm_squared": {
+        "numerator": 512,
+        "denominator": 21
+      },
+      "v1": {
+        "numerator": 320,
+        "denominator": 27
+      },
+      "v2": {
+        "numerator": -160,
+        "denominator": 27
+      },
+      "gram": {
+        "g11": {
+          "numerator": 1267,
+          "denominator": 81
+        },
+        "g12": {
+          "numerator": 28,
+          "denominator": 81
+        },
+        "g22": {
+          "numerator": 202,
+          "denominator": 81
+        },
+        "determinant": {
+          "numerator": 350,
+          "denominator": 9
+        }
+      },
+      "gram_quadratic": {
+        "numerator": 512,
+        "denominator": 21
+      },
+      "first_constraint_bound": {
+        "numerator": 102400,
+        "denominator": 11403
+      },
+      "second_constraint_bound": {
+        "numerator": 12800,
+        "denominator": 909
+      }
+    },
+    "singular_gram": {
+      "interpretation": "rational_rank_one_Gram_dispatch_not_an_NSE_state",
+      "q1": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "q2": {
+        "first": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "trial_h": {
+        "first": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "second": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "third": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "gram": {
+        "g11": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "g12": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "g22": {
+          "numerator": 2,
+          "denominator": 1
+        },
+        "determinant": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      },
+      "v1": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "v2": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "trial_h_norm_squared": {
+        "numerator": 5,
+        "denominator": 1
+      },
+      "pseudoinverse_quadratic": {
+        "numerator": 9,
+        "denominator": 2
+      },
+      "vector_is_in_range": true,
+      "inconsistent_vector_is_rejected_by_range_condition": true
+    },
+    "truth": {
+      "exact_residual_identity_certified": true,
+      "exact_gram_pseudoinverse_bound_certified": true,
+      "exact_one_constraint_bounds_certified": true,
+      "exact_homochiral_state_dependent_gap_certified": true,
+      "rational_finite_dimensional_algebra_witness_certified": true,
+      "rational_witness_is_nse_state": false,
+      "uniform_rho_gap_certified": false,
+      "centered_action_upper_budget_certified": false,
+      "trajectory_history_bound_certified": false,
+      "continuation_certified": false,
+      "global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "ad73d1b2ef5581b5ac5b08d70832f5a738f5a695fc1605da7a5a87381e4c4eb2"
+}

@@ -1,0 +1,229 @@
+{
+  "source": {
+    "sealed_b182_commit": "f0613d4d7c54a6e8677b45900090f0b0a1a73c0b",
+    "sealed_b182_tag": "breakthrough-182-kinetically-compatible-contact",
+    "sealed_b194_commit": "0ed7475aa627dbfd7b9080777b2b9ba848d64aa1",
+    "sealed_b194_tag": "breakthrough-194-euclidean-centered-transfer-no-go",
+    "dependencies": [
+      {
+        "role": "b182_python_source",
+        "path": "src/ns_persistence/certification/periodized_gaussian_ray_optimum.py",
+        "sha256": "1d11868e8ca76d82225fb10ac8331810675ad62ea610c6f96370651217f30b43"
+      },
+      {
+        "role": "b182_proof",
+        "path": "proofs/b182-one-peak-periodized-gaussian-ray-optimum.md",
+        "sha256": "fb99042e6b1514ecf196fdefddd5f45ffcf7e0738642027a35b981ec5c82f01b"
+      },
+      {
+        "role": "b182_certificate",
+        "path": "research/runs/b182-one-peak-periodized-gaussian-ray-optimum/b182-one-peak-periodized-gaussian-ray-optimum.json",
+        "sha256": "566e7cbeb66930dc44f5ef07289470e8416c4f79ffd1071102b2378fb39aedef"
+      },
+      {
+        "role": "b182_summary",
+        "path": "research/runs/b182-one-peak-periodized-gaussian-ray-optimum/b182-summary.json",
+        "sha256": "6ab3c0725dec0093e27155e8bb03eea8f392a5667e351f80d586b557948cdcdf"
+      },
+      {
+        "role": "b194_python_source",
+        "path": "src/ns_persistence/certification/euclidean_centered_transfer_no_go.py",
+        "sha256": "5baa15ec7b5db810e6037e41021e8f2a08a29a071c1af0c96a7e4ecef91d1448"
+      },
+      {
+        "role": "b194_proof",
+        "path": "proofs/b194-euclidean-centered-transfer-no-go.md",
+        "sha256": "0afa356ed9b6a398c5c5fa5d5a18aee56dc56fb6fb4093e5aee25fe15df3aa76"
+      },
+      {
+        "role": "b194_certificate",
+        "path": "research/runs/b194-euclidean-centered-transfer-no-go/b194-certificate.json",
+        "sha256": "06c201060ccc1c2417c7bd9dfb6e824dba2c8b4b2a277313b26c4fff656a137c"
+      },
+      {
+        "role": "b194_summary",
+        "path": "research/runs/b194-euclidean-centered-transfer-no-go/b194-summary.json",
+        "sha256": "b39b71adec0e198bab8d0173530a3e42f5c35eff53a4cb8329b7128b2ebf8ffa"
+      }
+    ],
+    "every_dependency_byte_rehashed": true,
+    "independent_polynomial_reconstruction": true,
+    "no_b182_or_b194_runtime_import": true
+  },
+  "inventory": {
+    "gaussian_convention": "field=P(x)*exp(-abs(x)^2)",
+    "rows": [
+      {
+        "role": "W",
+        "coefficient_l1": 19,
+        "degree": 9
+      },
+      {
+        "role": "omega",
+        "coefficient_l1": 146,
+        "degree": 10
+      },
+      {
+        "role": "LW",
+        "coefficient_l1": 1046,
+        "degree": 11
+      },
+      {
+        "role": "curl_LW",
+        "coefficient_l1": 8444,
+        "degree": 12
+      },
+      {
+        "role": "grad_LW",
+        "coefficient_l1": 13412,
+        "degree": 12
+      },
+      {
+        "role": "L2W",
+        "coefficient_l1": 61468,
+        "degree": 13
+      },
+      {
+        "role": "W_cross_omega",
+        "coefficient_l1": 1660,
+        "degree": 19
+      }
+    ],
+    "q3_square_field": "curl_LW",
+    "t_three_fields": "L2W_W_omega",
+    "collapsed_same_image_nonlinearity_not_used_for_t_tail": true
+  },
+  "euclidean_moments": {
+    "quadratic_factor": "A2=(pi/2)^(3/2)",
+    "cubic_factor": "A3=(pi/3)^(3/2)",
+    "enstrophy_ratio": {
+      "numerator": 87129,
+      "denominator": 65536
+    },
+    "dissipation_ratio": {
+      "numerator": 1316919,
+      "denominator": 32768
+    },
+    "stretching_ratio": {
+      "numerator": 185,
+      "denominator": 7776
+    },
+    "third_stokes_ratio": {
+      "numerator": 24430743,
+      "denominator": 32768
+    },
+    "nonlinear_palinstrophy_ratio": {
+      "numerator": 238,
+      "denominator": 243
+    },
+    "q3_identity": "Q30=inner(LW,L2W)=norm(curl(LW))_2_squared",
+    "t_identity": "T0=inner(L2W,P(W_cross_omega))=inner(L2W,W_cross_omega)",
+    "t_projection_removed_because_l2w_is_divergence_free": true
+  },
+  "image_tails": {
+    "lambda_zero": 10000000,
+    "exponential_series_order": 40,
+    "quadratic_unfolding": "fix_m_sum_h=n-m_integral_curlLW(y)_dot_curlLW(y+2pi*Lambda*h)",
+    "t_full_three_image_unfolding": "fix_m_sum_(p,q)=(n-m,l-m)_integral_L2W(y)_dot_(W(y+2pi*Lambda*p)_cross_omega(y+2pi*Lambda*q))",
+    "quadratic_penalty": "exp(-18*Lambda^2*j^2)_shift_12*Lambda*j",
+    "cubic_penalty": "exp(-12*Lambda^2*j^2)_shift_24*Lambda*j",
+    "quadratic_shell_count": "at_most_26*j^2",
+    "cubic_shell_count": "at_most_729*j^6",
+    "exponential_bound": "exp(-X)<=40!/X^40",
+    "inverse_power_bound": "sum_j>=1_j^(-p)<=p/(p-1)",
+    "q3_formula": "26*8444^2*M(24,2)*(12*Lambda)^24*40!/(18*Lambda^2)^40*(54/53)/q3",
+    "t_formula": "729*61468*19*146*M(32,3)*(24*Lambda)^32*40!/(12*Lambda^2)^40*(42/41)/t",
+    "enstrophy_relative_tail_upper": {
+      "numerator": 1023842505322879409063556225367424944692371,
+      "denominator": 11536064917116081157828397671881968944429530665729544125497341156005859375000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "dissipation_relative_tail_upper": {
+      "numerator": 6491345202105269376354333228784626391679509,
+      "denominator": 78305827979273039400435392879759333986319780329665718454634770750999450683593750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "stretching_relative_tail_upper": {
+      "numerator": 7876549539421384587262082120186883970928416147512419826059061,
+      "denominator": 2223047896236261876216910859938025168958120048046112060546875000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "third_stokes_relative_tail_upper": {
+      "numerator": 6765658060058620293921446189249344130582600454370877,
+      "denominator": 1786222485556062354553888566067601243662725518657197198990616016089916229248046875000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "nonlinear_palinstrophy_relative_tail_upper": {
+      "numerator": 41777175725168941182612148156061862850919224856702822138501610825693,
+      "denominator": 67828810229348269339455512749736953992396593093872070312500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+    },
+    "every_tail_below_1e_minus_100_at_lambda_zero": true,
+    "uniform_for_every_lambda_at_least_lambda_zero": true,
+    "common_two_sided_enclosure": "99/100*main<periodic_scaled_moment<101/100*main",
+    "q3_tail_power": "Lambda^-56",
+    "t_tail_power": "Lambda^-48"
+  },
+  "periodic_centered_transfer": {
+    "torus": "T3=(R/(2*pi*Z))^3_with_physical_integral_pairing",
+    "periodized_potential": "A_Lambda=Lambda^-1/2*sum_m_A(Lambda*(x-x0+2*pi*m))",
+    "periodized_velocity": "V_Lambda=curl(A_Lambda)",
+    "definitions": "E=inner(u,Lu)/2_D=inner(Lu,Lu)_Q3=inner(Lu,L2u)_S=inner(Lu,N)_T=inner(L2u,N)",
+    "nonlinear_sign": "N=P(u_cross_curl_u)",
+    "centered_definitions": "x=D/(2E)_beta=Q3/D_V=beta-x_C=2T/D-S/E_R_flux=C/V",
+    "ray_amplitude": "c_theta=4*nu*D/(3*S)",
+    "viscosity_normalization": "R_flux(c_theta*V_Lambda)/nu=8*D*A/(3*S*B)",
+    "a_definition": "A=2*E*T-D*S",
+    "b_definition": "B=2*E*Q3-D^2",
+    "a_lower": {
+      "numerator": 1339474512883,
+      "denominator": 849346560000
+    },
+    "b_lower": {
+      "numerator": 1585659760766343,
+      "denominator": 5368709120000
+    },
+    "b_upper": {
+      "numerator": 2358240132647943,
+      "denominator": 5368709120000
+    },
+    "a_positive": true,
+    "b_positive": true,
+    "normalized_flux_lower": {
+      "numerator": 25871698395126722996,
+      "denominator": 1631989514019511665
+    },
+    "lower_minus_fifteen": {
+      "numerator": 1391855684834048021,
+      "denominator": 1631989514019511665
+    },
+    "lower_minus_two": {
+      "numerator": 22607719367087699666,
+      "denominator": 1631989514019511665
+    },
+    "conclusion": "for_every_Lambda>=10000000_and_nu>0_R_flux(c_theta*V_Lambda)/nu>25871698395126722996/1631989514019511665>15>2"
+  },
+  "pointwise_absorption_no_go": {
+    "proposed_gate": "C<=(2-epsilon)*nu*V+C1*E/nu",
+    "parameter_scope": "fixed_finite_C1>=0_and_0<epsilon<2",
+    "ray_energy_remainder": "E_star/(nu^2*V_star)<Kbar/Lambda",
+    "rational_kbar": {
+      "numerator": 132842502105168758926714694229259295103051,
+      "denominator": 5013905760267986229298273976320000
+    },
+    "kbar_derivation": "Kbar=36*(101e/100)^2*(101d/100)^3/((99s/100)^2*B_minus)",
+    "pi_bound_used": "A2=(pi/2)^(3/2)<3_from_pi<4_and_2*sqrt(2)<3",
+    "sufficient_scale": "Lambda>max(10000000,C1*Kbar/(R_lower-2+epsilon))",
+    "conclusion": "for_every_fixed_finite_C1>=0_and_0<epsilon<2_the_pointwise_gate_fails_on_all_sufficiently_concentrated_members_of_the_periodic_family",
+    "time_integrated_or_trajectory_estimate_not_refuted": true
+  },
+  "truth": {
+    "exact_periodic_q3_and_t_image_tails_certified": true,
+    "exact_periodic_static_centered_flux_family_certified": true,
+    "exact_periodic_pointwise_absorption_no_go_certified": true,
+    "only_the_b182_periodized_gaussian_positive_ray_family_addressed": true,
+    "nse_trajectory_or_history_estimate_refuted": false,
+    "reachability_or_first_contact_certified": false,
+    "all_data_continuation_certified": false,
+    "blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_PERIODIC_CENTERED_TRANSFER_STATIC_FAMILY_NO_GO_ONLY"
+  },
+  "schema_version": "b195-periodic-centered-transfer-no-go-v1",
+  "mathematical_sha256": "d454545ad3411067b57b8efaef1d792eda4e143f02cab89ad3bbe64dc60750b8"
+}

@@ -1,0 +1,167 @@
+{
+  "schema_version": "b209-shear-analytic-branch-rigidity-v1",
+  "verdict": "EXACT_LOCAL_ANALYTIC_SHEAR_BRANCH_RIGIDITY_ONLY",
+  "target_source_sha256": "7bc9a96076de2a0cd479e80cc3500b30e4a9df6fabc25bad95c035061acb5892",
+  "mathematics": {
+    "setting": {
+      "equation": "F(v,beta)=N(v)-beta*(L-lambda(v))*v_with_N=P(v_cross_curl_v)_L=-Delta_lambda(v)=inner(v,Lv)/inner(v,v)",
+      "domain": "standard_2pi_periodic_cubic_torus_real_mean_zero_divergence_free_fields",
+      "function_spaces": "fix_s>3/2_X=H^(s+2)_sigma_0_Y=H^s_sigma_0_and_F_is_real_analytic_from_the_nonzero_part_of_X_times_R_to_Y",
+      "base": "v0=(cos(z)+cos(2z))*e1_with_lambda0=5/2_and_g0=(L-lambda0)*v0_nonzero"
+    },
+    "streamwise_kernel": {
+      "fourier_block": "for_streamwise_integer_xi_nonzero_and_transverse_integer_eta_set_kappa^2=xi^2+eta^2_at_least_1",
+      "rayleigh_equation": "f*(W_second-kappa^2*W)-f_second*W=0",
+      "divergence_identity": "on_each_component_where_f_nonzero_phi=W/f_satisfies_derivative(f^2*phi_prime)-kappa^2*f^2*phi=0",
+      "root_factorization": "f=cos(z)+cos(2z)=(2*cos(z)-1)*(cos(z)+1)",
+      "root_control": "at_simple_roots_cos(z)=1/2_f_second=3/2_forces_W=0_and_at_the_double_root_z=pi_f_second=-3_forces_W=W_prime=0",
+      "boundary_flux": "f^2*phi_prime=f*W_prime-f_prime*W_vanishes_at_every_root",
+      "positive_integral": "sum_over_root_intervals_integral(f^2*abs(phi_prime)^2+kappa^2*f^2*abs(phi)^2)=0_so_W=0",
+      "pressure_recovery": "with_W=0_the_gradient_pressure_is_z_constant_and_evaluation_at_a_root_of_f_forces_pressure=0_then_all_remaining_velocity_components_vanish",
+      "conclusion": "kernel(DN(v0)_restricted_to_streamwise_xi_nonzero)=zero",
+      "proved_inside_b209_without_b208_artifact_dependency": true
+    },
+    "leray_split": {
+      "decomposition": "for_x_independent_v=(U,q)_U_is_streamwise_scalar_q_is_yz_planar_divergence_free_and_L=-Delta_(y,z)",
+      "projection": "the_3D_Leray_projector_on_xi=0_is_identity_on_the_streamwise_component_and_the_2D_planar_Leray_projector_P2_on_q",
+      "exact_nonlinearity": "N(v)=(-q_dot_grad(U),-P2(q_dot_grad(q)))",
+      "pressure_boundary": "the_pressure_has_no_streamwise_derivative_and_drops_from_pairings_with_the_divergence_free_planar_fields_q_and_Lq"
+    },
+    "planar_pairings": {
+      "planar_nonlinearity": "N2(q)=-P2(q_dot_grad(q))",
+      "energy_cancellation": "inner(N2(q),q)=0",
+      "enstrophy_cancellation": "inner(N2(q),Lq)=inner(curl(N2(q)),curl(q))=-integral((q_dot_grad(omega))*omega)=0",
+      "beta_nonzero_equations": "if_beta_nonzero_then_inner(q,Lq)=lambda*norm(q)^2_and_norm(Lq)^2=lambda*inner(q,Lq)",
+      "variance_identity": "norm((L-lambda)*q)^2=norm(Lq)^2-2*lambda*inner(q,Lq)+lambda^2*norm(q)^2=0"
+    },
+    "classification": {
+      "q_nonzero_case": "if_beta_nonzero_and_q_nonzero_then_Lq=lambda(v)*q_and_lambda(v)=a^2+b^2_for_some_integer_pair_(a,b)_not_(0,0)",
+      "streamwise_distinction": "in_the_q_nonzero_case_the_global_quotient_only_adds_inner(U,LU)=lambda*norm(U)^2_and_does_not_force_LU=lambda*U",
+      "q_zero_case": "if_beta_nonzero_and_q=0_then_N(v)=0_and_(L-lambda(v))*U=0",
+      "local_gap": "the_planar_spectrum_is_sums_of_two_integer_squares_shell_3_is_absent_and_no_beta_nonzero_x_independent_state_has_2<lambda(v)<4",
+      "endpoints": "the_exclusion_is_the_maximal_strict_open_spectral_gap_2<lambda<4"
+    },
+    "analytic_induction": {
+      "branch": "t_maps_to_(v(t),beta(t))_is_real_analytic_in_the_Banach_norm_of_X_times_R_with_F(v(t),beta(t))=0_and_v(0)=v0",
+      "beta_zero_order": "F(v0,beta(0))=-beta(0)*g0=0_and_g0_nonzero_so_beta(0)=0",
+      "coefficient_step": "if_all_lower_v_coefficients_are_x_independent_then_the_streamwise_nonzero_part_at_order_n_is_DN(v0)*(I-Pix)*v_n=0",
+      "kernel_use": "the_internal_streamwise_kernel_theorem_gives_(I-Pix)*v_n=0_for_every_n",
+      "convergence": "Banach_norm_convergence_and_boundedness_of_Pix_turn_coefficientwise_x_independence_into_x_independence_of_v(t)",
+      "lambda_neighborhood": "continuity_of_lambda_at_lambda(v0)=5/2_gives_2<lambda(v(t))<4_for_small_abs(t)",
+      "conclusion": "the_x_independent_classification_then_forces_beta(t)=0_for_every_small_abs(t)",
+      "formal_or_modewise_analyticity_is_insufficient": true
+    },
+    "smooth_jets": {
+      "streamwise_flatness": "for_a_C_infinity_solution_branch_the_same_finite_order_induction_gives_every_derivative_at_0_of_(I-Pix)*v_equal_to_zero",
+      "projected_equation": "writing_a=Pix*v_and_r=(I-Pix)*v_the_exact_projection_is_Pix*N(v)=N(a)+Pix*N(r)_with_Pix*N(r)_flat",
+      "nonzero_q_jet_case": "if_beta_has_a_first_nonzero_jet_and_q_has_a_first_nonzero_jet_q_d_then_the_q_and_Lq_pairing_jets_force_L*q_d=(5/2)*q_d_which_is_impossible_because_5/2_is_not_in_the_planar_spectrum",
+      "zero_q_jet_case": "if_every_q_jet_is_zero_then_the_projected_streamwise_equation_at_the_first_nonzero_beta_jet_forces_that_coefficient_times_g0=0_which_is_impossible",
+      "conclusion": "every_derivative_beta^(n)(0)=0_for_every_nonnegative_integer_n",
+      "flat_branch_excluded": false
+    },
+    "witness": {
+      "base_raw_mass": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "base_raw_stokes_mass": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "lambda0": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "lower_gap_endpoint": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "upper_gap_endpoint": {
+        "numerator": 4,
+        "denominator": 1
+      },
+      "simple_root_cosine": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "simple_root_second_derivative": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "double_root_cosine": {
+        "numerator": -1,
+        "denominator": 1
+      },
+      "double_root_second_derivative": {
+        "numerator": -3,
+        "denominator": 1
+      },
+      "variance_example_mass": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "variance_example_stokes_mass": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "variance_example_second_stokes_mass": {
+        "numerator": 17,
+        "denominator": 2
+      },
+      "variance_example_energy_defect": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "variance_example_enstrophy_defect": {
+        "numerator": 9,
+        "denominator": 4
+      },
+      "distinction_u_mass": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "distinction_u_stokes_mass": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "distinction_u_quotient": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "distinction_q_mass": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "distinction_q_stokes_mass": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "distinction_q_quotient": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "distinction_u_is_multishell": true,
+      "distinction_is_pairing_only_not_exact_eigenstate": true
+    },
+    "truth": {
+      "streamwise_kernel_proved_self_contained": true,
+      "exact_2d3c_leray_split_certified": true,
+      "planar_energy_enstrophy_pairings_certified": true,
+      "q_nonzero_forces_q_single_shell_not_full_v": true,
+      "q_zero_forces_u_single_shell": true,
+      "local_x_independent_gap_certified": true,
+      "local_real_analytic_beta_zero_certified": true,
+      "smooth_beta_jets_zero_certified": true,
+      "flat_smooth_branch_excluded": false,
+      "beta_zero_deformations_excluded": false,
+      "nonlocal_beta_nonzero_states_excluded": false,
+      "full_state_single_shell_in_q_nonzero_case_certified": false,
+      "uniform_residual_gap_certified": false,
+      "continuation_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "5377fe7f055b0858548eed46e8b1f9aa4aac0e3aedb886649ef21d06a2ede9f2"
+}

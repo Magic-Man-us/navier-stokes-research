@@ -1,0 +1,273 @@
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from itertools import combinations, pairwise
+from math import atan2, cos, pi, sin, sqrt
+from pathlib import Path
+
+import numpy as np
+
+SCRIPT_DIRECTORY = Path(__file__).resolve().parent
+sys.path[:0] = [str(SCRIPT_DIRECTORY), "src", "tests"]
+
+import b21_scout as scout  # noqa: E402
+import test_nonlinear_weight_log_gradient_robustness as phase_source  # noqa: E402
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger(__name__)
+
+MODE_X = (1, 0, 0)
+MODE_Y = (0, 1, 0)
+MODE_Z = (1, 1, 0)
+MODE_ONE = (0, 0, 1)
+MODE_SHELL = (1, 2, 0)
+MODE_TWIST = (0, 2, 1)
+
+
+def base_field() -> scout.Field:
+    return {
+        mode: np.asarray(
+            [float(component[0]) + 1j * float(component[1]) for component in value],
+            dtype=np.complex128,
+        )
+        for mode, value in phase_source._phase_shape("1").items()
+        if scout.representative(mode)
+    }
+
+
+BASE_FIELD = base_field()
+
+
+def build(x: float, y: float, z: float, theta: float) -> scout.Field:
+    shell = (39.0 / (y * z) + 4.0 * x) / 43.0
+    one_squared = (145.0 - 56.0 * x * x - 20.0 * y * y - 33.0 * z * z) / 36.0
+    twist_squared = (4671.0 - 11.0 * z * z - 4120.0 * shell * shell) / 1500.0
+    if one_squared <= 0 or twist_squared <= 0:
+        raise ArithmeticError("negative spectator energy")
+    factors = {
+        MODE_X: x,
+        MODE_Y: y,
+        MODE_Z: z,
+        MODE_ONE: sqrt(one_squared),
+        MODE_SHELL: shell,
+        MODE_TWIST: sqrt(twist_squared) * (cos(theta) + 1j * sin(theta)),
+    }
+    result: scout.Field = {}
+    for mode, value in BASE_FIELD.items():
+        scout.set_mode(result, mode, factors.get(mode, 1.0) * value)
+    return result
+
+
+def basic(field: scout.Field) -> tuple[float, float, float, float, float]:
+    norm = scout.inner(field, field)
+    nonlinear = scout.nonlinear(field)
+    stretching = scout.inner(field, nonlinear)
+    lambda_field = scout.lam(field)
+    dissipation = scout.inner(field, lambda_field)
+    direction_z = scout.add(
+        scout.scale(nonlinear, 1 / stretching),
+        scout.scale(lambda_field, -1 / dissipation),
+    )
+    stretching_rate_raw = scout.stretching_derivative(field, direction_z)
+    dissipation_rate_raw = 2 * scout.inner(direction_z, lambda_field)
+    stretching_rate = 1.5 * norm * stretching_rate_raw / stretching
+    dissipation_rate = 1.5 * norm * dissipation_rate_raw / dissipation
+    return norm, stretching, dissipation, stretching_rate, stretching_rate - dissipation_rate
+
+
+def full_rates(field: scout.Field) -> tuple[float, float]:
+    norm = scout.inner(field, field)
+    nonlinear = scout.nonlinear(field)
+    lambda_field = scout.lam(field)
+    stretching = scout.inner(field, nonlinear)
+    dissipation = scout.inner(field, lambda_field)
+    direction_z = scout.add(
+        scout.scale(nonlinear, 1 / stretching),
+        scout.scale(lambda_field, -1 / dissipation),
+    )
+    nonlinear_rate = scout.linearized(field, direction_z)
+    lambda_rate = scout.lam(direction_z)
+    nonlinear_on_nonlinear = scout.linearized(field, nonlinear)
+    mixed = scout.add(scout.linearized(field, lambda_field), scout.lam(nonlinear))
+    stretching_rate_raw = scout.stretching_derivative(field, direction_z)
+    dissipation_rate_raw = 2 * scout.inner(direction_z, lambda_field)
+
+    q4 = scout.inner(nonlinear, nonlinear) + scout.inner(field, nonlinear_on_nonlinear)
+    q3 = -2 * scout.inner(nonlinear, lambda_field) - scout.inner(field, mixed)
+    q2 = scout.inner(lambda_field, lambda_field) + scout.inner(field, scout.lam(lambda_field))
+
+    second_nonlinear = scout.linearized(direction_z, nonlinear)
+    iterated_nonlinear = scout.linearized(field, nonlinear_rate)
+    q4_rate = (
+        2 * scout.inner(nonlinear, nonlinear_rate)
+        + scout.inner(direction_z, nonlinear_on_nonlinear)
+        + scout.inner(field, scout.add(second_nonlinear, iterated_nonlinear))
+    )
+    mixed_rate = scout.add(
+        scout.linearized(direction_z, lambda_field),
+        scout.linearized(field, lambda_rate),
+        scout.lam(nonlinear_rate),
+    )
+    q3_rate = (
+        -2 * (scout.inner(nonlinear_rate, lambda_field) + scout.inner(nonlinear, lambda_rate))
+        - scout.inner(direction_z, mixed)
+        - scout.inner(field, mixed_rate)
+    )
+    q2_rate = (
+        2 * scout.inner(lambda_rate, lambda_field)
+        + scout.inner(direction_z, scout.lam(lambda_field))
+        + scout.inner(field, scout.lam(lambda_rate))
+    )
+    raw_crossing_rate = (
+        q4_rate / stretching**2
+        - 2 * q4 * stretching_rate_raw / stretching**3
+        + q3_rate / (stretching * dissipation)
+        - q3
+        * (stretching_rate_raw * dissipation + stretching * dissipation_rate_raw)
+        / (stretching**2 * dissipation**2)
+        + q2_rate / dissipation**2
+        - 2 * q2 * dissipation_rate_raw / dissipation**3
+    )
+    return 1.5 * norm * stretching_rate_raw / stretching, 1.5 * norm**2 * raw_crossing_rate
+
+
+def roots_for_point(task: tuple[float, float, float, int]) -> list[tuple[float, ...]]:
+    x, y, z, phases = task
+    try:
+        points = []
+        for index in range(phases + 1):
+            theta = 2 * pi * index / phases
+            values = basic(build(x, y, z, theta))
+            points.append((theta, values[4], values[:3]))
+    except ArithmeticError:
+        return []
+    roots: list[tuple[float, ...]] = []
+    for left, right in pairwise(points):
+        if left[1] * right[1] > 0:
+            continue
+        left_theta, left_value = left[:2]
+        right_theta = right[0]
+        for _ in range(52):
+            middle = (left_theta + right_theta) / 2
+            middle_value = basic(build(x, y, z, middle))[4]
+            if left_value * middle_value <= 0:
+                right_theta = middle
+            else:
+                left_theta, left_value = middle, middle_value
+        theta = (left_theta + right_theta) / 2
+        field = build(x, y, z, theta)
+        norm, stretching, dissipation, _, crossing_residual = basic(field)
+        stretching_rate, crossing_rate = full_rates(field)
+        shell = (39.0 / (y * z) + 4.0 * x) / 43.0
+        one_squared = (145.0 - 56.0 * x * x - 20.0 * y * y - 33.0 * z * z) / 36.0
+        twist_squared = (4671.0 - 11.0 * z * z - 4120.0 * shell * shell) / 1500.0
+        roots.append(
+            (
+                x,
+                y,
+                z,
+                shell,
+                sqrt(one_squared),
+                sqrt(twist_squared),
+                theta,
+                norm,
+                stretching,
+                dissipation,
+                crossing_residual,
+                stretching_rate,
+                crossing_rate,
+            )
+        )
+    return roots
+
+
+def cross(left: tuple[float, float], right: tuple[float, float]) -> float:
+    return left[0] * right[1] - left[1] * right[0]
+
+
+def find_circuits(rows: list[tuple[float, ...]]) -> list[dict[str, object]]:
+    if not rows:
+        return []
+    scale = max(1.0, float(np.median([abs(row[12]) for row in rows])))
+    vectors = [(row[11], row[12] / scale) for row in rows]
+    indices = sorted(
+        range(len(rows)),
+        key=lambda index: atan2(vectors[index][1], vectors[index][0]),
+    )
+    stride = max(1, len(indices) // 96)
+    reduced = indices[::stride]
+    result: list[dict[str, object]] = []
+    for triple in combinations(reduced, 3):
+        first, second, third = (vectors[index] for index in triple)
+        raw = (cross(second, third), cross(third, first), cross(first, second))
+        if not (all(value > 1e-10 for value in raw) or all(value < -1e-10 for value in raw)):
+            continue
+        total = sum(raw)
+        weights = tuple(value / total for value in raw)
+        result.append(
+            {
+                "indices": triple,
+                "weights": weights,
+                "minimum_weight": min(weights),
+                "area": abs(total),
+            }
+        )
+    return sorted(
+        result,
+        key=lambda item: (item["minimum_weight"], item["area"]),
+        reverse=True,
+    )[:20]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--grid", type=int, default=31)
+    parser.add_argument("--minimum", type=float, default=0.65)
+    parser.add_argument("--maximum", type=float, default=1.35)
+    parser.add_argument("--phases", type=int, default=32)
+    parser.add_argument("--output", default="/tmp/b27_active_triad_scout.json")
+    arguments = parser.parse_args()
+    values = np.linspace(arguments.minimum, arguments.maximum, arguments.grid)
+    tasks = [
+        (float(x), float(y), float(z), arguments.phases)
+        for x in values
+        for y in values
+        for z in values
+    ]
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        rows = [row for block in executor.map(roots_for_point, tasks) for row in block]
+    circuits = find_circuits(rows)
+    document = {
+        "tasks": len(tasks),
+        "coarse_phase_grid_evaluation_cap": len(tasks) * (arguments.phases + 1),
+        "root_count": len(rows),
+        "rate_ranges": {
+            "stretching_rate": [min(row[11] for row in rows), max(row[11] for row in rows)],
+            "crossing_rate": [min(row[12] for row in rows), max(row[12] for row in rows)],
+        }
+        if rows
+        else {},
+        "invariant_ranges": {
+            "q": [min(row[7] for row in rows), max(row[7] for row in rows)],
+            "S": [min(row[8] for row in rows), max(row[8] for row in rows)],
+            "D": [min(row[9] for row in rows), max(row[9] for row in rows)],
+            "crossing_residual": [min(row[10] for row in rows), max(row[10] for row in rows)],
+        }
+        if rows
+        else {},
+        "circuits": circuits,
+        "rows": rows,
+    }
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    logger.info(
+        json.dumps({key: value for key, value in document.items() if key != "rows"}, indent=2)
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,223 @@
+{
+  "schema_version": "b179-initial-nse-curvature-v1",
+  "source": {
+    "sealed_b169_commit": "ff7dc6d246ba063145c4d9a3a6f9accf70cfb7ad",
+    "sealed_b175_commit": "657983bcaf029b6f60d7ec0c91be2832775b5388",
+    "sealed_b176_commit": "f307dfadd8d8bd03d0099dde8ec00302ca3a2b4c",
+    "sealed_b178_commit": "4f5602d45f6e51d6c501fd072b4187cf8ea06d68",
+    "dependencies": [
+      {
+        "role": "b169_python_source",
+        "path": "src/ns_persistence/certification/forced_stationary_regularity.py",
+        "sha256": "60d4e7f903ded8b4e876a8c2b74f4b21e10e3de3f657ae93c329efeee22a3cf2"
+      },
+      {
+        "role": "b169_proof",
+        "path": "proofs/b169-forced-stationary-shape-regularity.md",
+        "sha256": "8e3a2a772a6278fbf41dfa69e8432f51a7a7fd4d540fe27fba7fac936cbca214"
+      },
+      {
+        "role": "b169_certificate",
+        "path": "research/runs/b169-forced-regularity/b169-forced-regularity-certificate.json",
+        "sha256": "4dc1c6235855c7997a881968d13ddb09ae0f5396e3d1c76003f758442d17246b"
+      },
+      {
+        "role": "b169_evidence_readme",
+        "path": "research/runs/b169-forced-regularity/README.md",
+        "sha256": "6f6280f2f34353215208c85a1f4982f756ab01b87e76b5d4c986892add80c983"
+      },
+      {
+        "role": "b175_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_root.py",
+        "sha256": "db9c90de462679ae5303eab88db86f9253195eb00420ac7616f1f29eb019da30"
+      },
+      {
+        "role": "b175_proof",
+        "path": "proofs/b175-exact-stationary-shape-root.md",
+        "sha256": "4f72c75c0669def53741ee7a3f2b1517962e1e667a2658c53e914ca988675953"
+      },
+      {
+        "role": "b175_certificate",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-exact-stationary-shape-root.json",
+        "sha256": "03ed25ef00ad8c0a8c6e9c9aca96808e1849cb4b2dc2026d259fb4735f69b1f7"
+      },
+      {
+        "role": "b175_summary",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-summary.json",
+        "sha256": "a184e1334c87de67daad676e3006208ae9b7aff84b9ca5b3a0c09fa9f104e4f9"
+      },
+      {
+        "role": "b176_python_source",
+        "path": "src/ns_persistence/certification/stationary_quotient_local_maximum.py",
+        "sha256": "052195b7b6c6b693062cf49b865431a0bbadac4836e037a573df1e3cb059cf81"
+      },
+      {
+        "role": "b176_proof",
+        "path": "proofs/b176-quotient-local-maximum.md",
+        "sha256": "44080c2c00511ae587d0e9e1e81da6b80cc98193845dcc8fed564dab24162a47"
+      },
+      {
+        "role": "b176_certificate",
+        "path": "research/runs/b176-quotient-local-maximum/b176-quotient-local-maximum.json",
+        "sha256": "6c517cdb948643a3b1037ea0b312bf11232e8d23a79cc1b8f5e2c1cc2fd3e73d"
+      },
+      {
+        "role": "b176_summary",
+        "path": "research/runs/b176-quotient-local-maximum/b176-summary.json",
+        "sha256": "33035440a9e698129d3710482c875bc6a0b455b22b672991b69236d5565ca97c"
+      },
+      {
+        "role": "b178_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_nse_transversality.py",
+        "sha256": "ca1e779431acdd2fea3d79304d62962a775638e1e4a8f90b17afd39e472030e0"
+      },
+      {
+        "role": "b178_proof",
+        "path": "proofs/b178-instantaneous-nse-transversality.md",
+        "sha256": "960dd4371b7279742b22c756cc8dd3b565bc3cfbccffec376cb4f50d4a5da545"
+      },
+      {
+        "role": "b178_certificate",
+        "path": "research/runs/b178-instantaneous-nse-transversality/b178-instantaneous-nse-transversality.json",
+        "sha256": "58ada4b35842a8cf92a4104e13fec9718be505008c57294cce8f3728c7d89f98"
+      },
+      {
+        "role": "b178_summary",
+        "path": "research/runs/b178-instantaneous-nse-transversality/b178-summary.json",
+        "sha256": "c68590abe86dd78f69a0f2b33f304d4f68bbade0e6e3c03b15e7efd2a49f748b"
+      }
+    ],
+    "b169_has_no_historical_summary_json": true,
+    "every_available_dependency_byte_locked": true,
+    "every_dependency_hash_revalidated": true,
+    "dependency_certificates_strictly_reparsed": true,
+    "dependency_summaries_strictly_reparsed": true,
+    "theorem_gates_reconstructed_from_dependencies": true
+  },
+  "first_variation": {
+    "torus": "T3=(R/(2*pi*Z))^3",
+    "field_class": "real_mean_zero_divergence_free",
+    "lambda_operator": "Lambda=-Delta",
+    "projection": "Pi_0_is_the_mean_zero_solenoidal_Fourier_projection_with_zero_mode_set_to_zero",
+    "omega": "omega=curl(w)",
+    "enstrophy": "e(w)=(1/2)*||w||E^2",
+    "stretching": "S(w)=integral_omega_i*omega_j*partial_j(w_i)",
+    "dissipation": "D(w)=(w,Lambda*w)E=||w||X^2",
+    "objective": "f(w)=logTheta(w)=const+4log(S)-3log(e)-3log(D)",
+    "f_s": "F_S(w)=curl((omega_dot_grad)w)+curl((grad_w)^T*omega)-div(omega_tensor_omega)",
+    "f_s_third_term_identity": "-div(omega_tensor_omega)=-(omega_dot_grad)omega_because_div(omega)=0",
+    "stretching_variation": "DS(w)[h]=L2_pair(Pi_0*F_S(w),h)",
+    "enstrophy_variation": "De(w)[h]=(w,h)E",
+    "dissipation_variation": "DD(w)[h]=2*(h,Lambda*w)E",
+    "stretching_log_factor": {
+      "numerator": 4,
+      "denominator": 1
+    },
+    "enstrophy_log_factor": {
+      "numerator": -3,
+      "denominator": 1
+    },
+    "dissipation_log_factor": {
+      "numerator": -6,
+      "denominator": 1
+    },
+    "full_stationarity": "Df(w)=0_in_X*",
+    "projected_elliptic_equation": "Lambda^2*w=(2D/(3S))*Pi_0*F_S(w)-(D/(2e))*Lambda*w"
+  },
+  "smooth_bootstrap": {
+    "starting_regularity": "w_in_H3_from_B169_before_iteration",
+    "integer_index": "integer_s>=3",
+    "algebra_input": "H^(s-1)(T3)_is_a_Banach_algebra_because_s-1>3/2",
+    "factor_regularities": "omega_and_grad(w)_in_H^(s-1)",
+    "three_term_regularities": "each_term_of_F_S_has_one_derivative_of_an_H^(s-1)_product_and_lies_in_H^(s-2)",
+    "projection_order": "Pi_0_is_bounded_on_every_H^q",
+    "lower_order_term": "Lambda*w_in_H^(s-2)",
+    "elliptic_inverse": "Lambda^(-2)_on_mean_zero_fields_maps_H^(s-2)_to_H^(s+2)",
+    "gain": "w_in_H^s_implies_w_in_H^(s+2)_for_every_integer_s>=3",
+    "induction": "H3_to_H5_to_H7_and_Sobolev_nesting_gives_every_finite_H^m",
+    "every_finite_sobolev_order_certified": true,
+    "spatial_c_infinity_certified": true,
+    "analyticity_certified": false
+  },
+  "nse_dynamics": {
+    "parameters": "A>0_and_nu>0",
+    "projected_nse": "u_t=N(u)-nu*Lambda*u",
+    "nonlinearity": "N(u)=Pi_0*(u_cross_curl(u))",
+    "initial_data": "u(0)=A*w",
+    "local_solution": "unique_smooth_local_projected_NSE_solution",
+    "positive_component": "S(u(t))>0_after_nonquantitative_interval_shrink",
+    "residual": "r=A*N(w)-nu*Lambda*w",
+    "quadratic_scaling": "N(A*w)=A^2*N(w)",
+    "initial_velocity": "u_t(0)=A*r",
+    "objective_scale_invariance": "f(A*w)=f(w)",
+    "derivative_scaling": "Df(A*w)=A^(-1)*Df(w)=0",
+    "hessian_scaling": "D2f(A*w)[p,q]=A^(-2)*D2f(w)[p,q]",
+    "curve_second_derivative": "d2_dt2_f(u(t))|0+=D2f(Aw)[Ar,Ar]+Df(Aw)[u_tt(0)]",
+    "stationary_term_vanishes": "Df(Aw)[u_tt(0)]=0",
+    "scaled_hessian_identity": "D2f(Aw)[Ar,Ar]=D2f(w)[r,r]"
+  },
+  "curvature": {
+    "gauge_space": "G_w=span(w,partial_1*w,partial_2*w,partial_3*w)",
+    "direct_sum": "X=K_direct_sum_G_w",
+    "decomposition": "r=k+gamma_with_k_in_K_and_gamma_in_G_w",
+    "hessian_gauge_kernel": "D2f(w)[gamma]=0_in_X*_for_gamma_in_G_w",
+    "hessian_reduction": "D2f(w)[r,r]=D2f(w)[k,k]",
+    "b178_coefficient_choice": "a=A",
+    "b178_distance": "dist_L2(r,G_w)>nu/26",
+    "norm_chain": "nu/26<dist_L2(r,G_w)<=||k||L2<=||k||X",
+    "l2_to_x_reason": "mean_zero_side_2pi_Fourier_modes_have_|k|>=1",
+    "root_coercivity": {
+      "numerator": 20830183,
+      "denominator": 250000000
+    },
+    "transversality_divisor": 26,
+    "squared_divisor": 676,
+    "curvature_coefficient": {
+      "numerator": 20830183,
+      "denominator": 169000000000
+    },
+    "initial_curvature": "d2_dt2_f(u(t))|0+<-(20830183/169000000000)*nu^2"
+  },
+  "local_drop": {
+    "first_derivative": "d_dt_f(u(t))|0+=Df(Aw)[Ar]=0",
+    "peano_taylor": "f(u(t))=f(Aw)+(1/2)*f_second(0+)*t^2+o(t^2)",
+    "peano_half_factor": {
+      "numerator": 1,
+      "denominator": 2
+    },
+    "safe_quarter_coefficient": {
+      "numerator": 20830183,
+      "denominator": 676000000000
+    },
+    "exact_safe_drop": "there_exists_T>0_nonquantitative_such_that_0<t<T_implies_f(u(t))<f(Aw)-(20830183/676000000000)*nu^2*t^2",
+    "curvature_exceeds_coarse_floor": "20830183/169000000000>1/8788",
+    "coarse_curvature_floor": {
+      "numerator": 1,
+      "denominator": 8788
+    },
+    "coarse_integrated_drop": {
+      "numerator": 1,
+      "denominator": 17576
+    },
+    "sharper_drop": "after_possible_further_shrink_0<t<T_implies_f(u(t))<f(Aw)-nu^2*t^2/17576",
+    "time_interval_is_nonquantitative": true,
+    "explicit_time_horizon_certified": false
+  },
+  "truth": {
+    "b175_full_stationary_shape_used": true,
+    "b169_to_all_finite_sobolev_bootstrap_certified": true,
+    "stationary_shape_spatially_smooth": true,
+    "stationary_shape_analyticity_certified": false,
+    "exact_initial_nse_curvature_certified": true,
+    "nonquantitative_short_time_drop_certified": true,
+    "explicit_short_time_horizon_certified": false,
+    "local_projected_nse_solution_only": true,
+    "global_trajectory_control_certified": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_INITIAL_NSE_CURVATURE_AND_LOCAL_DROP_ONLY"
+  },
+  "mathematical_sha256": "599103d66e8f63273b067180cc17ce11e27b864ff0e2d3c328ec848701dbb2e3"
+}

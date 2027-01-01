@@ -1,0 +1,109 @@
+{
+  "compact_optimization": false,
+  "driver_sha256": "0f005e3a5ce17633bba39d3e30b2ecfe0e7a6432f260d94b809ade9baddec188",
+  "grid": 26,
+  "localized_cutoffs": [
+    {
+      "D": 121.0663159087343,
+      "S": -0.006840509603548281,
+      "cutoff_inner": 1.5707963267948966,
+      "cutoff_outer": 2.5132741228718345,
+      "d_normalized": 35.993644495401426,
+      "e": 1.6817735131573273,
+      "phi_normalized": 3.242584744647015e-17
+    },
+    {
+      "D": 153.2761167275472,
+      "S": -0.0059986534083700735,
+      "cutoff_inner": 1.8849555921538759,
+      "cutoff_outer": 2.827433388230814,
+      "d_normalized": 35.835868977910984,
+      "e": 2.1385851815401167,
+      "phi_normalized": 4.595385673954789e-18
+    },
+    {
+      "D": 295.938243479602,
+      "S": -0.0033042387300519557,
+      "cutoff_inner": 2.199114857512855,
+      "cutoff_outer": 3.015928947446201,
+      "d_normalized": 42.97890994446273,
+      "e": 3.442830958975145,
+      "phi_normalized": 1.40878691273739e-20
+    }
+  ],
+  "optimization": {
+    "final": {
+      "D": 1.3945860458744281,
+      "S": 0.011595332233386645,
+      "d_normalized": 1.3945860458744284,
+      "e": 0.49999999999999994,
+      "phi_normalized": 6.664949155769452e-09
+    },
+    "history": [
+      {
+        "DD_direction": -1.8743891340045563e-13,
+        "DS_direction": 7.866176939175183e-05,
+        "De_direction": 2.4346307302666568e-14,
+        "S": 0.011595077630602448,
+        "iteration": 0,
+        "phi": 6.664363796527786e-09,
+        "step": 0.0078125
+      },
+      {
+        "DD_direction": 1.348907357302056e-10,
+        "DS_direction": 4.776471822290824e-07,
+        "De_direction": 2.505192990247272e-11,
+        "S": 0.011595332229078147,
+        "iteration": 5,
+        "phi": 6.664949145864175e-09,
+        "step": 3.0517578125e-05
+      },
+      {
+        "DD_direction": 3.787069047890084e-09,
+        "DS_direction": 1.3477506982380628e-08,
+        "De_direction": 4.366418549181424e-10,
+        "S": 0.011595332233383323,
+        "iteration": 10,
+        "phi": 6.664949155762545e-09,
+        "step": 4.76837158203125e-07
+      },
+      {
+        "DD_direction": 4.081151779350865e-08,
+        "DS_direction": 1.3000926635892207e-09,
+        "De_direction": 1.0663438781382805e-09,
+        "S": 0.011595332233386527,
+        "iteration": 15,
+        "phi": 6.664949155769411e-09,
+        "step": 5.960464477539063e-08
+      },
+      {
+        "DD_direction": 1.4109143786583456e-07,
+        "DS_direction": 1.3366817109936e-09,
+        "De_direction": 1.8833502398879136e-08,
+        "S": 0.011595332233386638,
+        "iteration": 20,
+        "phi": 6.664949155769447e-09,
+        "step": 3.725290298461914e-09
+      },
+      {
+        "DD_direction": 7.191526012527426e-07,
+        "DS_direction": 9.333340909647964e-09,
+        "De_direction": 2.7783247788249126e-07,
+        "S": 0.011595332233386645,
+        "iteration": 21,
+        "phi": 6.664949155769452e-09,
+        "step": 0.0
+      }
+    ],
+    "termination": "line_search_failure"
+  },
+  "random_seed": 165,
+  "seed_kind": "b3",
+  "seed_radius": 100.0,
+  "side": 6.283185307179586,
+  "side_multiple_2pi": 1,
+  "strict_mask_semantics": "abs(k_i)<N/3 componentwise",
+  "target_d": 1.3945860458743784,
+  "truth_boundary": "floating deterministic candidates only; localized rows are numerical Euclidean lower-bound candidates, not rigorous enclosures or upper bounds",
+  "wall_seconds": 5.1973498202860355
+}

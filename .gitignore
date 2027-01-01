@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.py[cod]
+.env
+private-plans/
+sources/*.pdf
+sources/*.tex
+sources/*.txt
+research/runs/g2-adjoint-manifold-v*/g2-adjoint-manifold-v*-results.npz

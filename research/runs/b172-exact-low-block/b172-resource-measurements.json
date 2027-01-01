@@ -1,0 +1,18 @@
+{
+  "schema_version": "b172-resource-measurements-v1",
+  "command": "env OMP_PROC_BIND=spread OMP_PLACES=cores /usr/bin/time -v /tmp/b172-direct-low-block b172-fixed-center.txt b172-fixed-directions.txt b172-fixed-scalars.txt 32",
+  "wall_seconds": 165.12,
+  "user_seconds": 4768.80,
+  "system_seconds": 3.73,
+  "cpu_percent": 2890,
+  "maximum_resident_kibibytes": 2389784,
+  "ubsan_wall_seconds": 317.90,
+  "ubsan_user_seconds": 5337.96,
+  "ubsan_system_seconds": 2.75,
+  "ubsan_cpu_percent": 1679,
+  "ubsan_maximum_resident_kibibytes": 2390516,
+  "release_and_ubsan_stdout_byte_identical": true,
+  "quarter_shift_assertion_passed": true,
+  "threads": 32,
+  "measurement_is_not_a_mathematical_premise": true
+}

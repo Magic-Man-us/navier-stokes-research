@@ -1,0 +1,248 @@
+from __future__ import annotations
+
+import json
+import logging
+import sys
+from fractions import Fraction
+from itertools import combinations_with_replacement
+from pathlib import Path
+
+sys.path[:0] = ["src", "tests"]
+
+import test_additional_c_weight_fiber_reduction as b25
+import test_finite_support_clean_edge_obstruction as exact
+import test_moving_normal_residual_sign_obstruction as moving
+import test_nonlinear_weight_log_gradient_robustness as phase_source
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger(__name__)
+
+MODE_X = (1, 0, 0)
+MODE_Y = (0, 1, 0)
+MODE_Z = (1, 1, 0)
+MODE_ONE = (0, 0, 1)
+MODE_SHELL = (1, 2, 0)
+MODE_TWIST = (0, 2, 1)
+
+
+def restricted(
+    shape: exact.ExactField,
+    representatives: set[exact.Mode],
+) -> exact.ExactField:
+    return {
+        mode: value
+        for mode, value in shape.items()
+        if mode in representatives or tuple(-entry for entry in mode) in representatives
+    }
+
+
+def triad_orbits(shape: exact.ExactField) -> set[tuple[exact.Mode, exact.Mode, exact.Mode]]:
+    def canonical(
+        triad: tuple[exact.Mode, exact.Mode, exact.Mode],
+    ) -> tuple[exact.Mode, exact.Mode, exact.Mode]:
+        direct = tuple(sorted(triad))
+        negated = tuple(sorted(tuple(-entry for entry in mode) for mode in triad))
+        return min(direct, negated)
+
+    return {
+        canonical(triad)
+        for triad in combinations_with_replacement(sorted(shape), 3)
+        if all(sum(mode[coordinate] for mode in triad) == 0 for coordinate in range(3))
+    }
+
+
+def algebraic_phase_roots() -> tuple[
+    tuple[b25.QuadraticNumber, b25.QuadraticNumber],
+    tuple[b25.QuadraticNumber, b25.QuadraticNumber],
+]:
+    crossing_constant = Fraction(14_311_077_818_437_253, 7_507_251_984_375)
+    crossing_cosine = Fraction(-155_918, 65)
+    crossing_sine = Fraction(-257_054, 2_535)
+    radius_squared = crossing_cosine**2 + crossing_sine**2
+    radicand = radius_squared - crossing_constant**2
+    positive = (
+        b25._quadratic(
+            -crossing_constant * crossing_cosine / radius_squared,
+            -crossing_sine / radius_squared,
+            radicand,
+        ),
+        b25._quadratic(
+            -crossing_constant * crossing_sine / radius_squared,
+            crossing_cosine / radius_squared,
+            radicand,
+        ),
+    )
+    negative = (
+        b25._quadratic(
+            -crossing_constant * crossing_cosine / radius_squared,
+            crossing_sine / radius_squared,
+            radicand,
+        ),
+        b25._quadratic(
+            -crossing_constant * crossing_sine / radius_squared,
+            -crossing_cosine / radius_squared,
+            radicand,
+        ),
+    )
+    return positive, negative
+
+
+def main() -> None:
+    base = phase_source._phase_shape("1")
+    energies = {
+        mode: moving._inner(restricted(base, {mode}), restricted(base, {mode}))
+        for mode in (MODE_X, MODE_Y, MODE_Z, MODE_ONE, MODE_SHELL, MODE_TWIST)
+    }
+    assert energies == {
+        MODE_X: Fraction(56),
+        MODE_Y: Fraction(20),
+        MODE_Z: Fraction(44),
+        MODE_ONE: Fraction(36),
+        MODE_SHELL: Fraction(4_120),
+        MODE_TWIST: Fraction(1_500),
+    }
+
+    first_triad = restricted(base, {MODE_X, MODE_Y, MODE_Z})
+    second_triad = restricted(base, {MODE_Y, MODE_Z, MODE_SHELL})
+    first_nonlinear = exact._nonlinear(first_triad)
+    second_nonlinear = exact._nonlinear(second_triad)
+    triad_coefficients = {
+        "S_xyz": moving._inner(first_triad, first_nonlinear),
+        "T_xyz": moving._inner(moving._lambda(first_triad), first_nonlinear),
+        "S_yzu": moving._inner(second_triad, second_nonlinear),
+        "T_yzu": moving._inner(moving._lambda(second_triad), second_nonlinear),
+    }
+    assert triad_coefficients == {
+        "S_xyz": Fraction(-32),
+        "T_xyz": Fraction(-96),
+        "S_yzu": Fraction(344),
+        "T_yzu": Fraction(1_464),
+    }
+    orbits = triad_orbits(base)
+    assert orbits == {
+        ((-1, -2, 0), (0, 1, 0), (1, 1, 0)),
+        ((-1, -1, 0), (0, 1, 0), (1, 0, 0)),
+    }
+    phase_invariants = []
+    for phase in (
+        (Fraction(3, 5), Fraction()),
+        (Fraction(), Fraction(3, 5)),
+        (Fraction(-3, 5), Fraction()),
+        (Fraction(), Fraction(-3, 5)),
+    ):
+        full_shape = b25._phase_shape(phase)
+        nonlinear = exact._nonlinear(full_shape)
+        phase_stretching = moving._inner(full_shape, nonlinear)
+        phase_weighted = moving._inner(moving._lambda(full_shape), nonlinear)
+        assert phase_stretching == 312
+        assert phase_weighted == 1_368
+        phase_invariants.append(
+            {
+                "phase": [str(phase[0]), str(phase[1])],
+                "S": str(phase_stretching),
+                "T": str(phase_weighted),
+            }
+        )
+
+    norm = Fraction(4_816)
+    stretching = Fraction(312)
+    dissipation = Fraction(23_500)
+    q_constant = Fraction(116_920)
+    q_z_squared = Fraction(-132)
+    t_constant = Fraction(57_096, 43)
+    t_xyz = Fraction(1_728, 43)
+
+    product_square_bound = Fraction(145**3, 27 * 56 * 20 * 33)
+    z_square_bound = Fraction(145, 33)
+    assert product_square_bound == Fraction(609_725, 199_584) < 4
+    assert z_square_bound < 5
+    yzu_lower_bound = Fraction(31, 43)
+    assert yzu_lower_bound > 0
+
+    numerator_constant = -226_842_720
+    numerator_xyz = 40_608_000
+    numerator_z_squared = 1_770_912
+    numerator_upper = (
+        numerator_constant + 2 * numerator_xyz + 5 * numerator_z_squared
+    )
+    assert numerator_upper == -136_772_160 < 0
+    relative_rate_upper = (
+        3 * norm * Fraction(numerator_upper, 43) / (stretching * dissipation**2)
+    )
+    assert relative_rate_upper == Fraction(-23_935_128, 89_740_625) < 0
+
+    base_q = q_constant + q_z_squared
+    base_t = t_constant + t_xyz
+    base_rate = 3 * norm * (
+        base_t / (stretching * dissipation) - base_q / dissipation**2
+    )
+    assert base_q == 116_788
+    assert base_t == 1_368
+    assert base_rate == Fraction(-161_405_832, 448_703_125)
+
+    crossing_constant = Fraction(14_311_077_818_437_253, 7_507_251_984_375)
+    crossing_cosine = Fraction(-155_918, 65)
+    crossing_sine = Fraction(-257_054, 2_535)
+    invariant_rate_constant = Fraction(2_435_621_701_751, 851_886_750)
+    invariant_rate_cosine = Fraction(-233_877, 65)
+    invariant_rate_sine = Fraction(-128_527, 845)
+    roots = algebraic_phase_roots()
+    radicand = roots[0][0].radicand
+    zero = b25._quadratic(Fraction(), Fraction(), radicand)
+    one = b25._quadratic(Fraction(1), Fraction(), radicand)
+    algebraic_base_rate = b25._quadratic(base_rate, Fraction(), radicand)
+    root_records = []
+    for cosine, sine in roots:
+        assert b25._quadratic_add(
+            b25._quadratic_multiply(cosine, cosine),
+            b25._quadratic_multiply(sine, sine),
+        ) == one
+        crossing = b25._quadratic_add(
+            b25._quadratic(crossing_constant, Fraction(), radicand),
+            b25._quadratic_add(
+                b25._quadratic_scale(cosine, crossing_cosine),
+                b25._quadratic_scale(sine, crossing_sine),
+            ),
+        )
+        assert crossing == zero
+        stretching_rate = b25._quadratic_add(
+            b25._quadratic(invariant_rate_constant, Fraction(), radicand),
+            b25._quadratic_add(
+                b25._quadratic_scale(cosine, invariant_rate_cosine),
+                b25._quadratic_scale(sine, invariant_rate_sine),
+            ),
+        )
+        assert stretching_rate == algebraic_base_rate
+        root_records.append(
+            {
+                "cosine": [str(cosine.constant), str(cosine.radical_coefficient)],
+                "sine": [str(sine.constant), str(sine.radical_coefficient)],
+                "C": "0",
+                "rS_equals_rD": str(base_rate),
+            }
+        )
+
+    document = {
+        "mode_energies": {str(mode): str(value) for mode, value in energies.items()},
+        "triad_coefficients": {key: str(value) for key, value in triad_coefficients.items()},
+        "signed_zero_sum_triad_orbits": [str(orbit) for orbit in sorted(orbits)],
+        "full_field_phase_invariants": phase_invariants,
+        "fiber": {"q": str(norm), "S": str(stretching), "D": str(dissipation)},
+        "Q_formula": "116920-132*z^2",
+        "T_formula": "(57096+1728*x*y*z)/43",
+        "product_square_bound": str(product_square_bound),
+        "z_square_bound": str(z_square_bound),
+        "yzu_lower_bound": str(yzu_lower_bound),
+        "rate_upper_bound": str(relative_rate_upper),
+        "base_rate": str(base_rate),
+        "algebraic_c_zero_radicand": str(radicand),
+        "algebraic_c_zero_roots": root_records,
+        "conclusion": "Every admissible C=0 state in this family has rS<0.",
+    }
+    output = Path("/tmp/b27_active_triad_exact_null.json")
+    output.write_text(json.dumps(document, indent=2))
+    logger.info(json.dumps(document, indent=2))
+
+
+if __name__ == "__main__":
+    main()

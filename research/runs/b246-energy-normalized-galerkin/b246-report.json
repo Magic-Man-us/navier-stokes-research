@@ -1,0 +1,221 @@
+{
+  "schema_version": "b246-energy-normalized-galerkin-v1",
+  "verdict": "ENERGY_NORMALIZED_GATE_PROVED_IDEAL_SAMPLES_TAIL_UNCONTROLLED",
+  "payload": {
+    "dependencies": {
+      "b227_source_sha256": "752573e8b3be58e5105b30e08fb7461074fa13e063258a3c65db26593048eec0",
+      "b233_source_sha256": "558e1b69d5a25b4df6e1ed99d33c9a9ed313ef5d9d4d26ae54c64ea1d65eae1e",
+      "b234_source_sha256": "65becf1463a54ab27080e75ab26fedaf5f1dc4a0794ccd5d1adbfbec231c90b0",
+      "b244_source_sha256": "ffb11bbd8d5abed655be7d3323e8238252c57b08e6f82ee120e192933392cc07",
+      "b244_report_sha256": "95f179e2e5cdd48e852c1d67dd38dc2504c283df12615dbed67c7e89d2f0f4e1",
+      "b244_payload_sha256": "2e5de1341b3b3ad55eb1cb43c958f470bed92de91ef54e936aaefc18df5663dd",
+      "b245_source_sha256": "cf244c85f9b105012c836b3c292aa1f311aa80c67479f75919c4c8e3ab89ea85",
+      "b245_numerical_sha256": "5cb464402f0cdaf6b3fa0445a64a42e162e01b46249b0c868eae4785a0eb1126",
+      "b245_report_sha256": "4a8c4670dd4dd985b06e244792e176bcfd96ee6d0f494627287b188feb98059a",
+      "b245_payload_sha256": "df3e702634313743d4fd7835a7228a35d9cec5286f9cdb856f42fcb4dc5e73af",
+      "b245_commit": "1c3377ce66b33cfa398e8ceb25d843b6e7b9e0aa"
+    },
+    "theorem": {
+      "high_space": "H_Q=Q*L2_0(T2;C)",
+      "diffusion": "D_Q=-Delta-5/2>=3/2*I",
+      "transport": "A=Q*A_q*Q_is_skew_adjoint_on_the_form_domain",
+      "normalized_transport": "T=D_Q^-1/2*A*D_Q^-1/2",
+      "compactness": "T_is_bounded_compact_and_skew_adjoint",
+      "compactness_reason": "D_Q^-1/2_maps_L2_to_H1_A_maps_H1_to_L2_and_the_left_D_Q^-1/2_has_compact_L2_embedding",
+      "primal_factorization": "B=D_Q^1/2*(beta*I-T)*D_Q^1/2",
+      "dual_factorization": "B_star=D_Q^1/2*(beta*I+T)*D_Q^1/2",
+      "projection_hypothesis": "Pi_N_is_finite_Fourier_projection_in_H_Q_commuting_with_D_Q",
+      "normalized_source": "f=D_Q^-1/2*K",
+      "primal_equation": "(beta*I-Pi_N*T*Pi_N)*x_N=Pi_N*f",
+      "dual_equation": "(beta*I+Pi_N*T*Pi_N)*y_N=Pi_N*f",
+      "primal_response": "Y_N=D_Q^-1/2*x_N",
+      "dual_response": "W_N=D_Q^-1/2*y_N",
+      "primal_residual_identity": "D_Q^-1/2*R_N=E_N*f+E_N*T*Pi_N*x_N",
+      "dual_residual_identity": "D_Q^-1/2*R_dagger_N=E_N*f-E_N*T*Pi_N*y_N",
+      "response_bound": "norm(x_N),norm(y_N)<=norm(Pi_N*f)/beta",
+      "residual_bound": "delta_N=norm(E_N*f)+norm(E_N*T*Pi_N)*norm(Pi_N*f)/beta",
+      "source_tail_norm_domains": "kappa_N_and_epsilon_N_are_operator_norms_from_the_eight_dimensional_low_space_to_H_Q",
+      "coupling_norm_domain": "eta_N_is_the_high_to_high_operator_norm_from_Pi_N*H_Q_to_E_N*H_Q",
+      "primal_dual_schur_bound": "norm(F-F_pd_N)<=delta_dagger_N*delta_primal_N/beta",
+      "joint_exhaustion_convergence": "jointly_exhausting_Fourier_rectangles_imply_E_N*f_to_0_E_N*T*Pi_N_to_0_and_F_pd_N_to_F_in_norm",
+      "directed_promotion_gate": "sigma_min_lower(F_pd_N)=mu_N>0_and_delta_dagger_N*delta_primal_N<beta*mu_N_imply_F_and_L_beta_invertible",
+      "fixed_ny_vertical_limit": "fixed_Ny_with_Nz_to_infinity_exhausts_only_a_vertical_strip_not_H_Q",
+      "exact_theorem_proved": true
+    },
+    "exact_demonstrator": {
+      "role": "exact_rational_sign_and_residual_identity_demonstrator",
+      "beta": {
+        "numerator": 2,
+        "denominator": 1
+      },
+      "normalized_transport_rows": [
+        [
+          {
+            "numerator": 0,
+            "denominator": 1
+          },
+          {
+            "numerator": 1,
+            "denominator": 1
+          }
+        ],
+        [
+          {
+            "numerator": -1,
+            "denominator": 1
+          },
+          {
+            "numerator": 0,
+            "denominator": 1
+          }
+        ]
+      ],
+      "source": [
+        {
+          "numerator": 3,
+          "denominator": 1
+        },
+        {
+          "numerator": 5,
+          "denominator": 1
+        }
+      ],
+      "primal_response": [
+        {
+          "numerator": 3,
+          "denominator": 2
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ],
+      "dual_response": [
+        {
+          "numerator": 3,
+          "denominator": 2
+        },
+        {
+          "numerator": 0,
+          "denominator": 1
+        }
+      ],
+      "primal_residual": [
+        {
+          "numerator": 0,
+          "denominator": 1
+        },
+        {
+          "numerator": 7,
+          "denominator": 2
+        }
+      ],
+      "dual_residual": [
+        {
+          "numerator": 0,
+          "denominator": 1
+        },
+        {
+          "numerator": 13,
+          "denominator": 2
+        }
+      ],
+      "exact_schur": {
+        "numerator": 103,
+        "denominator": 5
+      },
+      "corrected_schur": {
+        "numerator": 23,
+        "denominator": 2
+      },
+      "exact_remainder": {
+        "numerator": 91,
+        "denominator": 10
+      }
+    },
+    "sampled_tail_no_go": {
+      "coefficient_class": "B233_smooth_real_divergence_free_profiles",
+      "sampled_interface": "ideal_exact_Q_values_at_z_j=2*pi*j/G_with_the_B234_grid_size",
+      "vertical_grid": 8192,
+      "alias_frequency": 8192,
+      "amplitude": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "perturbation_Q": "delta_Q=cos(y)*sin(L*z)",
+      "perturbation_V": "delta_V=-L*sin(y)*cos(L*z)",
+      "divergence_identity": "partial_y(delta_V)+partial_z(delta_Q)=0",
+      "horizontal_shift_set": [
+        -1,
+        1
+      ],
+      "reflection": "delta_Q_is_even_y_and_delta_V_is_odd_y",
+      "ideal_exact_sampled_Q_values_zero": true,
+      "ideal_exact_sample_values_and_exact_dft_unchanged": true,
+      "b234_binary64_sample_bytes_proved_unchanged": false,
+      "input_mode": [
+        1,
+        0
+      ],
+      "selected_shift": [
+        -1,
+        8192
+      ],
+      "output_mode": [
+        0,
+        8192
+      ],
+      "exact_output_coefficient_magnitude": {
+        "numerator": 2048,
+        "denominator": 1
+      },
+      "diffusion_weighted_magnitude_squared": {
+        "numerator": 8388608,
+        "denominator": 134217723
+      },
+      "weighted_magnitude_strictly_above_one_quarter": true,
+      "asymptotic_weighted_magnitude": "abs(amplitude)/4",
+      "ideal_exact_samples_uniformly_control_analytic_tail": false,
+      "exact_ideal_sampled_tail_no_go_proved": true
+    },
+    "b245_diagnostic_boundary": {
+      "arithmetic": "sealed_B245_binary64_nondirected_sampled_model",
+      "maximum_y_frequency": 129,
+      "maximum_z_frequency": 224,
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "corrected_margin": 7.56563177597209e-8,
+      "beta_times_margin": 7.56563177597209e-16,
+      "balanced_residual_target": 2.7505693548740213e-8,
+      "primal_horizontal_weighted_norm": 7.477746341366733e-7,
+      "dual_horizontal_weighted_norm": 7.532539147053918e-7,
+      "primal_vertical_weighted_norm": 5.9498604860805685e-6,
+      "dual_vertical_weighted_norm": 6.04373858882644e-6,
+      "horizontal_only_product_to_margin_ratio": 744.5038129792787,
+      "primal_vertical_to_balanced_target_ratio": 216.3137779288273,
+      "dual_vertical_to_balanced_target_ratio": 219.7268204896164,
+      "sampled_values_used_as_analytic_bounds": false
+    },
+    "truth": {
+      "energy_normalized_compact_galerkin_theorem_proved": true,
+      "jointly_exhausting_galerkin_schur_norm_convergence_proved": true,
+      "directed_finite_invertibility_gate_proved": true,
+      "ideal_uniform_samples_only_tail_control_no_go_proved_for_b233_class": true,
+      "b234_binary64_sample_bytes_proved_unchanged_by_alias": false,
+      "fixed_ny_vertical_ladder_exhausts_high_space": false,
+      "b234_intended_analytic_profile_tail_directed": false,
+      "b245_corrected_margin_directed": false,
+      "b246_directed_gate_closed": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "a52da39c30defb6c8aa0aeb36a5f0a8b479ce10c1520510f7642b4da5908c4c5"
+}

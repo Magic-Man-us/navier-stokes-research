@@ -1,0 +1,195 @@
+{
+  "schema_version": "b176-quotient-local-maximum-v1",
+  "source": {
+    "sealed_b175_commit": "657983bcaf029b6f60d7ec0c91be2832775b5388",
+    "sealed_b175_tag": "breakthrough-175-stationary-shape-root",
+    "dependencies": [
+      {
+        "role": "b175_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_root.py",
+        "sha256": "db9c90de462679ae5303eab88db86f9253195eb00420ac7616f1f29eb019da30"
+      },
+      {
+        "role": "b175_proof",
+        "path": "proofs/b175-exact-stationary-shape-root.md",
+        "sha256": "4f72c75c0669def53741ee7a3f2b1517962e1e667a2658c53e914ca988675953"
+      },
+      {
+        "role": "b175_certificate",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-exact-stationary-shape-root.json",
+        "sha256": "03ed25ef00ad8c0a8c6e9c9aca96808e1849cb4b2dc2026d259fb4735f69b1f7"
+      },
+      {
+        "role": "b175_summary",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-summary.json",
+        "sha256": "a184e1334c87de67daad676e3006208ae9b7aff84b9ca5b3a0c09fa9f104e4f9"
+      },
+      {
+        "role": "extended_d3_center_source",
+        "path": "src/ns_persistence/certification/stationary_center_bridge.py",
+        "sha256": "dbfd19a0c9a043609e7d22e3f90d8f2ab130163ed7f439b0409723024738e6b6"
+      },
+      {
+        "role": "extended_d3_interval_source",
+        "path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+        "sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815"
+      }
+    ],
+    "every_dependency_hash_approved": true,
+    "dependencies_revalidated_from_frozen_bytes": true
+  },
+  "b175_gates": {
+    "root_exists": true,
+    "full_stationarity": "DlogTheta(w)=0_in_X*",
+    "restricted_only_stationarity_used": false,
+    "root_coercivity": {
+      "numerator": 20830183,
+      "denominator": 250000000
+    },
+    "fixed_slice_local_coercivity": true,
+    "ward_sigma_lower": {
+      "numerator": 999999994249,
+      "denominator": 2000000000000
+    },
+    "ward_matrix_invertible": true,
+    "forced_h3_bootstrap": "B169_H2_multiplier_bound_then_forced_H2_to_H3_before_translation_Ward",
+    "root_in_h3": true,
+    "translation_tangents_in_x": true
+  },
+  "slice": {
+    "ambient_space": "X=real_mean_zero_divergence_free_dot_H2(T3)",
+    "positive_component": "Omega_plus={u_in_X:S(u)>0}",
+    "symmetry_group": "G=R_log_amplitude_times_T3_translation",
+    "group_action": "(s,y)*u=exp(s)*tau_y*u",
+    "full_translation_action_on_h2": "jointly_strongly_continuous",
+    "full_translation_action_c1_on_h2": false,
+    "derivative_loss": "d/dy_tau_y*u=partial*u_costs_one_Sobolev_derivative",
+    "b_map": "B:X->R4=four_fixed_unit_mode_X_coordinate_evaluations",
+    "b_is_finite_fourier_observable": true,
+    "affine_slice": "Sigma_w={u:B(u)=B(w)}=w+K_with_K=ker(B)",
+    "slice_equation": "Psi(u,s,y)=B(exp(s)*tau_y*u)-B(w)",
+    "finite_observable_slice_map_analytic": true,
+    "analyticity_reason": "each_B_row_is_a_fixed_mode_sine_cosine_rotation_of_continuous_X_covectors",
+    "parameter_derivative": "D_(s,y)Psi(w,0,0)=B*Gamma_raw(w)",
+    "parameter_derivative_invertible": true,
+    "theorem": "Banach_parameterized_implicit_function_theorem_on_Psi",
+    "normalized_representative": "exp(s(u))*tau_(y(u))*u=w+k(u)_with_k(u)_in_K",
+    "normalized_representative_continuous_in_h2": true,
+    "h3_neighborhood_required": false,
+    "h4_neighborhood_required": false,
+    "quotient_projection_open": true
+  },
+  "taylor": {
+    "original_radius": {
+      "numerator": 1917,
+      "denominator": 1000000000000
+    },
+    "slice_radius": {
+      "numerator": 1,
+      "denominator": 1000000000000
+    },
+    "extended_radius": {
+      "numerator": 959,
+      "denominator": 500000000000
+    },
+    "radius_identity": "R_prime=R+rho=959/500000000000",
+    "enstrophy_minus": {
+      "lower": {
+        "numerator": 290134927164209244225956528800053928968023371279950964286491310575088787440396907397137372421264287269,
+        "denominator": 242833611528216133864932738352939863330300854881517440156476551217363035650651062272000000000000000000
+      },
+      "upper": {
+        "numerator": 597395500000000000919681,
+        "denominator": 500000000000000000000000
+      }
+    },
+    "dissipation_minus": {
+      "lower": {
+        "numerator": 809347670003754489518702581119432166748912281252568575028492516277022122546768791571705591576131733507,
+        "denominator": 242833611528216133864932738352939863330300854881517440156476551217363035650651062272000000000000000000
+      },
+      "upper": {
+        "numerator": 833233500000000000919681,
+        "denominator": 250000000000000000000000
+      }
+    },
+    "stretching_minus": {
+      "lower": {
+        "numerator": 81265775402525985966349426339018533148362950907477568588619555274042293051303388665938191352426047219663883982156491777,
+        "denominator": 1897137590064188545819787018382342682267975428761855001222473056385648716020711424000000000000000000000000000000000000000
+      },
+      "upper": {
+        "numerator": 42837,
+        "denominator": 1000000
+      }
+    },
+    "k3": {
+      "lower": {
+        "numerator": 735464790727824495011247684806714781262317460632592116705290696366427323677903244990711372769452523040194604716218700964969060149615296152310779962401663632982649066680461737368796986753751585043938298875862455588403376664836714863415033159904782938947642659204833591545294223979287817003961290092935219272742185572462240343165138065905567015180813213851885624321178231330224689258972950590141298837471390714390868832212462519054333122879605252867260670316314933065847116528544507348597163169708163272327949159428555241848390017950795812417131284373779629060080190572318672890537651370848289702680381905478812350586794946231514357759432503850856187376367761011077496373634396681595035196880503,
+        "denominator": 301572773395847516332680616505031368893035092985494733405057374926575320380342150564911100558313421358301523072301788194308905485315322588105021740621532672741004083202131811799571706343319511488300419283818809189551484696583957292889238244395148763624077184765759047071159749184195441305054466444486643702320413071552476378371914297435180759793543255505485276325222515627903506136134790868908815433220951787208171318363913056234138602367080458103411832206291417920969806901349539257445220195093778098436943602253335509571510761020852268877781141002482947340215546042601226100902226974464295145838194216779691133891810399981838699155240583142600918198759981056000000000000000000000000000
+      },
+      "upper": {
+        "numerator": 2299243902836316426914168091343297853737934094464431835864154552881180176366738841094409183554007081015952291998465925161217912289335542711624893468639799444342790704084533182949394051418739080542811880044424154108314414071008059528300519903543301470585383146249574909468299572999138599054161427422434826858676092684192120006772128488602234906055361967893465521226323758213046080139821475878693975027313820673482634477082045781092657341332212443915807729532650910205130494118527651921608817806724075491476211245974339760575881293021768664947028356947403866087611765247370349820025542981079927131486898179385371479717651194567230514573132389421145079383596324975351456129866670218824713014503144391489816177557349456719654842787512041930702629642557251500115810807098263012243155897383303385450617207744625855224751175068411016057278765788751777794445263502442800988553227252296496389701464067106724345741081189152146627284292102450589530331525873911851893372188625506877551202806385865389244603470964535431125755438557220540496596699806835736139794167989688125442281537980518400020033972792804535903148027940760723223024597625345361692882766816105302509961936525517661698391147591111138425657261142730712890625,
+        "denominator": 942722321723759458202911383049765853002675261765554664555844687350602675770248763622803333667728659137862432341110190642294236609175490848704314902817785127536999943724523130027463113749038788843558356065804014105354058199188502733465410592111983660608216875292755027979935039774030167793352275660660001805687225600524021762697222341691342059274884593313466809567514592894486089234946214761205565958340411881010120611169548826543632121165365532659106186353765712516367793918669278395061839176458314907312812811904795909573107833469631223268268090900291520227533717833217602696053268321730327430312988131462509906356590932107068495230917431334662331999145237412004215056112802990215182439822886539007580020802944605915979103595421334910309001638792489951141124648278160080403817101232289743320033485956347922353230165585794609648113388869028334382553362106712539416046155107698676762977730289714988842771173148700914443187238951531467494674338013361451047434212779601673252549675660114068787689556692418542142936244263930120947559582933756395987309424756417343946913360344789904750357534480549387928715346350730317837676994414524549894428795697093102537870634377117822546663148376996704004992895966773248
+      }
+    },
+    "k3_target": 2439000,
+    "extended_denominator_floors_positive": true,
+    "extended_k3_target_proved": true,
+    "root_coercivity": {
+      "numerator": 20830183,
+      "denominator": 250000000
+    },
+    "uniform_slice_coercivity": {
+      "numerator": 83318293,
+      "denominator": 1000000000
+    },
+    "uniform_formula": "c_uniform=c_root-K3_target*rho=83318293/1000000000",
+    "uniform_floor": {
+      "numerator": 1,
+      "denominator": 13
+    },
+    "uniform_floor_proved": true,
+    "taylor_integral_factor": {
+      "numerator": 1,
+      "denominator": 2
+    },
+    "quotient_drop": {
+      "numerator": 1,
+      "denominator": 26
+    },
+    "slice_inequality": "f(w+k)<=f(w)-||k||X^2/26_for_k_in_K_and_||k||X<=1e-12"
+  },
+  "hessian_kernel": {
+    "gauge_tangent": "G_w=span(w,partial_1*w,partial_2*w,partial_3*w)_in_X",
+    "regularity_used": "w_in_H3_implies_translation_orbit_is_C1_into_H2_at_w",
+    "h4_used": false,
+    "critical_orbit": "DlogTheta(g*w)=0_in_X*_for_g_near_identity",
+    "differentiated_identity": "D2logTheta(w)[gamma]=0_in_X*_for_gamma_in_G_w",
+    "direct_sum": "X=K_direct_sum_G_w_from_invertible_B*Gamma_raw(w)",
+    "fixed_slice_negative": true,
+    "hessian_kernel": "ker(D2logTheta(w))=G_w",
+    "quotient_hessian_strictly_negative": true
+  },
+  "quotient": {
+    "normalized_slice_strict_maximum": true,
+    "invariance": "logTheta_and_Theta_are_invariant_under_positive_amplitude_and_T3",
+    "quotient_neighborhood": "pi(U)_is_open_because_the_quotient_projection_is_open",
+    "equality_case": "f(u)=f(w)_locally_iff_u_in_G_orbit_of_w",
+    "log_theta_quotient_local_strict_maximum": true,
+    "theta_quotient_local_strict_maximum": true
+  },
+  "truth": {
+    "exact_stationary_shape_exists": true,
+    "quotient_local_strict_maximum_certified": true,
+    "hessian_kernel_is_exact_gauge_tangent": true,
+    "global_maximality_certified": false,
+    "sharp_constant_certified": false,
+    "navier_stokes_stationary_solution_certified": false,
+    "navier_stokes_trajectory_theorem_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_QUOTIENT_LOCAL_STRICT_MAXIMUM_ONLY"
+  },
+  "mathematical_sha256": "35730506a9e50882ccad71a1efc66350752754ce616640575fa6ae07b58521ac"
+}

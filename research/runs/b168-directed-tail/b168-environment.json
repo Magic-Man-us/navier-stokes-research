@@ -1,0 +1,35 @@
+{
+  "schema_version": "b168-directed-environment-v1",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39",
+  "compiler": "g++ 13.3.0",
+  "packages": {
+    "numpy": "2.4.3",
+    "pydantic": "2.12.5",
+    "pydantic-core": "2.41.5"
+  },
+  "supplied_pilots": [
+    {
+      "path": "/tmp/b168_tail_directed_pilot.py",
+      "sha256": "05e6cf814fe2bd40fb4f89a568c8f75e01db931130b46b0f55db2101c8212945"
+    },
+    {
+      "path": "/tmp/b168_root24_interval.py",
+      "sha256": "685ec99912a25ab47f18a901db9769d18609bc451629b70575236787a41443fe"
+    }
+  ],
+  "source_files": [
+    {
+      "path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+      "sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815"
+    },
+    {
+      "path": "research/runs/b168-directed-tail/b168-direct-scan.cpp",
+      "sha256": "01fd71f28cbae633e5d389e1289957c30f8c76a5df859e71f035c38119306353"
+    }
+  ],
+  "canonical_source": {
+    "path": "research/runs/b166-radial-newton/b166_rho16_parameters.json",
+    "sha256": "0ed4e1f238e5964a2819127f50a154e89c9285d2b0a0331697714ef3f12c6554"
+  }
+}

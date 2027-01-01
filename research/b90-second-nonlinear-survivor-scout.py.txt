@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import hashlib
+import logging
+import sys
+from collections import defaultdict
+from math import exp, sqrt
+
+sys.path.insert(0, "/tmp")
+
+import b88_root_first_picard as picard  # noqa: E402
+
+TIMES = (1e-9, 3e-8, 1e-7, 3e-7, 1e-6)
+TARGETS = (0.999999, 0.999999999, 0.999999999999)
+
+
+def cross(left: picard.ComplexVector, right: picard.ComplexVector) -> picard.ComplexVector:
+    return (
+        left[1] * right[2] - left[2] * right[1],
+        left[2] * right[0] - left[0] * right[2],
+        left[0] * right[1] - left[1] * right[0],
+    )
+
+
+def curl(mode: picard.Mode, value: picard.ComplexVector) -> picard.ComplexVector:
+    qx, qy, qz = mode
+    vx, vy, vz = value
+    return (
+        1j * (qy * vz - qz * vy),
+        1j * (qz * vx - qx * vz),
+        1j * (qx * vy - qy * vx),
+    )
+
+
+def project(mode: picard.Mode, value: picard.ComplexVector) -> picard.ComplexVector:
+    square = picard.mode_squared(mode)
+    if square == 0:
+        return value
+    dot = sum(component * wave for component, wave in zip(value, mode, strict=True))
+    return tuple(component - wave * dot / square for component, wave in zip(value, mode, strict=True))
+
+
+def nonlinear(field: picard.ComplexField) -> picard.ComplexField:
+    curls = {mode: curl(mode, value) for mode, value in field.items()}
+    output: defaultdict[picard.Mode, list[complex]] = defaultdict(lambda: [0j, 0j, 0j])
+    for p, left in field.items():
+        for q, right_curl in curls.items():
+            mode = (p[0] + q[0], p[1] + q[1], p[2] + q[2])
+            value = cross(left, right_curl)
+            row = output[mode]
+            row[0] += value[0]
+            row[1] += value[1]
+            row[2] += value[2]
+    return {mode: project(mode, tuple(value)) for mode, value in output.items()}
+
+
+def counts(contributions: list[float]) -> tuple[int, ...]:
+    ranked = sorted(contributions, reverse=True)
+    total = sum(ranked)
+    result: list[int] = []
+    running = 0.0
+    target_index = 0
+    for count, contribution in enumerate(ranked, start=1):
+        running += contribution
+        while target_index < len(TARGETS) and running >= TARGETS[target_index] * total:
+            result.append(count)
+            target_index += 1
+    return tuple(result)
+
+
+def analytic_metrics(field: picard.ComplexField, time: float) -> tuple[float, tuple[int, ...], int]:
+    rho = sqrt(time)
+    contributions: list[float] = []
+    maximum = 0.0
+    for mode, value in field.items():
+        radius = sqrt(picard.mode_squared(mode))
+        coefficient = sqrt(sum(abs(component) ** 2 for component in value))
+        contribution = (1.0 + radius) * exp(rho * radius) * coefficient
+        contributions.append(contribution)
+        maximum = max(maximum, contribution)
+    significant = sum(value > maximum * 1e-15 for value in contributions)
+    return sum(contributions), counts(contributions), significant
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    launch = picard.b56._composite(picard.b56.AMPLITUDE)
+    rows = picard.pair_ledger(launch)
+    payload: list[str] = []
+    logging.info("targets=%s", TARGETS)
+    for time in TIMES:
+        field = picard.add_fields(picard.heat_field(launch, time), picard.first_duhamel(rows, time))
+        result = nonlinear(field)
+        nonmean = {mode: value for mode, value in result.items() if mode[:2] != (0, 0)}
+        total, mass_counts, significant = analytic_metrics(nonmean, time)
+        row = f"{time:.1e}|{len(result)}|{len(nonmean)}|{significant}|{total:.17g}|{mass_counts}"
+        payload.append(row)
+        logging.info(
+            "time=%.1e input=%d output=%d nonmean=%d significant=%d analytic_A1=%.12e counts=%s",
+            time,
+            len(field),
+            len(result),
+            len(nonmean),
+            significant,
+            total,
+            mass_counts,
+        )
+    logging.info("digest=%s", hashlib.sha256(";".join(payload).encode()).hexdigest())
+
+
+if __name__ == "__main__":
+    main()

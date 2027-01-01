@@ -1,0 +1,214 @@
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+from functools import cache
+from pathlib import Path
+
+import b24_modular as modular
+import b25_exactify_phase_collisions as exact_phase
+import test_weighted_normal_residual_monomial_obstruction as weighted
+
+type Codes = tuple[int, ...]
+type Descriptor = tuple[
+    tuple[tuple[modular.Mode, tuple[modular.Vector, modular.Vector], tuple[modular.Gaussian, ...]], ...],
+    frozenset[int],
+    int,
+]
+
+PRIME = 1_000_000_007
+AXES = {(1, 0, 0), (0, 1, 0), (0, 0, 1)}
+PHASES: tuple[modular.Gaussian, ...] = ((1, 0), (0, 1), (-1, 0), (0, -1))
+
+
+@cache
+def descriptor(name: str) -> Descriptor:
+    rows = []
+    fixed: list[int] = []
+    coordinate_index = 0
+    for mode, raw_vector in weighted.WITNESSES[name]:
+        value: modular.Vector = tuple(
+            (component[0] % PRIME, component[1] % PRIME) for component in raw_vector
+        )  # type: ignore[assignment]
+        integer_basis = modular.transverse_basis(mode)
+        basis: tuple[modular.Vector, modular.Vector] = tuple(
+            modular.mode_vector(vector, PRIME) for vector in integer_basis
+        )  # type: ignore[assignment]
+        coordinates = tuple(
+            modular.gaussian_scale(
+                modular.vector_dot(vector, value, PRIME),
+                pow(modular.vector_dot(vector, vector, PRIME)[0], -1, PRIME),
+                PRIME,
+            )
+            for vector in basis
+        )
+        nonzero: list[int] = []
+        for value_coordinate in coordinates:
+            if value_coordinate != (0, 0):
+                nonzero.append(coordinate_index)
+                coordinate_index += 1
+        if mode in AXES:
+            fixed.append(nonzero[0])
+        rows.append((mode, basis, coordinates))
+    return tuple(rows), frozenset(fixed), coordinate_index
+
+
+def decode(number: int, digits: int) -> Codes:
+    result = []
+    for _ in range(digits):
+        result.append(number % 4)
+        number //= 4
+    return tuple(result)
+
+
+def shape(name: str, free_codes: Codes) -> modular.Field:
+    rows, fixed, total_coordinates = descriptor(name)
+    codes_iterator = iter(free_codes)
+    codes = tuple(
+        0 if index in fixed else next(codes_iterator) for index in range(total_coordinates)
+    )
+    code_index = 0
+    field: modular.Field = {}
+    for mode, basis, coordinates in rows:
+        value: modular.Vector = ((0, 0), (0, 0), (0, 0))
+        for vector, value_coordinate in zip(basis, coordinates, strict=True):
+            if value_coordinate == (0, 0):
+                continue
+            phased = modular.gaussian_multiply(
+                PHASES[codes[code_index]], value_coordinate, PRIME
+            )
+            value = modular.vector_add(
+                value,
+                tuple(
+                    modular.gaussian_multiply(phased, component, PRIME)
+                    for component in vector
+                ),  # type: ignore[arg-type]
+                PRIME,
+            )
+            code_index += 1
+        field[mode] = value
+        negative = -mode[0], -mode[1], -mode[2]
+        field[negative] = modular.vector_conjugate(value, PRIME)
+    return field
+
+
+def endpoint_c(field: modular.Field) -> tuple[int, int]:
+    norm = modular.inner(field, field, PRIME)
+    nonlinear = modular.nonlinear(field, PRIME)
+    stretching = modular.inner(field, nonlinear, PRIME)
+    if stretching == 0:
+        return stretching, 0
+    lambda_field = modular.field_lambda(field, PRIME)
+    dissipation = modular.inner(field, lambda_field, PRIME)
+    z_bar = modular.field_add(
+        (
+            modular.field_scale(
+                nonlinear,
+                norm * pow(stretching, -1, PRIME) % PRIME,
+                PRIME,
+            ),
+            modular.field_scale(
+                lambda_field,
+                -norm * pow(dissipation, -1, PRIME) % PRIME,
+                PRIME,
+            ),
+        ),
+        PRIME,
+    )
+    action = (
+        norm
+        * modular.stretching_derivative(field, z_bar, PRIME)
+        * pow(stretching, -1, PRIME)
+        - 2
+        * norm
+        * modular.inner(lambda_field, z_bar, PRIME)
+        * pow(dissipation, -1, PRIME)
+        - modular.inner(field, z_bar, PRIME)
+    ) % PRIME
+    return stretching, action * pow(norm, -1, PRIME) % PRIME
+
+
+def evaluate(task: tuple[str, int, int, int]) -> tuple[int, int, list[int]]:
+    name, start, stop, digits = task
+    valid = 0
+    zeros: list[int] = []
+    for number in range(start, stop):
+        stretching, c_value = endpoint_c(shape(name, decode(number, digits)))
+        if stretching == 0:
+            continue
+        valid += 1
+        if c_value == 0:
+            zeros.append(number)
+    return stop - start, valid, zeros
+
+
+def chunks(name: str, total: int, digits: int, workers: int) -> list[tuple[str, int, int, int]]:
+    size = max(1, total // (workers * 4))
+    return [
+        (name, start, min(total, start + size), digits) for start in range(0, total, size)
+    ]
+
+
+def encode(value: Fraction) -> list[int]:
+    return [value.numerator, value.denominator]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--names", nargs="+", default=["b", "d"])
+    parser.add_argument("--output", default="/tmp/b25_full_polarization_zero.json")
+    arguments = parser.parse_args()
+    tasks = []
+    counts = {}
+    for name in arguments.names:
+        _, fixed, total_coordinates = descriptor(name)
+        digits = total_coordinates - len(fixed)
+        total = 4**digits
+        counts[name] = {"digits": digits, "samples": total}
+        tasks.extend(chunks(name, total, digits, arguments.workers))
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        rows = list(executor.map(evaluate, tasks))
+    modular_zeros: list[tuple[str, int]] = []
+    task_index = 0
+    for name in arguments.names:
+        task_count = len(chunks(name, counts[name]["samples"], counts[name]["digits"], arguments.workers))
+        named_rows = rows[task_index : task_index + task_count]
+        task_index += task_count
+        counts[name]["denominator_valid"] = sum(row[1] for row in named_rows)
+        modular_zeros.extend((name, number) for row in named_rows for number in row[2])
+
+    exact_zeros = []
+    for name_raw, number in modular_zeros:
+        name: weighted.WitnessName = name_raw  # type: ignore[assignment]
+        digits = counts[name]["digits"]
+        codes = decode(number, digits)
+        norm, stretching, dissipation, c_value = exact_phase.endpoint_c(
+            exact_phase.build(name, codes)
+        )
+        if c_value == 0:
+            exact_zeros.append(
+                {
+                    "name": name,
+                    "number": number,
+                    "codes": codes,
+                    "q": encode(norm),
+                    "S": encode(stretching),
+                    "D": encode(dissipation),
+                    "C": encode(c_value),
+                }
+            )
+    document = {
+        "prime": PRIME,
+        "counts": counts,
+        "modular_zero_candidates": len(modular_zeros),
+        "exact_zero_candidates": exact_zeros,
+    }
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    print(json.dumps(document, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,99 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+
+import b164_radial_newton_preflight as base
+import b166_nested_radial_newton as nested
+
+
+STEPS = 80
+PARAMETERS_PATH = Path("/tmp/b166_rho16_parameters.json")
+MATRIX_PATH = Path("/tmp/b167_rho12_hessian.npy")
+
+
+def parameters() -> np.ndarray:
+    nested.configure(12, 40, 40)
+    source = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    rows = {
+        mode: source[4 * index : 4 * index + 4]
+        for index, mode in enumerate(nested.support(16))
+    }
+    return base._normalized_parameters(np.concatenate([rows[mode] for mode in base.LOW_SUPPORT]))
+
+
+def main() -> None:
+    values = parameters()
+    gauge = np.column_stack(base.gauge_basis(values))
+    matrix = np.load(MATRIX_PATH, mmap_mode="r")
+
+    def project(vector: np.ndarray) -> np.ndarray:
+        return vector - gauge @ (gauge.T @ vector)
+
+    rng = np.random.default_rng(16711)
+    vector = project(rng.standard_normal(len(values)))
+    vector /= np.linalg.norm(vector)
+    basis: list[np.ndarray] = []
+    diagonal: list[float] = []
+    off_diagonal: list[float] = []
+    previous = np.zeros_like(vector)
+    previous_beta = 0.0
+    for index in range(STEPS):
+        basis.append(vector.copy())
+        residual = project(matrix @ project(vector)) - previous_beta * previous
+        alpha = float(vector @ residual)
+        residual -= alpha * vector
+        for existing in basis:
+            residual -= float(existing @ residual) * existing
+        # This projection must occur after Krylov reorthogonalization. Without it,
+        # roundoff can isolate an exact gauge zero after the physical spectrum converges.
+        residual = project(residual)
+        for existing in basis:
+            residual -= float(existing @ residual) * existing
+        residual = project(residual)
+        beta = float(np.linalg.norm(residual))
+        diagonal.append(alpha)
+        if index < STEPS - 1:
+            off_diagonal.append(beta)
+        previous = vector
+        previous_beta = beta
+        vector = residual / beta
+
+    tridiagonal = np.diag(np.asarray(diagonal))
+    for index, beta in enumerate(off_diagonal):
+        tridiagonal[index, index + 1] = beta
+        tridiagonal[index + 1, index] = beta
+    eigenvalues, eigenvectors = np.linalg.eigh(tridiagonal)
+    ritz_vector = sum(
+        eigenvectors[index, -1] * basis[index]
+        for index in range(len(basis))
+    )
+    ritz_vector = project(ritz_vector)
+    ritz_vector /= np.linalg.norm(ritz_vector)
+    image = project(matrix @ ritz_vector)
+    print(
+        json.dumps(
+            {
+                "scope": "floating_gauge_safe_lanczos_no_spectral_certificate",
+                "steps": len(diagonal),
+                "minimum_ritz": float(eigenvalues[0]),
+                "maximum_ritz": float(eigenvalues[-1]),
+                "maximum_ritz_residual": float(
+                    np.linalg.norm(image - eigenvalues[-1] * ritz_vector)
+                ),
+                "maximum_gauge_component": float(np.max(np.abs(gauge.T @ ritz_vector))),
+                "ritz_norm": float(np.linalg.norm(ritz_vector)),
+                "reprojects_after_reorthogonalization": True,
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

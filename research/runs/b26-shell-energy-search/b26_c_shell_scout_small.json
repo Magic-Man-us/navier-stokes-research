@@ -1,0 +1,116 @@
+{
+  "tasks": 288,
+  "field_evaluations": 23328,
+  "candidate_count": 0,
+  "summary": {
+    "2:10:42": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:10:500": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:10:2000": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:50:42": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:50:500": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:50:2000": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:200:42": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:200:500": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "2:200:2000": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:10:42": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:10:500": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:10:2000": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:50:42": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:50:500": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:50:2000": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:200:42": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:200:500": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:200:2000": {
+      "crossing_angles": 0,
+      "roots": 0,
+      "root_rD_range": null,
+      "both_rD_signs": false
+    }
+  },
+  "candidates": []
+}

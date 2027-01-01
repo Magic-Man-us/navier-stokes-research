@@ -1,0 +1,167 @@
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+from pathlib import Path
+
+import b25_exactify_phase_collisions as phase
+import test_finite_support_clean_edge_obstruction as exact
+import test_moving_normal_residual_sign_obstruction as moving
+import test_weighted_normal_residual_monomial_obstruction as weighted
+
+type Codes = tuple[int, ...]
+
+
+def reduced_rates(shape: exact.ExactField) -> tuple[Fraction, ...]:
+    norm = moving._inner(shape, shape)
+    nonlinear = exact._nonlinear(shape)
+    lambda_shape = moving._lambda(shape)
+    stretching = moving._inner(shape, nonlinear)
+    dissipation = moving._inner(shape, lambda_shape)
+    stretching_gradient = moving._stretching_gradient(shape)
+    tangent_gradient_bar = moving._add(
+        moving._scale(stretching_gradient, norm / stretching),
+        moving._scale(lambda_shape, -2 * norm / dissipation),
+        moving._scale(shape, Fraction(-1)),
+    )
+    y_bar = moving._add(
+        moving._scale(nonlinear, norm / (2 * stretching)),
+        moving._scale(shape, Fraction(-1, 2)),
+    )
+    z_bar = moving._add(
+        moving._scale(nonlinear, norm / stretching),
+        moving._scale(lambda_shape, -norm / dissipation),
+    )
+    frame = y_bar, z_bar
+    gram = moving._gram(frame)
+    alpha = moving._solve(
+        gram,
+        tuple(moving._inner(tangent_gradient_bar, field) for field in frame),
+    )
+    residual_bar = moving._add(
+        tangent_gradient_bar,
+        moving._scale(y_bar, -alpha[0]),
+        moving._scale(z_bar, -alpha[1]),
+    )
+    residual_norm_squared = moving._inner(residual_bar, residual_bar) / norm
+
+    velocity_bar = moving._scale(z_bar, Fraction(3, 2))
+    stretching_rate_bar = moving._stretching_derivative(shape, velocity_bar)
+    dissipation_rate_bar = 2 * moving._inner(velocity_bar, lambda_shape)
+    gradient_rate_bar = moving._stretching_gradient_derivative(shape, velocity_bar)
+    tangent_gradient_rate_bar = weighted._bar_tangent_projection(
+        shape,
+        norm,
+        moving._add(
+            moving._scale(gradient_rate_bar, norm / stretching),
+            moving._scale(
+                stretching_gradient,
+                -norm * stretching_rate_bar / stretching**2,
+            ),
+            moving._scale(moving._lambda(velocity_bar), -2 * norm / dissipation),
+            moving._scale(
+                lambda_shape,
+                2 * norm * dissipation_rate_bar / dissipation**2,
+            ),
+            moving._scale(velocity_bar, Fraction(-1)),
+        ),
+    )
+    nonlinear_rate_bar = exact._linearized_nonlinear(shape, velocity_bar)
+    y_rate_bar = weighted._bar_tangent_projection(
+        shape,
+        norm,
+        moving._add(
+            moving._scale(nonlinear_rate_bar, norm / (2 * stretching)),
+            moving._scale(
+                nonlinear,
+                -norm * stretching_rate_bar / (2 * stretching**2),
+            ),
+            moving._scale(velocity_bar, Fraction(-1, 2)),
+        ),
+    )
+    z_rate_bar = weighted._bar_tangent_projection(
+        shape,
+        norm,
+        moving._add(
+            moving._scale(nonlinear_rate_bar, norm / stretching),
+            moving._scale(
+                nonlinear,
+                -norm * stretching_rate_bar / stretching**2,
+            ),
+            moving._scale(moving._lambda(velocity_bar), -norm / dissipation),
+            moving._scale(
+                lambda_shape,
+                norm * dissipation_rate_bar / dissipation**2,
+            ),
+        ),
+    )
+    shortened_rate = moving._add(
+        tangent_gradient_rate_bar,
+        moving._scale(y_rate_bar, -alpha[0]),
+        moving._scale(z_rate_bar, -alpha[1]),
+    )
+    residual_rate = moving._inner(residual_bar, shortened_rate) / norm
+    c_tau = (
+        moving._inner(tangent_gradient_rate_bar, z_bar)
+        + moving._inner(tangent_gradient_bar, z_rate_bar)
+    ) / norm
+    c_value = moving._inner(tangent_gradient_bar, z_bar) / norm
+    return (
+        residual_norm_squared,
+        2 * residual_rate / residual_norm_squared,
+        stretching_rate_bar / stretching,
+        dissipation_rate_bar / dissipation,
+        c_value,
+        c_tau,
+        moving._determinant_2(gram),
+    )
+
+
+def evaluate(task: tuple[str, list[int]]) -> dict[str, object]:
+    name_raw, raw_codes = task
+    name: weighted.WitnessName = name_raw  # type: ignore[assignment]
+    codes = tuple(raw_codes)
+    rates = reduced_rates(phase.build(name, codes))
+    return {
+        "name": name,
+        "codes": raw_codes,
+        "e": encode(rates[0]),
+        "r0": encode(rates[1]),
+        "rS": encode(rates[2]),
+        "rD": encode(rates[3]),
+        "C": encode(rates[4]),
+        "C_tau": encode(rates[5]),
+        "gram": encode(rates[6]),
+    }
+
+
+def encode(value: Fraction) -> list[int]:
+    return [value.numerator, value.denominator]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", default="/tmp/b25_exact_phase_collisions.json")
+    parser.add_argument("--output", default="/tmp/b25_exact_phase_rates.json")
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--minimum", type=int, default=3)
+    arguments = parser.parse_args()
+    source = json.loads(Path(arguments.input).read_text())
+    groups = [row for row in source["groups"] if len(row["states"]) >= arguments.minimum]
+    tasks = [tuple(state) for group in groups for state in group["states"]]
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        rates = list(executor.map(evaluate, tasks))
+    by_state = {(row["name"], tuple(row["codes"])): row for row in rates}
+    output_groups: list[dict[str, object]] = []
+    for group in groups:
+        group_rates = [by_state[(name, tuple(codes))] for name, codes in group["states"]]
+        output_groups.append({**group, "rates": group_rates})
+    document = {"group_count": len(groups), "state_count": len(tasks), "groups": output_groups}
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    print(json.dumps({"group_count": len(groups), "state_count": len(tasks)}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

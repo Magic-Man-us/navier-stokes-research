@@ -1,0 +1,182 @@
+{
+  "schema_version": "b213-compensated-shear-stress-v1",
+  "verdict": "EXACT_COMPENSATED_SHEAR_STRESS_AND_CUBIC_ROOT_TANGENCY_ONLY",
+  "target_source_sha256": "abd43c67cc627c64148a6381fbd0250a7f16ceca5d274681f185681ba299a3fe",
+  "mathematics": {
+    "setting": {
+      "equation": "N(v)=beta*(L-lambda(v))*v_with_N=-P((v_dot_grad)v)_L=-Delta_lambda(v)=inner(v,Lv)/inner(v,v)",
+      "base": "v0=(cos(z)+cos(2z))*e1_lambda0=5/2",
+      "g0": "g0=(L-5/2)*v0=(3/2)*(cos(2z)-cos(z))*e1",
+      "spaces": "X=H^(s+2)_sigma0_and_output=H^s_for_every_fixed_s>3/2",
+      "projection": "Pi_h_is_full_xy_average_Q=I-Pi_h_and_h_has_Pi_h*h=0"
+    },
+    "pole_arithmetic": {
+      "f_factorization": "f=(cos(z)+1)*(2*cos(z)-1)",
+      "shifted_g0_factorization": "g0-3=(3/2)*(cos(z)+1)*(2*cos(z)-3)",
+      "reduced_multiplier": "p=(g0-3)/f=(3/2)*(2*cos(z)-3)/(2*cos(z)-1)",
+      "simple_root_cosine": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "simple_root_f_second_derivative": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "simple_root_g0_prime_over_f_prime": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "positive_root_residue_sign": 1,
+      "negative_root_residue_sign": -1,
+      "residue_squared": {
+        "numerator": 3,
+        "denominator": 1
+      },
+      "double_root_cosine": {
+        "numerator": -1,
+        "denominator": 1
+      },
+      "double_root_multiplier_value": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "zero_root_g0_prime_over_f_prime": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "other_f_prime_root_cosine": {
+        "numerator": -1,
+        "denominator": 4
+      },
+      "f_at_other_f_prime_root": {
+        "numerator": -9,
+        "denominator": 8
+      },
+      "exact_polynomial_replay": true
+    },
+    "block_reduction": {
+      "horizontal_frame": "e_parallel=(xi,eta,0)/kappa_e_perp=(-eta,xi,0)/kappa_kappa^2=xi^2+eta^2",
+      "decomposition": "h=(i*w_prime/kappa)*e_parallel+t*e_perp+w*e3",
+      "energy_norm": "norm(w)_E_kappa^2=norm(w)_L2^2+kappa^(-2)*norm(w_prime)_L2^2",
+      "first_component": "h1=i*xi*w_prime/kappa^2-eta*t/kappa",
+      "transverse_output": "(Ah)_perp=-i*xi*f*t+(eta/kappa)*f_prime*w",
+      "rayleigh_residual": "R_kappa*w=f*(w_second-kappa^2*w)-f_second*w",
+      "curl_identity": "(curl(Ah))_perp=(xi/kappa)*R_kappa*w_up_to_orientation_sign",
+      "quadratic_block": "Q_block=-2*cT*integral(g0_prime*((xi/kappa^2)*J+(eta/kappa)*Z))_J=Im(w_prime*conj(w))_Z=Re(w*conj(t))",
+      "transverse_identities": "Re((Ah)_perp*conj(t))=(eta/kappa)*f_prime*Z_and_Im(w*conj((Ah)_perp))=xi*f*Z",
+      "transverse_partition": "partition_uses_bounded_g0_prime/f_prime_or_nonzero_f_and_abs(eta)/(kappa*abs(xi))<=1",
+      "frequency_samples": [
+        {
+          "xi": 1,
+          "eta": 0,
+          "kappa_squared": 1,
+          "eta_squared_over_kappa_squared": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "transverse_squared_ratio": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "frequency_cancellation_squared": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "half_lattice_representative": true
+        },
+        {
+          "xi": 1,
+          "eta": 1,
+          "kappa_squared": 2,
+          "eta_squared_over_kappa_squared": {
+            "numerator": 1,
+            "denominator": 2
+          },
+          "transverse_squared_ratio": {
+            "numerator": 1,
+            "denominator": 2
+          },
+          "frequency_cancellation_squared": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "half_lattice_representative": true
+        },
+        {
+          "xi": 2,
+          "eta": 5,
+          "kappa_squared": 29,
+          "eta_squared_over_kappa_squared": {
+            "numerator": 25,
+            "denominator": 29
+          },
+          "transverse_squared_ratio": {
+            "numerator": 25,
+            "denominator": 116
+          },
+          "frequency_cancellation_squared": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "half_lattice_representative": true
+        },
+        {
+          "xi": 7,
+          "eta": -3,
+          "kappa_squared": 58,
+          "eta_squared_over_kappa_squared": {
+            "numerator": 9,
+            "denominator": 58
+          },
+          "transverse_squared_ratio": {
+            "numerator": 9,
+            "denominator": 2842
+          },
+          "frequency_cancellation_squared": {
+            "numerator": 1,
+            "denominator": 1
+          },
+          "half_lattice_representative": true
+        }
+      ]
+    },
+    "pole_lemma": {
+      "current_identity": "H=Im(R_kappa*w*conj(w))=f*J_prime_and_integral(g0_prime*J)=-integral(p*H)",
+      "root_trace": "at_z=plus_or_minus_pi/3_R_kappa*w=-(3/2)*w_so_H(root)=0",
+      "pole_lemma": "for_sigma>1/2_U_in_H^sigma_and_U(root)=0_imply_abs(integral(p*U))<=C*norm(U)_H^sigma",
+      "exponent_choice": "choose_1/2<sigma<min(s-1,1)_which_is_possible_exactly_when_s>3/2",
+      "product": "H^sigma_times_H^1_maps_continuously_to_H^sigma_for_1/2<sigma<=1",
+      "scalar_conclusion": "abs(integral(g0_prime*J))<=C_s*kappa*norm(w)_E_kappa*norm(R_kappa*w)_H^(s-1)",
+      "no_cutoff_commutator": "cutoffs_decompose_only_the_fixed_multiplier_p_and_never_commute_through_R_kappa",
+      "double_root": "p_is_smooth_at_z=pi_with_value_5/2_so_double_root_concentration_is_regular"
+    },
+    "summation": {
+      "nonzero_streamwise_cancellation": "abs(xi)/kappa^2_times_kappa_times_kappa/abs(xi)=1_uniformly",
+      "streamwise_zero": "xi=0_eta_nonzero_gives_Ah=-f_prime*w*e1_and_norm(g0_prime*w)_L2<=C*norm(f_prime*w)_H1_by_Hardy",
+      "half_lattice": "Lambda_plus={(xi,eta):xi>0}_union_{(0,eta):eta>0}_counts_each_real_conjugate_pair_once",
+      "block_sum": "horizontal_Fourier_orthogonality_and_Cauchy_Schwarz_sum_the_uniform_block_bounds",
+      "theorem": "for_every_s>3/2_abs(inner(Pi_h*N(h),g0))<=C_s*norm(h)_L2*norm(DN(v0)h)_H^s"
+    },
+    "root_corollary": {
+      "split": "S=Pi_h*v_r=(I-Pi_h)*v_a=S-v0",
+      "cross_term_definition": "B(a,r)=DN(a)r",
+      "horizontal_identity": "Pi_h*N(v)=Pi_h*N(r)",
+      "nonzero_horizontal_equation": "DN(v0)r=beta*(L-lambda(v))*r-B(a,r)-(I-Pi_h)*N(r)",
+      "derivative_safe_bound": "norm(DN(v0)r)_H^s<=C_s*(abs(beta)*norm(r)_X+norm(a)_X*norm(r)_X+norm(r)_X^2)",
+      "scalar_bound": "abs(beta)<=C_s*norm(r)_L2*norm(DN(v0)r)_H^s_near_v0",
+      "conclusion": "abs(beta)<=C_s*norm(r)_X^2*(norm(Pi_h*v-v0)_X+norm(r)_X)<=C_s*norm(v-v0)_X^3"
+    },
+    "truth": {
+      "compensated_stress_estimate_certified": true,
+      "local_cubic_stationary_root_tangency_certified": true,
+      "smooth_flat_roots_excluded": false,
+      "smooth_flat_branches_excluded": false,
+      "uniform_isolation_radius_certified": false,
+      "navier_stokes_trajectory_controlled": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "c576b1e80f7d86f2d1ea1617b552cf97d8d729969f597658f0691f78b98da934"
+}

@@ -1,0 +1,2521 @@
+{
+  "schema_version": "b68-density-table-v1",
+  "rows": [
+    {
+      "boundary": {
+        "index": 0,
+        "lower": [
+          0,
+          0,
+          1
+        ],
+        "upper_exclusive": [
+          507,
+          1859,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        81701,
+        239216,
+        185442
+      ],
+      "total_pair_count": 506359
+    },
+    {
+      "boundary": {
+        "index": 1,
+        "lower": [
+          507,
+          1859,
+          -1
+        ],
+        "upper_exclusive": [
+          1045,
+          -10282,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        69784,
+        187586,
+        143520
+      ],
+      "total_pair_count": 400890
+    },
+    {
+      "boundary": {
+        "index": 2,
+        "lower": [
+          1045,
+          -10282,
+          -1
+        ],
+        "upper_exclusive": [
+          1572,
+          -6612,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        68041,
+        181567,
+        138512
+      ],
+      "total_pair_count": 388120
+    },
+    {
+      "boundary": {
+        "index": 3,
+        "lower": [
+          1572,
+          -6612,
+          -2
+        ],
+        "upper_exclusive": [
+          2093,
+          38038,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76918,
+        216824,
+        166685
+      ],
+      "total_pair_count": 460427
+    },
+    {
+      "boundary": {
+        "index": 4,
+        "lower": [
+          2093,
+          38038,
+          -1
+        ],
+        "upper_exclusive": [
+          2587,
+          100126,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        86755,
+        265994,
+        204873
+      ],
+      "total_pair_count": 557622
+    },
+    {
+      "boundary": {
+        "index": 5,
+        "lower": [
+          2587,
+          100126,
+          1
+        ],
+        "upper_exclusive": [
+          3138,
+          -40351,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        69558,
+        184385,
+        140513
+      ],
+      "total_pair_count": 394456
+    },
+    {
+      "boundary": {
+        "index": 6,
+        "lower": [
+          3138,
+          -40351,
+          1
+        ],
+        "upper_exclusive": [
+          3702,
+          -25751,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65969,
+        171155,
+        130404
+      ],
+      "total_pair_count": 367528
+    },
+    {
+      "boundary": {
+        "index": 7,
+        "lower": [
+          3702,
+          -25751,
+          0
+        ],
+        "upper_exclusive": [
+          4218,
+          -12861,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76651,
+        214762,
+        164968
+      ],
+      "total_pair_count": 456381
+    },
+    {
+      "boundary": {
+        "index": 8,
+        "lower": [
+          4218,
+          -12861,
+          0
+        ],
+        "upper_exclusive": [
+          4732,
+          -25857,
+          3
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        83598,
+        251745,
+        194133
+      ],
+      "total_pair_count": 529476
+    },
+    {
+      "boundary": {
+        "index": 9,
+        "lower": [
+          4732,
+          -25857,
+          3
+        ],
+        "upper_exclusive": [
+          5239,
+          -15210,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76486,
+        213343,
+        163431
+      ],
+      "total_pair_count": 453260
+    },
+    {
+      "boundary": {
+        "index": 10,
+        "lower": [
+          5239,
+          -15210,
+          2
+        ],
+        "upper_exclusive": [
+          5811,
+          -13507,
+          -3
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        62095,
+        158336,
+        120571
+      ],
+      "total_pair_count": 341002
+    },
+    {
+      "boundary": {
+        "index": 11,
+        "lower": [
+          5811,
+          -13507,
+          -3
+        ],
+        "upper_exclusive": [
+          6326,
+          1819,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        75832,
+        214579,
+        166063
+      ],
+      "total_pair_count": 456474
+    },
+    {
+      "boundary": {
+        "index": 12,
+        "lower": [
+          6326,
+          1819,
+          1
+        ],
+        "upper_exclusive": [
+          6841,
+          -11416,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        81466,
+        241108,
+        187336
+      ],
+      "total_pair_count": 509910
+    },
+    {
+      "boundary": {
+        "index": 13,
+        "lower": [
+          6841,
+          -11416,
+          -2
+        ],
+        "upper_exclusive": [
+          7356,
+          -15863,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        77255,
+        219907,
+        170324
+      ],
+      "total_pair_count": 467486
+    },
+    {
+      "boundary": {
+        "index": 14,
+        "lower": [
+          7356,
+          -15863,
+          1
+        ],
+        "upper_exclusive": [
+          7920,
+          9722,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        64873,
+        169674,
+        129767
+      ],
+      "total_pair_count": 364314
+    },
+    {
+      "boundary": {
+        "index": 15,
+        "lower": [
+          7920,
+          9722,
+          -1
+        ],
+        "upper_exclusive": [
+          8450,
+          -75205,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        72411,
+        195302,
+        148507
+      ],
+      "total_pair_count": 416220
+    },
+    {
+      "boundary": {
+        "index": 16,
+        "lower": [
+          8450,
+          -75205,
+          -2
+        ],
+        "upper_exclusive": [
+          8941,
+          -16794,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        86558,
+        262328,
+        200552
+      ],
+      "total_pair_count": 549438
+    },
+    {
+      "boundary": {
+        "index": 17,
+        "lower": [
+          8941,
+          -16794,
+          0
+        ],
+        "upper_exclusive": [
+          9464,
+          80106,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76672,
+        215294,
+        165687
+      ],
+      "total_pair_count": 457653
+    },
+    {
+      "boundary": {
+        "index": 18,
+        "lower": [
+          9464,
+          80106,
+          -2
+        ],
+        "upper_exclusive": [
+          10052,
+          14272,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65536,
+        168556,
+        128564
+      ],
+      "total_pair_count": 362656
+    },
+    {
+      "boundary": {
+        "index": 19,
+        "lower": [
+          10052,
+          14272,
+          -1
+        ],
+        "upper_exclusive": [
+          10595,
+          -7852,
+          -4
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        69663,
+        182752,
+        138771
+      ],
+      "total_pair_count": 391186
+    },
+    {
+      "boundary": {
+        "index": 20,
+        "lower": [
+          10595,
+          -7852,
+          -4
+        ],
+        "upper_exclusive": [
+          11110,
+          -51845,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        83843,
+        251396,
+        194151
+      ],
+      "total_pair_count": 529390
+    },
+    {
+      "boundary": {
+        "index": 21,
+        "lower": [
+          11110,
+          -51845,
+          1
+        ],
+        "upper_exclusive": [
+          11625,
+          22800,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76193,
+        214364,
+        164586
+      ],
+      "total_pair_count": 455143
+    },
+    {
+      "boundary": {
+        "index": 22,
+        "lower": [
+          11625,
+          22800,
+          2
+        ],
+        "upper_exclusive": [
+          12175,
+          -53725,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        68605,
+        182008,
+        138655
+      ],
+      "total_pair_count": 389268
+    },
+    {
+      "boundary": {
+        "index": 23,
+        "lower": [
+          12175,
+          -53725,
+          0
+        ],
+        "upper_exclusive": [
+          12756,
+          -16824,
+          4
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        67642,
+        178282,
+        136742
+      ],
+      "total_pair_count": 382666
+    },
+    {
+      "boundary": {
+        "index": 24,
+        "lower": [
+          12756,
+          -16824,
+          4
+        ],
+        "upper_exclusive": [
+          13270,
+          -29820,
+          4
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        85087,
+        257171,
+        198850
+      ],
+      "total_pair_count": 541108
+    },
+    {
+      "boundary": {
+        "index": 25,
+        "lower": [
+          13270,
+          -29820,
+          4
+        ],
+        "upper_exclusive": [
+          13819,
+          -75348,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76019,
+        209396,
+        159559
+      ],
+      "total_pair_count": 444974
+    },
+    {
+      "boundary": {
+        "index": 26,
+        "lower": [
+          13819,
+          -75348,
+          1
+        ],
+        "upper_exclusive": [
+          14352,
+          21359,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        69426,
+        186436,
+        142551
+      ],
+      "total_pair_count": 398413
+    },
+    {
+      "boundary": {
+        "index": 27,
+        "lower": [
+          14352,
+          21359,
+          -2
+        ],
+        "upper_exclusive": [
+          14937,
+          -6409,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        66754,
+        173951,
+        131800
+      ],
+      "total_pair_count": 372505
+    },
+    {
+      "boundary": {
+        "index": 28,
+        "lower": [
+          14937,
+          -6409,
+          -1
+        ],
+        "upper_exclusive": [
+          15452,
+          41872,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        84684,
+        250524,
+        189633
+      ],
+      "total_pair_count": 524841
+    },
+    {
+      "boundary": {
+        "index": 29,
+        "lower": [
+          15452,
+          41872,
+          0
+        ],
+        "upper_exclusive": [
+          16016,
+          -24817,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76468,
+        211659,
+        161645
+      ],
+      "total_pair_count": 449772
+    },
+    {
+      "boundary": {
+        "index": 30,
+        "lower": [
+          16016,
+          -24817,
+          0
+        ],
+        "upper_exclusive": [
+          16561,
+          -16661,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        68990,
+        180377,
+        136308
+      ],
+      "total_pair_count": 385675
+    },
+    {
+      "boundary": {
+        "index": 31,
+        "lower": [
+          16561,
+          -16661,
+          0
+        ],
+        "upper_exclusive": [
+          17150,
+          13934,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        67236,
+        174140,
+        131400
+      ],
+      "total_pair_count": 372776
+    },
+    {
+      "boundary": {
+        "index": 32,
+        "lower": [
+          17150,
+          13934,
+          -2
+        ],
+        "upper_exclusive": [
+          17680,
+          5902,
+          -3
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        83878,
+        248465,
+        189259
+      ],
+      "total_pair_count": 521602
+    },
+    {
+      "boundary": {
+        "index": 33,
+        "lower": [
+          17680,
+          5902,
+          -3
+        ],
+        "upper_exclusive": [
+          18229,
+          37269,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        74721,
+        204513,
+        154862
+      ],
+      "total_pair_count": 434096
+    },
+    {
+      "boundary": {
+        "index": 34,
+        "lower": [
+          18229,
+          37269,
+          0
+        ],
+        "upper_exclusive": [
+          18803,
+          16524,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        67808,
+        179782,
+        136268
+      ],
+      "total_pair_count": 383858
+    },
+    {
+      "boundary": {
+        "index": 35,
+        "lower": [
+          18803,
+          16524,
+          -2
+        ],
+        "upper_exclusive": [
+          19383,
+          40482,
+          -4
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        70065,
+        188354,
+        143669
+      ],
+      "total_pair_count": 402088
+    },
+    {
+      "boundary": {
+        "index": 36,
+        "lower": [
+          19383,
+          40482,
+          -4
+        ],
+        "upper_exclusive": [
+          19913,
+          -505,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        82532,
+        240544,
+        181151
+      ],
+      "total_pair_count": 504227
+    },
+    {
+      "boundary": {
+        "index": 37,
+        "lower": [
+          19913,
+          -505,
+          2
+        ],
+        "upper_exclusive": [
+          20486,
+          36111,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        75569,
+        208411,
+        158790
+      ],
+      "total_pair_count": 442770
+    },
+    {
+      "boundary": {
+        "index": 38,
+        "lower": [
+          20486,
+          36111,
+          0
+        ],
+        "upper_exclusive": [
+          21086,
+          15743,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        62361,
+        158420,
+        119576
+      ],
+      "total_pair_count": 340357
+    },
+    {
+      "boundary": {
+        "index": 39,
+        "lower": [
+          21086,
+          15743,
+          -1
+        ],
+        "upper_exclusive": [
+          21653,
+          53793,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        72532,
+        192464,
+        144645
+      ],
+      "total_pair_count": 409641
+    },
+    {
+      "boundary": {
+        "index": 40,
+        "lower": [
+          21653,
+          53793,
+          0
+        ],
+        "upper_exclusive": [
+          22220,
+          17145,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        82102,
+        239716,
+        180809
+      ],
+      "total_pair_count": 502627
+    },
+    {
+      "boundary": {
+        "index": 41,
+        "lower": [
+          22220,
+          17145,
+          -2
+        ],
+        "upper_exclusive": [
+          22771,
+          -9088,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        75728,
+        201212,
+        150395
+      ],
+      "total_pair_count": 427335
+    },
+    {
+      "boundary": {
+        "index": 42,
+        "lower": [
+          22771,
+          -9088,
+          2
+        ],
+        "upper_exclusive": [
+          23403,
+          13427,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        62641,
+        159663,
+        121070
+      ],
+      "total_pair_count": 343374
+    },
+    {
+      "boundary": {
+        "index": 43,
+        "lower": [
+          23403,
+          13427,
+          2
+        ],
+        "upper_exclusive": [
+          23998,
+          -27716,
+          -3
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        70833,
+        186893,
+        140215
+      ],
+      "total_pair_count": 397941
+    },
+    {
+      "boundary": {
+        "index": 44,
+        "lower": [
+          23998,
+          -27716,
+          -3
+        ],
+        "upper_exclusive": [
+          24554,
+          -15598,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        82188,
+        237696,
+        179369
+      ],
+      "total_pair_count": 499253
+    },
+    {
+      "boundary": {
+        "index": 45,
+        "lower": [
+          24554,
+          -15598,
+          -2
+        ],
+        "upper_exclusive": [
+          25145,
+          3534,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        67388,
+        176430,
+        131430
+      ],
+      "total_pair_count": 375248
+    },
+    {
+      "boundary": {
+        "index": 46,
+        "lower": [
+          25145,
+          3534,
+          0
+        ],
+        "upper_exclusive": [
+          25761,
+          -27249,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65348,
+        167915,
+        126409
+      ],
+      "total_pair_count": 359672
+    },
+    {
+      "boundary": {
+        "index": 47,
+        "lower": [
+          25761,
+          -27249,
+          0
+        ],
+        "upper_exclusive": [
+          26364,
+          -21970,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        73763,
+        194516,
+        145435
+      ],
+      "total_pair_count": 413714
+    },
+    {
+      "boundary": {
+        "index": 48,
+        "lower": [
+          26364,
+          -21970,
+          2
+        ],
+        "upper_exclusive": [
+          26930,
+          -1257,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        80615,
+        232232,
+        174451
+      ],
+      "total_pair_count": 487298
+    },
+    {
+      "boundary": {
+        "index": 49,
+        "lower": [
+          26930,
+          -1257,
+          0
+        ],
+        "upper_exclusive": [
+          27547,
+          -3718,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65883,
+        169483,
+        127138
+      ],
+      "total_pair_count": 362504
+    },
+    {
+      "boundary": {
+        "index": 50,
+        "lower": [
+          27547,
+          -3718,
+          0
+        ],
+        "upper_exclusive": [
+          28171,
+          62452,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65482,
+        169009,
+        126031
+      ],
+      "total_pair_count": 360522
+    },
+    {
+      "boundary": {
+        "index": 51,
+        "lower": [
+          28171,
+          62452,
+          -2
+        ],
+        "upper_exclusive": [
+          28774,
+          32579,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        79037,
+        220377,
+        162905
+      ],
+      "total_pair_count": 462319
+    },
+    {
+      "boundary": {
+        "index": 52,
+        "lower": [
+          28774,
+          32579,
+          2
+        ],
+        "upper_exclusive": [
+          29362,
+          -4694,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        75265,
+        199317,
+        148027
+      ],
+      "total_pair_count": 422609
+    },
+    {
+      "boundary": {
+        "index": 53,
+        "lower": [
+          29362,
+          -4694,
+          1
+        ],
+        "upper_exclusive": [
+          30030,
+          55354,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        60766,
+        153180,
+        115275
+      ],
+      "total_pair_count": 329221
+    },
+    {
+      "boundary": {
+        "index": 54,
+        "lower": [
+          30030,
+          55354,
+          -2
+        ],
+        "upper_exclusive": [
+          30654,
+          -14690,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        69296,
+        176219,
+        129222
+      ],
+      "total_pair_count": 374737
+    },
+    {
+      "boundary": {
+        "index": 55,
+        "lower": [
+          30654,
+          -14690,
+          1
+        ],
+        "upper_exclusive": [
+          31258,
+          18911,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        80285,
+        227360,
+        167503
+      ],
+      "total_pair_count": 475148
+    },
+    {
+      "boundary": {
+        "index": 56,
+        "lower": [
+          31258,
+          18911,
+          -2
+        ],
+        "upper_exclusive": [
+          31897,
+          59526,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        64250,
+        163306,
+        121366
+      ],
+      "total_pair_count": 348922
+    },
+    {
+      "boundary": {
+        "index": 57,
+        "lower": [
+          31897,
+          59526,
+          -2
+        ],
+        "upper_exclusive": [
+          32565,
+          49270,
+          5
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65039,
+        165543,
+        123390
+      ],
+      "total_pair_count": 353972
+    },
+    {
+      "boundary": {
+        "index": 58,
+        "lower": [
+          32565,
+          49270,
+          5
+        ],
+        "upper_exclusive": [
+          33205,
+          6160,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        77371,
+        211894,
+        154682
+      ],
+      "total_pair_count": 443947
+    },
+    {
+      "boundary": {
+        "index": 59,
+        "lower": [
+          33205,
+          6160,
+          -1
+        ],
+        "upper_exclusive": [
+          33844,
+          -38908,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        71910,
+        186084,
+        137599
+      ],
+      "total_pair_count": 395593
+    },
+    {
+      "boundary": {
+        "index": 60,
+        "lower": [
+          33844,
+          -38908,
+          1
+        ],
+        "upper_exclusive": [
+          34518,
+          28494,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        61694,
+        153758,
+        113885
+      ],
+      "total_pair_count": 329337
+    },
+    {
+      "boundary": {
+        "index": 61,
+        "lower": [
+          34518,
+          28494,
+          2
+        ],
+        "upper_exclusive": [
+          35152,
+          43940,
+          -5
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        72965,
+        198841,
+        144717
+      ],
+      "total_pair_count": 416523
+    },
+    {
+      "boundary": {
+        "index": 62,
+        "lower": [
+          35152,
+          43940,
+          -5
+        ],
+        "upper_exclusive": [
+          35813,
+          37554,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        70077,
+        177717,
+        129375
+      ],
+      "total_pair_count": 377169
+    },
+    {
+      "boundary": {
+        "index": 63,
+        "lower": [
+          35813,
+          37554,
+          0
+        ],
+        "upper_exclusive": [
+          36548,
+          9088,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        60783,
+        148585,
+        109780
+      ],
+      "total_pair_count": 319148
+    },
+    {
+      "boundary": {
+        "index": 64,
+        "lower": [
+          36548,
+          9088,
+          -1
+        ],
+        "upper_exclusive": [
+          37209,
+          79597,
+          -4
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        66744,
+        166595,
+        121549
+      ],
+      "total_pair_count": 354888
+    },
+    {
+      "boundary": {
+        "index": 65,
+        "lower": [
+          37209,
+          79597,
+          -4
+        ],
+        "upper_exclusive": [
+          37849,
+          58457,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        78480,
+        213026,
+        153623
+      ],
+      "total_pair_count": 445129
+    },
+    {
+      "boundary": {
+        "index": 66,
+        "lower": [
+          37849,
+          58457,
+          0
+        ],
+        "upper_exclusive": [
+          38576,
+          -40598,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        60232,
+        148047,
+        108934
+      ],
+      "total_pair_count": 317213
+    },
+    {
+      "boundary": {
+        "index": 67,
+        "lower": [
+          38576,
+          -40598,
+          0
+        ],
+        "upper_exclusive": [
+          39296,
+          -6160,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        64529,
+        158854,
+        115916
+      ],
+      "total_pair_count": 339299
+    },
+    {
+      "boundary": {
+        "index": 68,
+        "lower": [
+          39296,
+          -6160,
+          0
+        ],
+        "upper_exclusive": [
+          39936,
+          95732,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        78490,
+        210251,
+        150968
+      ],
+      "total_pair_count": 439709
+    },
+    {
+      "boundary": {
+        "index": 69,
+        "lower": [
+          39936,
+          95732,
+          2
+        ],
+        "upper_exclusive": [
+          40700,
+          -7772,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        61101,
+        148994,
+        109475
+      ],
+      "total_pair_count": 319570
+    },
+    {
+      "boundary": {
+        "index": 70,
+        "lower": [
+          40700,
+          -7772,
+          -1
+        ],
+        "upper_exclusive": [
+          41457,
+          13429,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        60978,
+        148830,
+        107945
+      ],
+      "total_pair_count": 317753
+    },
+    {
+      "boundary": {
+        "index": 71,
+        "lower": [
+          41457,
+          13429,
+          2
+        ],
+        "upper_exclusive": [
+          42133,
+          -16315,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        73816,
+        192505,
+        136999
+      ],
+      "total_pair_count": 403320
+    },
+    {
+      "boundary": {
+        "index": 72,
+        "lower": [
+          42133,
+          -16315,
+          1
+        ],
+        "upper_exclusive": [
+          42898,
+          16156,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        61047,
+        147553,
+        107584
+      ],
+      "total_pair_count": 316184
+    },
+    {
+      "boundary": {
+        "index": 73,
+        "lower": [
+          42898,
+          16156,
+          -2
+        ],
+        "upper_exclusive": [
+          43683,
+          13089,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        59726,
+        141805,
+        102228
+      ],
+      "total_pair_count": 303759
+    },
+    {
+      "boundary": {
+        "index": 74,
+        "lower": [
+          43683,
+          13089,
+          0
+        ],
+        "upper_exclusive": [
+          44388,
+          29142,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        76242,
+        196593,
+        138046
+      ],
+      "total_pair_count": 410881
+    },
+    {
+      "boundary": {
+        "index": 75,
+        "lower": [
+          44388,
+          29142,
+          -2
+        ],
+        "upper_exclusive": [
+          45211,
+          -4977,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        56561,
+        134749,
+        97879
+      ],
+      "total_pair_count": 289189
+    },
+    {
+      "boundary": {
+        "index": 76,
+        "lower": [
+          45211,
+          -4977,
+          -1
+        ],
+        "upper_exclusive": [
+          46012,
+          -27247,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        61775,
+        146771,
+        105130
+      ],
+      "total_pair_count": 313676
+    },
+    {
+      "boundary": {
+        "index": 77,
+        "lower": [
+          46012,
+          -27247,
+          -1
+        ],
+        "upper_exclusive": [
+          46774,
+          -11635,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        72318,
+        185175,
+        130846
+      ],
+      "total_pair_count": 388339
+    },
+    {
+      "boundary": {
+        "index": 78,
+        "lower": [
+          46774,
+          -11635,
+          -2
+        ],
+        "upper_exclusive": [
+          47606,
+          18005,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        56625,
+        135755,
+        98273
+      ],
+      "total_pair_count": 290653
+    },
+    {
+      "boundary": {
+        "index": 79,
+        "lower": [
+          47606,
+          18005,
+          1
+        ],
+        "upper_exclusive": [
+          48407,
+          2326,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        67815,
+        167177,
+        115798
+      ],
+      "total_pair_count": 350790
+    },
+    {
+      "boundary": {
+        "index": 80,
+        "lower": [
+          48407,
+          2326,
+          -2
+        ],
+        "upper_exclusive": [
+          49224,
+          35551,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        63962,
+        151856,
+        107385
+      ],
+      "total_pair_count": 323203
+    },
+    {
+      "boundary": {
+        "index": 81,
+        "lower": [
+          49224,
+          35551,
+          0
+        ],
+        "upper_exclusive": [
+          50141,
+          31694,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        55143,
+        129314,
+        92906
+      ],
+      "total_pair_count": 277363
+    },
+    {
+      "boundary": {
+        "index": 82,
+        "lower": [
+          50141,
+          31694,
+          -1
+        ],
+        "upper_exclusive": [
+          50921,
+          45201,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        70496,
+        172682,
+        116547
+      ],
+      "total_pair_count": 359725
+    },
+    {
+      "boundary": {
+        "index": 83,
+        "lower": [
+          50921,
+          45201,
+          1
+        ],
+        "upper_exclusive": [
+          51883,
+          34983,
+          4
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        52579,
+        121678,
+        86461
+      ],
+      "total_pair_count": 260718
+    },
+    {
+      "boundary": {
+        "index": 84,
+        "lower": [
+          51883,
+          34983,
+          4
+        ],
+        "upper_exclusive": [
+          52728,
+          72501,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        66158,
+        161552,
+        111010
+      ],
+      "total_pair_count": 338720
+    },
+    {
+      "boundary": {
+        "index": 85,
+        "lower": [
+          52728,
+          72501,
+          1
+        ],
+        "upper_exclusive": [
+          53654,
+          -23584,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        60396,
+        139246,
+        97508
+      ],
+      "total_pair_count": 297150
+    },
+    {
+      "boundary": {
+        "index": 86,
+        "lower": [
+          53654,
+          -23584,
+          -2
+        ],
+        "upper_exclusive": [
+          54660,
+          85305,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        54235,
+        124593,
+        87948
+      ],
+      "total_pair_count": 266776
+    },
+    {
+      "boundary": {
+        "index": 87,
+        "lower": [
+          54660,
+          85305,
+          2
+        ],
+        "upper_exclusive": [
+          55562,
+          65260,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        65301,
+        154202,
+        104094
+      ],
+      "total_pair_count": 323597
+    },
+    {
+      "boundary": {
+        "index": 88,
+        "lower": [
+          55562,
+          65260,
+          2
+        ],
+        "upper_exclusive": [
+          56644,
+          32953,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        52639,
+        118299,
+        83000
+      ],
+      "total_pair_count": 253938
+    },
+    {
+      "boundary": {
+        "index": 89,
+        "lower": [
+          56644,
+          32953,
+          1
+        ],
+        "upper_exclusive": [
+          57548,
+          27809,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        67075,
+        155033,
+        102558
+      ],
+      "total_pair_count": 324666
+    },
+    {
+      "boundary": {
+        "index": 90,
+        "lower": [
+          57548,
+          27809,
+          -1
+        ],
+        "upper_exclusive": [
+          58679,
+          -7421,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        51483,
+        114987,
+        80544
+      ],
+      "total_pair_count": 247014
+    },
+    {
+      "boundary": {
+        "index": 91,
+        "lower": [
+          58679,
+          -7421,
+          0
+        ],
+        "upper_exclusive": [
+          59694,
+          24619,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        62484,
+        143756,
+        96014
+      ],
+      "total_pair_count": 302254
+    },
+    {
+      "boundary": {
+        "index": 92,
+        "lower": [
+          59694,
+          24619,
+          -1
+        ],
+        "upper_exclusive": [
+          60861,
+          15937,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        51142,
+        113166,
+        78569
+      ],
+      "total_pair_count": 242877
+    },
+    {
+      "boundary": {
+        "index": 93,
+        "lower": [
+          60861,
+          15937,
+          0
+        ],
+        "upper_exclusive": [
+          61927,
+          42379,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        63074,
+        141343,
+        91923
+      ],
+      "total_pair_count": 296340
+    },
+    {
+      "boundary": {
+        "index": 94,
+        "lower": [
+          61927,
+          42379,
+          0
+        ],
+        "upper_exclusive": [
+          63258,
+          1092,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        48506,
+        104438,
+        72095
+      ],
+      "total_pair_count": 225039
+    },
+    {
+      "boundary": {
+        "index": 95,
+        "lower": [
+          63258,
+          1092,
+          1
+        ],
+        "upper_exclusive": [
+          64350,
+          80639,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        60343,
+        131688,
+        84337
+      ],
+      "total_pair_count": 276368
+    },
+    {
+      "boundary": {
+        "index": 96,
+        "lower": [
+          64350,
+          80639,
+          2
+        ],
+        "upper_exclusive": [
+          65741,
+          22815,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        48696,
+        102862,
+        69958
+      ],
+      "total_pair_count": 221516
+    },
+    {
+      "boundary": {
+        "index": 97,
+        "lower": [
+          65741,
+          22815,
+          0
+        ],
+        "upper_exclusive": [
+          66961,
+          56391,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        58319,
+        127325,
+        83433
+      ],
+      "total_pair_count": 269077
+    },
+    {
+      "boundary": {
+        "index": 98,
+        "lower": [
+          66961,
+          56391,
+          0
+        ],
+        "upper_exclusive": [
+          68393,
+          -13429,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        54451,
+        116106,
+        73615
+      ],
+      "total_pair_count": 244172
+    },
+    {
+      "boundary": {
+        "index": 99,
+        "lower": [
+          68393,
+          -13429,
+          -2
+        ],
+        "upper_exclusive": [
+          69950,
+          -1077,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        48634,
+        99948,
+        65866
+      ],
+      "total_pair_count": 214448
+    },
+    {
+      "boundary": {
+        "index": 100,
+        "lower": [
+          69950,
+          -1077,
+          -2
+        ],
+        "upper_exclusive": [
+          71383,
+          84851,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        54948,
+        114780,
+        71393
+      ],
+      "total_pair_count": 241121
+    },
+    {
+      "boundary": {
+        "index": 101,
+        "lower": [
+          71383,
+          84851,
+          -2
+        ],
+        "upper_exclusive": [
+          73037,
+          25686,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        52025,
+        107872,
+        67689
+      ],
+      "total_pair_count": 227586
+    },
+    {
+      "boundary": {
+        "index": 102,
+        "lower": [
+          73037,
+          25686,
+          0
+        ],
+        "upper_exclusive": [
+          74823,
+          22853,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        49806,
+        101134,
+        62602
+      ],
+      "total_pair_count": 213542
+    },
+    {
+      "boundary": {
+        "index": 103,
+        "lower": [
+          74823,
+          22853,
+          2
+        ],
+        "upper_exclusive": [
+          76770,
+          73815,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        46269,
+        89650,
+        56067
+      ],
+      "total_pair_count": 191986
+    },
+    {
+      "boundary": {
+        "index": 104,
+        "lower": [
+          76770,
+          73815,
+          1
+        ],
+        "upper_exclusive": [
+          78842,
+          57553,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        48790,
+        95217,
+        58402
+      ],
+      "total_pair_count": 202409
+    },
+    {
+      "boundary": {
+        "index": 105,
+        "lower": [
+          78842,
+          57553,
+          1
+        ],
+        "upper_exclusive": [
+          81097,
+          52479,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        48040,
+        91877,
+        55063
+      ],
+      "total_pair_count": 194980
+    },
+    {
+      "boundary": {
+        "index": 106,
+        "lower": [
+          81097,
+          52479,
+          1
+        ],
+        "upper_exclusive": [
+          83486,
+          41743,
+          1
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        48861,
+        89637,
+        51528
+      ],
+      "total_pair_count": 190026
+    },
+    {
+      "boundary": {
+        "index": 107,
+        "lower": [
+          83486,
+          41743,
+          1
+        ],
+        "upper_exclusive": [
+          86183,
+          3532,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        46184,
+        82134,
+        47138
+      ],
+      "total_pair_count": 175456
+    },
+    {
+      "boundary": {
+        "index": 108,
+        "lower": [
+          86183,
+          3532,
+          2
+        ],
+        "upper_exclusive": [
+          89547,
+          45381,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        42603,
+        72739,
+        41189
+      ],
+      "total_pair_count": 156531
+    },
+    {
+      "boundary": {
+        "index": 109,
+        "lower": [
+          89547,
+          45381,
+          0
+        ],
+        "upper_exclusive": [
+          93054,
+          -10660,
+          2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        44139,
+        72753,
+        38284
+      ],
+      "total_pair_count": 155176
+    },
+    {
+      "boundary": {
+        "index": 110,
+        "lower": [
+          93054,
+          -10660,
+          2
+        ],
+        "upper_exclusive": [
+          98020,
+          50362,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        40551,
+        62668,
+        32025
+      ],
+      "total_pair_count": 135244
+    },
+    {
+      "boundary": {
+        "index": 111,
+        "lower": [
+          98020,
+          50362,
+          -2
+        ],
+        "upper_exclusive": [
+          104676,
+          26039,
+          -2
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        39839,
+        55465,
+        26271
+      ],
+      "total_pair_count": 121575
+    },
+    {
+      "boundary": {
+        "index": 112,
+        "lower": [
+          104676,
+          26039,
+          -2
+        ],
+        "upper_exclusive": [
+          115661,
+          17251,
+          0
+        ],
+        "key_count": 8192
+      },
+      "component_pair_counts": [
+        38639,
+        44124,
+        17426
+      ],
+      "total_pair_count": 100189
+    },
+    {
+      "boundary": {
+        "index": 113,
+        "lower": [
+          115661,
+          17251,
+          0
+        ],
+        "upper_exclusive": null,
+        "key_count": 6409
+      },
+      "component_pair_counts": [
+        26421,
+        19569,
+        4879
+      ],
+      "total_pair_count": 50869
+    }
+  ],
+  "component_sums": [
+    7507654,
+    19128389,
+    13980121
+  ],
+  "selected_indices": [
+    0,
+    113,
+    57,
+    4,
+    16
+  ]
+}

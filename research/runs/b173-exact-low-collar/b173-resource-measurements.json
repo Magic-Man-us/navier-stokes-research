@@ -1,0 +1,19 @@
+{
+  "schema_version": "b173-resource-measurements-v1",
+  "command": "env OMP_PROC_BIND=spread OMP_PLACES=cores b173-direct-low-collar CENTER LOW_DIRECTIONS COLLAR_DIRECTIONS SCALARS 32",
+  "release_wall_seconds": 165.68,
+  "release_user_seconds": 5028.03,
+  "release_system_seconds": 4.93,
+  "release_cpu_percent": 3037,
+  "release_maximum_resident_kibibytes": 6707200,
+  "ubsan_wall_seconds": 180.27,
+  "ubsan_user_seconds": 5439.43,
+  "ubsan_system_seconds": 4.74,
+  "ubsan_cpu_percent": 3019,
+  "ubsan_maximum_resident_kibibytes": 6706828,
+  "release_and_ubsan_stdout_byte_identical": true,
+  "positive_pivots_persisted": true,
+  "threads": 32,
+  "gram_shards": 8,
+  "measurement_is_not_a_mathematical_premise": true
+}

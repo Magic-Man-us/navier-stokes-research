@@ -1,0 +1,174 @@
+{
+  "schema_version": "b227-point-layer-resonance-v1",
+  "verdict": "POINT_LAYER_R4_POSITIVE_AND_PROFILEWISE_NARROW_LAYER_PERSISTENCE",
+  "mathematics": {
+    "arithmetic": {
+      "endpoint_type": "fractions.Fraction_only",
+      "directed_rounding": "every_arithmetic_operation_rounded_outward_to_the_exact_10^-45_rational_grid",
+      "pi_enclosure": "pi=16*atan(1/5)-4*atan(1/239)_with_consecutive_alternating_partial_sums",
+      "sqrt_enclosure": "predeclared_30_decimal_rational_endpoints_verified_by_exact_squaring",
+      "trigonometric_enclosure": "sin_and_cos_by_consecutive_alternating_Taylor_sums_on_0<=2*x<1",
+      "exponential_enclosure": "exp_after_division_by_2^6_by_24_term_rational_Taylor_sum_plus_geometric_tail_then_6_interval_squarings",
+      "root_method": "predeclared_rational_brackets_with_directed_phase_residual_signs",
+      "binary_floating_point_used": false,
+      "pi": {
+        "lower": {
+          "numerator": 3141592653589793238462643383279,
+          "denominator": 1000000000000000000000000000000
+        },
+        "upper": {
+          "numerator": 39269908169872415480783042291,
+          "denominator": 12500000000000000000000000000
+        }
+      },
+      "sqrt_three_halves": {
+        "lower": {
+          "numerator": 153093108923948631137330254669,
+          "denominator": 125000000000000000000000000000
+        },
+        "upper": {
+          "numerator": 1224744871391589049098642037353,
+          "denominator": 1000000000000000000000000000000
+        }
+      }
+    },
+    "phases": [
+      {
+        "phase": "theta0=+pi/4",
+        "root_equation": "phi(x0)=-pi/4_for_theta0=+pi/4_or_phi(x0)=-3*pi/4_for_theta0=-pi/4",
+        "root": {
+          "lower": {
+            "numerator": 11405055133,
+            "denominator": 50000000000
+          },
+          "upper": {
+            "numerator": 22810110267,
+            "denominator": 100000000000
+          }
+        },
+        "left_phase_residual": {
+          "lower": {
+            "numerator": 10205459461172607777121145307744483,
+            "denominator": 500000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": 20410918922345216862989022673488101,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        },
+        "right_phase_residual": {
+          "lower": {
+            "numerator": -71876452957853646607173905341628177,
+            "denominator": 1000000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -4492278309865852831151698330939571,
+            "denominator": 62500000000000000000000000000000000000000000
+          }
+        },
+        "theta_prime": {
+          "lower": {
+            "numerator": -9228737189169435838382584594169964480416502867,
+            "denominator": 1000000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -4614368593435168296977058538009570276526296183,
+            "denominator": 500000000000000000000000000000000000000000000
+          }
+        },
+        "r4_at_b_equals_one": {
+          "lower": {
+            "numerator": 1239302419689629951895490142719439697436059,
+            "denominator": 500000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": 2478604855009361714944588685115279617787867,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        }
+      },
+      {
+        "phase": "theta0=-pi/4",
+        "root_equation": "phi(x0)=-pi/4_for_theta0=+pi/4_or_phi(x0)=-3*pi/4_for_theta0=-pi/4",
+        "root": {
+          "lower": {
+            "numerator": 4359063189,
+            "denominator": 12500000000
+          },
+          "upper": {
+            "numerator": 34872505513,
+            "denominator": 100000000000
+          }
+        },
+        "left_phase_residual": {
+          "lower": {
+            "numerator": 31724028933213452398302415103334373,
+            "denominator": 500000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": 12689611573285381190220351843762067,
+            "denominator": 200000000000000000000000000000000000000000000
+          }
+        },
+        "right_phase_residual": {
+          "lower": {
+            "numerator": -103968779932540030241552956492806353,
+            "denominator": 1000000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -103968779932540029087056027494584577,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        },
+        "theta_prime": {
+          "lower": {
+            "numerator": -16741683781227604711354744885977884560997932917,
+            "denominator": 1000000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -334833675571315645926283921679967345062404561,
+            "denominator": 20000000000000000000000000000000000000000000
+          }
+        },
+        "r4_at_b_equals_one": {
+          "lower": {
+            "numerator": 245136166646167286452549207719941875062471,
+            "denominator": 1000000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": 49027233520212874403418794437298936889183,
+            "denominator": 200000000000000000000000000000000000000000000
+          }
+        }
+      }
+    ],
+    "finite_width": {
+      "layer_hypotheses": "rho_is_fixed_even_nonnegative_C_c_infinity((-1,1))_and_integral_rho=1",
+      "b218_specialization": "rho=phi^2/integral(phi^2)_for_B218_even_nonzero_phi",
+      "multiplier": "m_epsilon(n)=integral_rho(t)*cos(n*epsilon*t)_dt",
+      "convolution_identity": "q_epsilon_is_the_periodic_convolution_integral_rho(t)*q0(x-epsilon*t)_dt",
+      "local_convergence": "q_epsilon_to_q0_in_C4_only_on_compact_root_neighborhoods_separated_from_the_layer_center",
+      "phase_normalization": "M_epsilon=abs(mean(fprime*q_epsilon))_to_3/550_and_phi_epsilon_prime=fprime*q_epsilon/M_epsilon",
+      "stress_zero_phases": "theta0=plus_or_minus_pi/4_remain_exact_by_parity",
+      "persistence_argument": "simple_root_continuation_and_continuity_of_the_invariant_r4_jet_functional",
+      "conclusion": "for_each_fixed_admissible_rho_there_exists_epsilon0(rho)>0_such_that_both_continued_roots_have_r4>0_for_0<epsilon<epsilon0(rho)",
+      "explicit_uniform_width_threshold_proved": false
+    },
+    "truth": {
+      "point_layer_both_phase_roots_interval_certified": true,
+      "point_layer_both_r4_signs_positive": true,
+      "finite_width_profilewise_persistence_proved": true,
+      "finite_width_uniform_numeric_threshold_proved": false,
+      "b_normalization": "B=1_and_general_sign_unchanged_by_r4_scaling_B^-6",
+      "x_exclusion_scope": "only_s>=5/2_for_the_displayed_Q3/H4_rescue_equation",
+      "lower_regularities_excluded": false,
+      "simultaneous_larger_system_excluded": false,
+      "stationary_root_constructed": false,
+      "continuation_proved": false,
+      "global_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "69a549d81b2ed40874493d7e8d991026c32c4b8cabb29e85d4ecee698d67fb30"
+}

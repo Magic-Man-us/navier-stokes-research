@@ -1,0 +1,57 @@
+{
+  "schema_version": "b170-canonical-center-summary-v1",
+  "scope": "exact_algebraic_center_bridge_only",
+  "artifacts": [
+    {
+      "path": "src/ns_persistence/certification/stationary_center_bridge.py",
+      "sha256": "dbfd19a0c9a043609e7d22e3f90d8f2ab130163ed7f439b0409723024738e6b6"
+    },
+    {
+      "path": "proofs/b170-canonical-center-bridge.md",
+      "sha256": "47eeb8c548261a40c8492a4bd846f5b67edb37df43ee7b60e90382e6887e6880"
+    },
+    {
+      "path": "research/runs/b170-canonical-center/README.md",
+      "sha256": "195f929378783a0bd486bca562d4f9b2c5c39baf93111da28df3f528ada97925"
+    },
+    {
+      "path": "research/runs/b170-canonical-center/b170-direct-triad-scan.cpp",
+      "sha256": "1b9e0d9c0fabc343c699c36474a2b16312f09793196e27b9ff8814c84ce9a46e"
+    },
+    {
+      "path": "research/runs/b170-canonical-center/b170-directed-triad-scan.json",
+      "sha256": "c9991a5ad7e5bc70533e0491e98b427e895a38e71d1c1805ccb8c9c4bdba16cc"
+    },
+    {
+      "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+      "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+    },
+    {
+      "path": "research/runs/b170-canonical-center/b170-environment.json",
+      "sha256": "a9d3a10f452e9c4e4f1f09530566742c8ca78f7cf87da4397f19c545f14b41ac"
+    },
+    {
+      "path": "research/runs/b170-canonical-center/b170-resource-measurements.json",
+      "sha256": "36a1773f42eeb57dc8a42ec1d0df9a2d0f0f401496006ee4da5407f13578a6b3"
+    }
+  ],
+  "mathematical_sha256": "1e685907917fa38bef38aa9fcfceee49bfecefe97a293facbfdf2f2b1b10ec6c",
+  "strict_targets": {
+    "epsilon": "381/200000000000",
+    "stretching": "[10709/250000,42837/1000000]",
+    "k3_upper": 2439000,
+    "transfer_upper": "93/20000",
+    "ward_sigma_squared_lower": "1/4"
+  },
+  "truth_boundary": {
+    "canonical_center_bridge_certified": true,
+    "exact_residual_certified": false,
+    "low_block_coercivity_certified": false,
+    "low_collar_cross_bound_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_CENTER_BRIDGE_ONLY"
+  }
+}

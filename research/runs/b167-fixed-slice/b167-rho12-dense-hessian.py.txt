@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import json
+import multiprocessing as mp
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+
+import b164_radial_newton_preflight as base
+import b166_nested_radial_newton as nested
+
+
+RADIUS = 12
+GRID_SIZE = 40
+WORKERS = 32
+MATRIX_PATH = Path("/tmp/b167_rho12_hessian.npy")
+REPORT_PATH = Path("/tmp/b167_rho12_hessian_report.json")
+PARAMETERS_PATH = Path("/tmp/b166_rho16_parameters.json")
+
+SHAPE: base.RawShapeOperator
+GAUGES: tuple[np.ndarray, ...]
+
+
+def truncated_parameters() -> np.ndarray:
+    source = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    source_rows = {
+        mode: source[4 * index : 4 * index + 4]
+        for index, mode in enumerate(nested.support(16))
+    }
+    result = np.concatenate([source_rows[mode] for mode in base.LOW_SUPPORT])
+    return base._normalized_parameters(result)
+
+
+def build_columns(bounds: tuple[int, int]) -> tuple[int, int, float]:
+    start, stop = bounds
+    matrix = np.lib.format.open_memmap(MATRIX_PATH, mode="r+")
+    vector = np.zeros(matrix.shape[0], dtype=np.float64)
+    started = time.perf_counter()
+    for column in range(start, stop):
+        vector[column] = 1.0
+        matrix[:, column] = SHAPE.hvp(vector)
+        vector[column] = 0.0
+    matrix.flush()
+    return start, stop, time.perf_counter() - started
+
+
+def main() -> None:
+    global SHAPE, GAUGES
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
+    nested.configure(RADIUS, GRID_SIZE, GRID_SIZE)
+    parameters = truncated_parameters()
+    SHAPE = base.RawShapeOperator(
+        base.spectral(GRID_SIZE, active_bandwidth=RADIUS),
+        parameters,
+    )
+    GAUGES = base.gauge_basis(parameters)
+    dimension = len(parameters)
+    matrix = np.lib.format.open_memmap(
+        MATRIX_PATH,
+        mode="w+",
+        dtype=np.float64,
+        shape=(dimension, dimension),
+    )
+    matrix.flush()
+    del matrix
+
+    chunk = (dimension + WORKERS - 1) // WORKERS
+    bounds = [
+        (start, min(start + chunk, dimension))
+        for start in range(0, dimension, chunk)
+    ]
+    started = time.perf_counter()
+    with mp.get_context("fork").Pool(len(bounds)) as pool:
+        timings = pool.map(build_columns, bounds)
+
+    matrix = np.lib.format.open_memmap(MATRIX_PATH, mode="r+")
+    symmetry_maximum = float(np.max(np.abs(matrix - matrix.T)))
+    matrix[:] = 0.5 * (matrix + matrix.T)
+    gauge = np.column_stack(GAUGES)
+    hessian_gauge = matrix @ gauge
+    gram_hessian = gauge.T @ hessian_gauge
+    projected = (
+        matrix
+        - gauge @ hessian_gauge.T
+        - hessian_gauge @ gauge.T
+        + gauge @ gram_hessian @ gauge.T
+    )
+    coercivity_target = 0.5
+    certificate_matrix = (
+        -projected
+        - coercivity_target * np.eye(dimension)
+        + (coercivity_target + 1.0) * (gauge @ gauge.T)
+    )
+    certificate_matrix[:] = 0.5 * (certificate_matrix + certificate_matrix.T)
+    cholesky_started = time.perf_counter()
+    cholesky = np.linalg.cholesky(certificate_matrix)
+    cholesky_wall = time.perf_counter() - cholesky_started
+    report = {
+        "dimension": dimension,
+        "quotient_dimension": dimension - len(GAUGES),
+        "workers": len(bounds),
+        "grid_size": GRID_SIZE,
+        "symmetry_maximum": symmetry_maximum,
+        "coercivity_target": coercivity_target,
+        "cholesky_minimum_diagonal": float(np.min(np.diag(cholesky))),
+        "cholesky_maximum_diagonal": float(np.max(np.diag(cholesky))),
+        "column_worker_timings": timings,
+        "column_wall_seconds": time.perf_counter() - started - cholesky_wall,
+        "cholesky_wall_seconds": cholesky_wall,
+        "total_wall_seconds": time.perf_counter() - started,
+        "truth_boundary": "floating dense preflight; Cholesky is not an interval certificate",
+    }
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

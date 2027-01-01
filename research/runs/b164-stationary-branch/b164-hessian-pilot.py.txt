@@ -1,0 +1,236 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ns_persistence.experiments.tangential_stationarity import (
+    _log_theta_gradient,
+    _normalized_parameters,
+    _ray_invariants,
+    _translation_tangents,
+    representative_cube_support,
+    velocity_from_parameters,
+)
+from ns_persistence.models import SpectralRunConfig
+from ns_persistence.spectral import SpectralOperators
+
+SIDE_LENGTH = 2.0 * math.pi
+PARAMETERS_PER_MODE = 4
+SUPPORT = representative_cube_support(4)
+PARAMETERS = Path("/tmp/b164_b4_parameters.json")
+OUTPUT = Path("/tmp/b164_hessian_pilot.json")
+LANCZOS_STEPS = 5
+FINITE_DIFFERENCE_STEPS = (0.0001, 0.00005)
+
+
+def operators() -> SpectralOperators:
+    return SpectralOperators(
+        SpectralRunConfig(
+            grid_size=26,
+            viscosity=1.0,
+            side_length=SIDE_LENGTH,
+            seed=1649,
+            active_bandwidth=8,
+            absolute_tolerance=1.0e-10,
+            relative_tolerance=1.0e-10,
+        )
+    )
+
+
+def x_weights() -> np.ndarray:
+    return np.repeat(
+        np.asarray(
+            [
+                math.sqrt(2.0) * sum(component * component for component in mode)
+                for mode in SUPPORT
+            ],
+            dtype=np.float64,
+        ),
+        PARAMETERS_PER_MODE,
+    )
+
+
+def gauge_basis(parameters: np.ndarray, weights: np.ndarray) -> list[np.ndarray]:
+    orthonormal: list[np.ndarray] = []
+    for gauge in (parameters, *_translation_tangents(SUPPORT, parameters)):
+        candidate = np.asarray(weights * gauge, dtype=np.float64)
+        for previous in orthonormal:
+            candidate -= float(np.dot(candidate, previous)) * previous
+        norm = float(np.linalg.norm(candidate))
+        if norm > 64.0 * np.finfo(np.float64).eps:
+            orthonormal.append(candidate / norm)
+    return orthonormal
+
+
+def project(vector: np.ndarray, gauges: list[np.ndarray]) -> np.ndarray:
+    projected = vector.copy()
+    for gauge in gauges:
+        projected -= float(np.dot(projected, gauge)) * gauge
+    return projected
+
+
+def quotient_x_gradient(
+    spectral: SpectralOperators,
+    parameters: np.ndarray,
+    weights: np.ndarray,
+) -> np.ndarray:
+    velocity = velocity_from_parameters(spectral, SUPPORT, parameters)
+    gradient = _log_theta_gradient(spectral, SUPPORT, velocity)
+    dual = np.asarray(gradient / weights, dtype=np.float64)
+    return project(dual, gauge_basis(parameters, weights))
+
+
+def hessian_vector(
+    spectral: SpectralOperators,
+    center: np.ndarray,
+    center_gauges: list[np.ndarray],
+    weights: np.ndarray,
+    vector_x: np.ndarray,
+    step: float,
+) -> tuple[np.ndarray, float]:
+    direction_parameters = np.asarray(vector_x / weights, dtype=np.float64)
+    plus = _normalized_parameters(center + step * direction_parameters)
+    minus = _normalized_parameters(center - step * direction_parameters)
+    started = time.perf_counter()
+    plus_gradient = quotient_x_gradient(spectral, plus, weights)
+    minus_gradient = quotient_x_gradient(spectral, minus, weights)
+    elapsed = time.perf_counter() - started
+    difference = (plus_gradient - minus_gradient) / (2.0 * step)
+    return project(difference, center_gauges), elapsed
+
+
+def lanczos(
+    spectral: SpectralOperators,
+    center: np.ndarray,
+    weights: np.ndarray,
+    center_gauges: list[np.ndarray],
+    initial: np.ndarray,
+    step: float,
+) -> dict[str, object]:
+    basis: list[np.ndarray] = []
+    vector = project(initial, center_gauges)
+    vector /= np.linalg.norm(vector)
+    previous = np.zeros_like(vector)
+    previous_beta = 0.0
+    diagonal: list[float] = []
+    off_diagonal: list[float] = []
+    hvp_seconds: list[float] = []
+    for index in range(LANCZOS_STEPS):
+        basis.append(vector.copy())
+        image, elapsed = hessian_vector(
+            spectral, center, center_gauges, weights, vector, step
+        )
+        hvp_seconds.append(elapsed)
+        residual = image - previous_beta * previous
+        alpha = float(np.dot(vector, residual))
+        residual -= alpha * vector
+        for existing in basis:
+            residual -= float(np.dot(residual, existing)) * existing
+        beta = float(np.linalg.norm(residual))
+        diagonal.append(alpha)
+        if index < LANCZOS_STEPS - 1:
+            off_diagonal.append(beta)
+        if beta <= 1.0e-12:
+            break
+        previous = vector
+        previous_beta = beta
+        vector = residual / beta
+    matrix = np.diag(np.asarray(diagonal, dtype=np.float64))
+    for index, beta in enumerate(off_diagonal[: len(diagonal) - 1]):
+        matrix[index, index + 1] = beta
+        matrix[index + 1, index] = beta
+    eigenvalues = np.linalg.eigvalsh(matrix)
+    return {
+        "finite_difference_step": step,
+        "completed_steps": len(diagonal),
+        "diagonal": diagonal,
+        "off_diagonal": off_diagonal[: len(diagonal) - 1],
+        "ritz_eigenvalues": [float(value) for value in eigenvalues],
+        "minimum_ritz_value": float(eigenvalues[0]),
+        "maximum_ritz_value": float(eigenvalues[-1]),
+        "minimum_absolute_ritz_value": float(np.min(np.abs(eigenvalues))),
+        "sampled_absolute_condition_ratio": float(
+            np.max(np.abs(eigenvalues)) / np.min(np.abs(eigenvalues))
+        ),
+        "hvp_wall_seconds": hvp_seconds,
+    }
+
+
+def random_rayleighs(
+    spectral: SpectralOperators,
+    center: np.ndarray,
+    weights: np.ndarray,
+    gauges: list[np.ndarray],
+) -> list[dict[str, object]]:
+    rng = np.random.default_rng(164)
+    center_value = _ray_invariants(
+        spectral, velocity_from_parameters(spectral, SUPPORT, center)
+    ).log_theta_maximum
+    rows: list[dict[str, object]] = []
+    for index in range(8):
+        vector = project(rng.standard_normal(len(center)), gauges)
+        vector /= np.linalg.norm(vector)
+        direction = vector / weights
+        estimates: list[dict[str, float]] = []
+        for step in (0.001, 0.0005):
+            plus = _normalized_parameters(center + step * direction)
+            minus = _normalized_parameters(center - step * direction)
+            plus_value = _ray_invariants(
+                spectral, velocity_from_parameters(spectral, SUPPORT, plus)
+            ).log_theta_maximum
+            minus_value = _ray_invariants(
+                spectral, velocity_from_parameters(spectral, SUPPORT, minus)
+            ).log_theta_maximum
+            estimate = (plus_value - 2.0 * center_value + minus_value) / step**2
+            estimates.append({"step": step, "rayleigh": estimate})
+        rows.append({"direction_index": index, "estimates": estimates})
+    return rows
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main() -> None:
+    spectral = operators()
+    center = _normalized_parameters(
+        np.asarray(json.loads(PARAMETERS.read_text()), dtype=np.float64)
+    )
+    weights = x_weights()
+    gauges = gauge_basis(center, weights)
+    rng = np.random.default_rng(1640)
+    initial = project(rng.standard_normal(len(center)), gauges)
+    started = time.perf_counter()
+    center_gradient_started = time.perf_counter()
+    center_gradient = quotient_x_gradient(spectral, center, weights)
+    center_gradient_seconds = time.perf_counter() - center_gradient_started
+    lanczos_rows = [
+        lanczos(spectral, center, weights, gauges, initial, step)
+        for step in FINITE_DIFFERENCE_STEPS
+    ]
+    rayleigh_rows = random_rayleighs(spectral, center, weights, gauges)
+    payload = {
+        "driver_sha256": sha256(Path(__file__)),
+        "parameters_sha256": sha256(PARAMETERS),
+        "space": "X=H2 weighted coordinates sqrt(2)|k|^2 at L=2pi",
+        "quotient": "amplitude and three translation gauges removed by weighted orthogonal projection",
+        "gauge_rank": len(gauges),
+        "ambient_dimension": len(center),
+        "sampled_quotient_dimension": len(center) - len(gauges),
+        "center_X_star_quotient_residual": float(np.linalg.norm(center_gradient)),
+        "center_gradient_wall_seconds": center_gradient_seconds,
+        "lanczos": lanczos_rows,
+        "random_rayleighs": rayleigh_rows,
+        "total_wall_seconds": time.perf_counter() - started,
+        "proof_boundary": "finite-difference sampled Ritz and Rayleigh values only; no certified symmetry, spectral enclosure, or invertibility claim",
+    }
+    OUTPUT.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

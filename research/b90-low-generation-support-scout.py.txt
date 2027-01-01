@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+import hashlib
+import logging
+import sys
+from math import sqrt
+from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPOSITORY_ROOT / "tests"))
+sys.path.insert(0, str(REPOSITORY_ROOT / "src"))
+
+import b57_two_scale_p4_generator as b57  # noqa: E402
+
+type Mode = tuple[int, int, int]
+
+LATTICE_SQUARE = 2_197
+RADIAL_THRESHOLDS = (1, 4, 16, 64, 128, 256, 1_024)
+
+
+def transformed(mode: Mode) -> Mode:
+    x, y, z = mode
+    a_num = -46 * x + 9 * y
+    b_num = 9 * x + 46 * y
+    if a_num % LATTICE_SQUARE or b_num % LATTICE_SQUARE:
+        raise ValueError("mode escaped the exact lattice")
+    return a_num // LATTICE_SQUARE, b_num // LATTICE_SQUARE, z
+
+
+def horizontal_square(mode: Mode) -> int:
+    a, b, _ = transformed(mode)
+    return LATTICE_SQUARE * (a * a + b * b)
+
+
+def parent_cancellation(target: Mode, left: set[Mode], right: set[Mode]) -> float:
+    best = 1.0
+    found = False
+    for p in left:
+        q = (target[0] - p[0], target[1] - p[1], target[2] - p[2])
+        if q not in right:
+            continue
+        found = True
+        p_radius = sqrt(horizontal_square(p))
+        q_radius = sqrt(horizontal_square(q))
+        denominator = p_radius + q_radius
+        if denominator:
+            best = min(best, sqrt(horizontal_square(target)) / denominator)
+    return best if found else -1.0
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    coefficients = b57._low_order_coefficients()
+    payload: list[str] = []
+    for index, field in enumerate(coefficients):
+        nonmean = [mode for mode in field if mode[:2] != (0, 0)]
+        minimum = min(horizontal_square(mode) for mode in nonmean)
+        counts = tuple(
+            sum(horizontal_square(mode) <= LATTICE_SQUARE * radius for mode in nonmean)
+            for radius in RADIAL_THRESHOLDS
+        )
+        digest = b57._field_digest(field)
+        row = f"c{index}|{len(field)}|{minimum}|{counts}|{digest}"
+        payload.append(row)
+        logging.info(
+            "c%d support=%d min_kh2=%d radial_counts=%s digest=%s",
+            index,
+            len(field),
+            minimum,
+            counts,
+            digest,
+        )
+
+    c0_modes = set(coefficients[0])
+    c1_modes = set(coefficients[1])
+    low_c2 = sorted(
+        (mode for mode in coefficients[2] if mode[:2] != (0, 0)),
+        key=lambda mode: (horizontal_square(mode), mode),
+    )[:16]
+    for mode in low_c2:
+        ratio = parent_cancellation(mode, c0_modes, c1_modes)
+        transformed_mode = transformed(mode)
+        row = f"low|{mode}|{transformed_mode}|{horizontal_square(mode)}|{ratio:.17g}"
+        payload.append(row)
+        logging.info(
+            "low_c2 physical=%s transformed=%s kh2=%d parent_ratio=%.12e",
+            mode,
+            transformed_mode,
+            horizontal_square(mode),
+            ratio,
+        )
+    logging.info("digest=%s", hashlib.sha256(";".join(payload).encode()).hexdigest())
+
+
+if __name__ == "__main__":
+    main()

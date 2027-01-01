@@ -1,0 +1,212 @@
+{
+  "schema_version": "b198-spectral-fisher-action-continuation-v2",
+  "verdict": "EXACT_CONDITIONAL_SPECTRAL_FISHER_ACTION_CONTINUATION_ONLY",
+  "mathematics": {
+    "setting": {
+      "equation": "u_t+nu*L*u=N_with_L=-Delta_and_N=P(u_cross_curl_u)",
+      "domain": "smooth_mean_zero_divergence_free_unforced_3D_periodic_NSE",
+      "kinetic_energy": "H=(1/2)*norm_u_2^2",
+      "enstrophy": "E=(1/2)*norm_curl_u_2^2=(1/2)*inner(u,L*u)",
+      "palinstrophy": "D=norm_Lu_2^2",
+      "third_stokes_moment": "Q3=inner(Lu,L2u)",
+      "nonlinear_moments": "S=inner(Lu,N)_and_T=inner(L2u,N)",
+      "balances": "H_prime=-2*nu*E_E_prime=S-nu*D_D_prime=2*T-2*nu*Q3",
+      "nonzero_state_variables": "x=D/(2*E)_and_V=Q3/D-x",
+      "pairing_normalization": "physical_L2_pairing_with_raw_Fourier_coefficients_and_c_T=volume(T)"
+    },
+    "spectral_current": {
+      "raw_fourier_coefficient_convention": "hat_f=(1/c_T)*integral_T_f*exp(-ikx)",
+      "parseval": "norm_f_2^2=c_T*sum_k_abs(hat_f_k)^2",
+      "probability": "p_k=c_T*abs(omega_hat_k)^2/(2*E)_sum_p_k=1",
+      "centroid": "x=sum_k_lambda_k*p_k_with_lambda_k=abs(k)^2",
+      "variance": "x*V=sum_k_(lambda_k-x)^2*p_k",
+      "centered_current": "j_k=c_T*Re(conj(omega_hat_k)*xi_hat_k)/E-(S/E)*p_k_with_xi=curl_N",
+      "current_equation": "p_k_prime=-2*nu*(lambda_k-x)*p_k+j_k",
+      "cancellations": "sum_k_j_k=0_and_sum_k_lambda_k*j_k=x*C",
+      "transfer": "C=2*T/D-S/E",
+      "log_centroid_identity": "d_log_x/dt=C-2*nu*V",
+      "sample_lambdas": "1,4",
+      "sample_probabilities": "1/2,1/2",
+      "sample_currents": "-1/10,1/10",
+      "sample_raw_vorticity_weights": "3,3",
+      "sample_raw_nonlinear_products": "-3/10,3/10",
+      "sample_torus_volume": {
+        "numerator": 7,
+        "denominator": 3
+      },
+      "sample_enstrophy": {
+        "numerator": 7,
+        "denominator": 1
+      },
+      "sample_dissipation": {
+        "numerator": 35,
+        "denominator": 1
+      },
+      "sample_stretching": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "sample_transfer": {
+        "numerator": 21,
+        "denominator": 10
+      },
+      "sample_x": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "sample_v": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "sample_c": {
+        "numerator": 3,
+        "denominator": 25
+      },
+      "sample_fisher": {
+        "numerator": 1,
+        "denominator": 25
+      }
+    },
+    "fisher_convention": {
+      "definition": "I_N=sum_k_phi(p_k,j_k)",
+      "positive_probability": "phi(p,j)=j^2/p_if_p>0",
+      "zero_probability_zero_current": "phi(0,0)=0",
+      "zero_probability_nonzero_current": "phi(0,j)=infinity_if_j!=0",
+      "actual_solution_zero_mode_rule": "omega_hat_k=0_implies_its_centered_current_j_k=0",
+      "extended_integral_convention": "Fisher_action_is_the_extended_nonnegative_Lebesgue_integral_and_may_equal_infinity",
+      "weighted_cauchy": "C^2<=(V/x)*I_N",
+      "infinite_fisher_case": "the_weighted_Cauchy_and_episode_toll_are_then_trivial"
+    },
+    "episode_toll": {
+      "episode": "any_interval_[a,b]_with_x(b)=q*x(a)_and_q>1_no_monotonicity_assumed",
+      "log_ratio": "ell=log(q)>0",
+      "variance_action": "A=nu*integral_a^b_V_dt",
+      "fisher_action": "Fisher=(1/nu)*integral_a^b_I_N/x_dt",
+      "exact_identity": "ell+2*A=integral_a^b_C_dt",
+      "integral_cauchy": "(ell+2*A)^2<=A*Fisher",
+      "positive_action_lower": "Fisher>=ell^2/A+4*ell+4*A>=8*ell",
+      "minimizing_action": "A=ell/2",
+      "toll_coefficient": {
+        "numerator": 8,
+        "denominator": 1
+      },
+      "zero_action_finite_fisher": "A=0_and_finite_Fisher_force_V=0_and_C=0_almost_everywhere_hence_ell=0",
+      "zero_action_growing_episode": "A=0_and_ell>0_force_Fisher=infinity"
+    },
+    "direct_endpoint": {
+      "cumulative_action": "Fisher_t=(1/nu)*integral_0^t_I_N/x_ds",
+      "growing_case": "x(t)>x(0)_apply_the_episode_toll_directly_on_[0,t]_with_q=x(t)/x(0)",
+      "nongrowing_case": "x(t)<=x(0)_is_immediate",
+      "exact_bound": "x(t)<=x(0)*exp(Fisher_t/8)",
+      "factor_two_present": false,
+      "first_crossing_or_dyadic_partition_needed": false,
+      "finite_total_action_consequence": "sup_t_x(t)<=x(0)*exp(Fisher_total/8)"
+    },
+    "continuation": {
+      "zero_solution_dispatch": "if_E_reaches_zero_at_any_time_then_mean_zero_Poincare_gives_u=0_and_forward_uniqueness_continues_the_zero_solution",
+      "fourier_cauchy": "(2*E)^2<=2*H*D",
+      "centroid_consequence": "E<=H*x<=H(0)*x",
+      "h1_control": "bounded_x_controls_H_and_E_and_therefore_the_periodic_H1_norm",
+      "continuation_premise": "standard_periodic_strong_solution_blowup_alternative_bounded_H1_on_a_finite_maximal_interval_implies_continuation",
+      "conditional_hypothesis": "on_a_finite_maximal_smooth_interval_[0,Tstar)_the_extended_(1/nu)*integral_0^Tstar_I_N/x_dt_is_finite",
+      "conditional_conclusion": "the_interval_was_not_maximal_and_the_strong_solution_continues_past_Tstar",
+      "all_data_finiteness_proved": false
+    },
+    "scaling": {
+      "map": "u_(nu,Lambda)(t,x)=nu*Lambda*v(nu*Lambda^2*t,Lambda*x)_from_T_2pi_to_T_(2pi/Lambda)",
+      "rows": [
+        {
+          "quantity": "H",
+          "factor": "nu^2*Lambda^-1"
+        },
+        {
+          "quantity": "E",
+          "factor": "nu^2*Lambda"
+        },
+        {
+          "quantity": "D",
+          "factor": "nu^2*Lambda^3"
+        },
+        {
+          "quantity": "Q3",
+          "factor": "nu^2*Lambda^5"
+        },
+        {
+          "quantity": "S",
+          "factor": "nu^3*Lambda^3"
+        },
+        {
+          "quantity": "T",
+          "factor": "nu^3*Lambda^5"
+        },
+        {
+          "quantity": "x",
+          "factor": "Lambda^2"
+        },
+        {
+          "quantity": "V",
+          "factor": "Lambda^2"
+        },
+        {
+          "quantity": "C",
+          "factor": "nu*Lambda^2"
+        },
+        {
+          "quantity": "j",
+          "factor": "nu*Lambda^2"
+        },
+        {
+          "quantity": "I_N",
+          "factor": "nu^2*Lambda^4"
+        },
+        {
+          "quantity": "dt",
+          "factor": "(nu*Lambda^2)^-1"
+        },
+        {
+          "quantity": "log_q",
+          "factor": "1"
+        },
+        {
+          "quantity": "A",
+          "factor": "1"
+        },
+        {
+          "quantity": "Fisher_action",
+          "factor": "1"
+        },
+        {
+          "quantity": "kinetic_budget",
+          "factor": "Lambda^-1"
+        }
+      ],
+      "torus_volume_scaling": "c_T_scales_as_Lambda^-3",
+      "raw_modal_scaling": "omega_hat_scales_as_nu*Lambda^2_and_xi_hat_scales_as_nu^2*Lambda^4",
+      "normalized_current_scaling": "c_T_factors_make_p_k_invariant_and_j_k_scale_as_nu*Lambda^2",
+      "invariant_episode_quantities": "log_q_A_and_Fisher_action",
+      "fixed_torus_replication_claimed": false
+    },
+    "kinetic_budget_no_go": {
+      "kinetic_identity": "Delta_H/(2*nu^2)=integral_a^b_E/nu_dt",
+      "scaled_budget": "scaled_kinetic_budget=Lambda^-1*seed_kinetic_budget",
+      "candidate_episode_bound": "log(q)+epsilon*A<=C1*Delta_H/(2*nu^2)_with_C1_finite_epsilon_in_(0,2)",
+      "exact_no_go": "for_any_realized_fixed_q_seed_episode_and_fixed_finite_C1>=0_epsilon_in_(0,2)_the_candidate_bound_fails_for_all_sufficiently_large_Lambda",
+      "reason": "the_positive_left_side_is_scale_invariant_while_the_right_side_is_Lambda^-1",
+      "realized_seed_episode_assumed": true,
+      "fixed_torus_or_trajectory_conclusion": false
+    },
+    "truth": {
+      "exact_spectral_current_identities": true,
+      "exact_fisher_episode_toll": true,
+      "exact_direct_endpoint_bound": true,
+      "conditional_h1_continuation": true,
+      "fisher_action_finite_for_all_smooth_data": false,
+      "b195_or_b196_trajectory_constructed": false,
+      "all_data_global_continuation_proved": false,
+      "finite_time_blowup_proved_or_excluded_unconditionally": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "6679fe4acc9ca3e5b08a60e47527d3ce38415955061cca13612f1ee913856de0"
+}

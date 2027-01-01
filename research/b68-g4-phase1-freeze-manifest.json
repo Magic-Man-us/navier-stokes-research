@@ -1,0 +1,55 @@
+{
+  "schema_version": "b68-phase1-freeze-v1",
+  "entries": [
+    {
+      "root": "harness",
+      "path": "b68_g4_pilot.py",
+      "digest": "3439dd17b967879a377fa675c1740baaf832ae0b2488d58dcb6b8fb85b94e912"
+    },
+    {
+      "root": "harness",
+      "path": "test_b68_g4_pilot.py",
+      "digest": "ae17e553a099c21d4932e2d904082421e58106aa3ba4b30712b5bb6caf44b728"
+    },
+    {
+      "root": "harness",
+      "path": "python-design.md",
+      "digest": "0e5c7fefde468b088ac9353255cb5814a8eac1d72cd7510a59027303edd566f0"
+    },
+    {
+      "root": "harness",
+      "path": "python-findings.md",
+      "digest": "74187899f36812a03bb7959c2f14023ae7700f574f166a006207a50d4cff5f41"
+    },
+    {
+      "root": "repository",
+      "path": "tests/b57_two_scale_p4_generator.py",
+      "digest": "edbfd33ccf3dfa48ae5c52c65aabac87886058c19617fe6017e53bdd00a4a2a7"
+    },
+    {
+      "root": "repository",
+      "path": "tests/test_balanced_multiseed_second_jet_obstruction.py",
+      "digest": "da88dd6141299b94606a6ba77fdf4868b2b2ad46a5e58114b77022a2bbf5cc5d"
+    },
+    {
+      "root": "repository",
+      "path": "tests/test_finite_support_clean_edge_obstruction.py",
+      "digest": "a95aacb3357e51a0d394601410bee3224891af18b7b71b346b98878e24530346"
+    },
+    {
+      "root": "repository",
+      "path": "tests/test_moving_normal_residual_sign_obstruction.py",
+      "digest": "c446f4c81e1606368e12cbc6986fe23148d1938e7373693e786d69c7361b671a"
+    }
+  ],
+  "allowed_untracked_paths": [
+    "pydantic_inventory.json",
+    "uv.lock"
+  ],
+  "allowed_untracked_prefixes": [
+    "src/ns_persistence/__pycache__/",
+    "src/ns_persistence/certification/__pycache__/",
+    "src/ns_persistence/experiments/__pycache__/",
+    "tests/__pycache__/"
+  ]
+}

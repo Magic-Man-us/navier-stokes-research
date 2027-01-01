@@ -1,0 +1,174 @@
+{
+  "source": {
+    "sealed_b187_commit": "9d816efabed07f345d2073cc1f898984cfda44ed",
+    "sealed_b187_tag": "breakthrough-187-b182-near-saturation-portal",
+    "b187_mathematical_sha256": "c139e419d8bd5d610582958378ad23f9c6ca5c8bdc9dec27955b1f43dac061ed",
+    "b187_summary_verified": true,
+    "b187_certificate_parsed": true,
+    "dependencies": [
+      {
+        "role": "b187_source",
+        "path": "src/ns_persistence/certification/b182_near_saturation_portal.py",
+        "sha256": "2d20cfcf8268293bf9880ff026e00fb0a3ce7602cdac709dab7f015fbdbbb651"
+      },
+      {
+        "role": "b187_proof",
+        "path": "proofs/b187-b182-near-saturation-final-arc-portal.md",
+        "sha256": "2acbf30521fcac08bd4afa0ffb26cc7e0cb600ca2d910957e46648bb6826a8a5"
+      },
+      {
+        "role": "b187_certificate",
+        "path": "research/runs/b187-b182-near-saturation-portal/b187-certificate.json",
+        "sha256": "5944000439d14318b2c7b5b400d1526a891fdf58d70e09e4771cef4d5cad1fa2"
+      },
+      {
+        "role": "b187_summary",
+        "path": "research/runs/b187-b182-near-saturation-portal/b187-summary.json",
+        "sha256": "472d310666993148ff92b5d8b70c16fc45937e6c05f966b60ed0d45531458d95"
+      }
+    ],
+    "primary_source": {
+      "authors": "Lu_Lu_and_Charles_R_Doering",
+      "title": "Limits_on_enstrophy_growth_for_solutions_of_the_three_dimensional_Navier_Stokes_equations",
+      "journal": "Indiana_University_Mathematics_Journal_57_6_2008_2693_2728",
+      "doi": "10.1512/iumj.2008.57.3716",
+      "appendix_locations": "A.7_vector_Agmon_constant_and_A.14_constant_bearing_cubic_route",
+      "imported_inequality": "norm_u_infinity<=(sqrt(2)/pi)*norm_grad_u_2^(1/2)*norm_Delta_u_2^(1/2)",
+      "unit_to_2pi_transfer": "scale_invariant_under_exact_periodic_box_rescaling",
+      "primary_source_bytes_packaged": false,
+      "primary_source_hash_claimed": false,
+      "b189_dependency_used": false
+    }
+  },
+  "normalization": {
+    "equation": "smooth_mean_zero_unforced_periodic_3D_NSE_on_T3_side_2pi",
+    "kinetic_energy": "H=(1/2)*norm_u_2^2",
+    "enstrophy": "E=(1/2)*norm_curl_u_2^2=(1/2)*norm_grad_u_2^2",
+    "dissipation": "D=norm_Delta_u_2^2",
+    "stretching": "S=integral_(u_dot_grad_u)_dot_Delta_u",
+    "balances": "H_prime=-2*nu*E_and_E_prime=S-nu*D",
+    "gamma": "gamma=27/(8*pi^4)",
+    "theta": "theta=nu^3*E_prime/(gamma*E^3)",
+    "state_variables": "rho=E/nu^2_alpha=E/H_x=D/(2E)_p=E*H/nu^4=rho^2/alpha",
+    "spectral_constraints": "1<=alpha<=x_for_nonzero_mean_zero_divergence_free_u"
+  },
+  "centered_agmon": {
+    "nonlinear_field": "N=P(u_cross_curl_u)=-P((u_dot_grad)u)",
+    "energy_cancellation": "inner_product(u,N)=0",
+    "centering": "A=(-Delta-E/H)u_and_S=inner_product(A,N)",
+    "centered_norm": "norm_A_2^2=D-2E^2/H=D*(1-alpha/x)",
+    "vector_constant_transfer": "at_each_x_choose_constant_unit_e_parallel_to_u(x)_and_apply_scalar_Agmon_to_e_dot_u",
+    "nonlinear_norm": "norm_N_2<=norm_(u_dot_grad_u)_2<=norm_u_infinity*norm_grad_u_2",
+    "centered_stretching_bound": "abs(S)<=(2^(5/4)/pi)*E^(3/4)*D^(3/4)*sqrt(1-alpha/x)",
+    "normalized_stretching": "Lambda=abs(S)/((2^(5/4)/pi)*E^(3/4)*D^(3/4))",
+    "exact_deficit": "Lambda^2<=1-alpha/x",
+    "no_component_dimension_loss": true
+  },
+  "envelope": {
+    "scaling": "X=81*rho^2/(16*pi^4)_delta=alpha/X=16*pi^4/(81*p)_q=x/X",
+    "admissible_domain": "q>=delta>0",
+    "statewise_bound": "theta<=Phi_delta(q)=4*q^(1/4)*sqrt(q-delta)-3*q",
+    "stationary_parameter": "y=1-delta/q_in_(0,1)",
+    "stationary_equation": "delta=((y+2)^4*(1-y))/(81*y^2)",
+    "uniqueness_derivative": "d_log_delta/dy=-(3*y^2-4*y+4)/(y*(y+2)*(1-y))<0",
+    "maximizing_q": "q_star=(y+2)^4/(81*y^2)",
+    "exact_envelope": "M(p)=(y+2)^3*(3*y-2)/(27*y^2)",
+    "exact_product_parameter": "p=16*pi^4*y^2/((y+2)^4*(1-y))",
+    "optimized_inequality": "theta<=M(p)",
+    "envelope_is_bound_not_attainability_claim": true
+  },
+  "thresholds": {
+    "critical_y": {
+      "numerator": 2,
+      "denominator": 3
+    },
+    "critical_delta": {
+      "numerator": 1024,
+      "denominator": 2187
+    },
+    "no_growth_product_coefficient": {
+      "numerator": 27,
+      "denominator": 64
+    },
+    "monotone_product_coefficient": {
+      "numerator": 1,
+      "denominator": 1
+    },
+    "monotone_envelope": {
+      "numerator": 16,
+      "denominator": 27
+    },
+    "no_growth_equivalence": "M(p)<=0_iff_p<=27*pi^4/64",
+    "contact_free_rho": "rho<=3*sqrt(3)*pi^2/8_implies_theta<=0_and_excludes_every_sigma>=0_canonical_contact",
+    "kinetic_clock": "tau=-(1/2)*log(H/H0)_with_tau_prime=nu*alpha",
+    "product_dynamics": "dp/dtau=p*(gamma*p*theta-2)",
+    "envelope_dynamics": "dp/dtau<=p*B(p)_with_B(p)=gamma*p*M(p)-2",
+    "exact_coupling": "gamma*p*M(p)=2*(3*y-2)/((y+2)*(1-y))",
+    "coupling_sign": "sign(B)=sign(y^2+4*y-4)",
+    "monotone_root": "y0=2*(sqrt(2)-1)_solves_y0^2+4*y0-4=0",
+    "monotone_threshold": "p(y0)=pi^4_and_M(pi^4)=16/27",
+    "zero_solution_dispatch": "E(0)=0_or_H(0)=0_implies_u(0)=0_by_mean_zero_Poincare_and_the_solution_is_identically_zero",
+    "forward_invariance": "p<=pi^4_is_forward_invariant_because_dp/dtau<=p*B(p)<=0_at_every_boundary_approach",
+    "strict_small_data": "E(0)*H(0)<pi^4*nu^4_implies_p_reaches_27*pi^4/64_in_finite_tau",
+    "continuation": "either_finite_tau_entry_is_reached_or_the_solution_is_already_global_or_a_finite_maximal_time_ends_earlier_with_H_away_from_zero_and_E=nu^4*p/H_bounded_a_contradiction",
+    "equality_endpoint_covered": false
+  },
+  "b187_corollary": {
+    "inherited_portal": "F=0_with_0<=sigma<1/3_and_theta>19/20_for_any_assumed_smooth_B182_preimage",
+    "reference_coarse_upper": {
+      "numerator": 1003,
+      "denominator": 250
+    },
+    "exponential_upper": {
+      "numerator": 67,
+      "denominator": 48
+    },
+    "portal_rho_upper": {
+      "numerator": 67201,
+      "denominator": 12000
+    },
+    "pi_coarse_lower": {
+      "numerator": 157,
+      "denominator": 50
+    },
+    "portal_rho_squared": {
+      "numerator": 4515974401,
+      "denominator": 144000000
+    },
+    "no_growth_product_lower": {
+      "numerator": 16404476427,
+      "denominator": 400000000
+    },
+    "strict_margin": {
+      "numerator": 17370463909,
+      "denominator": 1800000000
+    },
+    "exact_comparison": "rho_portal^2<27*(157/50)^4/64<27*pi^4/64_and_p=rho^2/alpha<=rho^2",
+    "conclusion": "B187_required_theta>19/20_contradicts_B190_theta<=0_so_the_assumed_smooth_B182_preimage_is_excluded"
+  },
+  "high_product_boundary": {
+    "concentration_limit": "p_to_infinity_implies_delta_to_0_y_to_1_q_star_to_1_M(p)_to_1",
+    "fixed_alpha_scale": "fixed_alpha_and_rho_to_infinity_imply_X_to_infinity_x_star=X*q_star_to_infinity",
+    "centered_loss_limit": "sqrt(1-alpha/x_star)_to_1",
+    "comparison_growth": "B(p)=gamma*p*M(p)-2_is_positive_for_p>pi^4_and_asymptotic_to_gamma*p-2",
+    "scalar_method_no_go": "the_optimized_centered_envelope_and_direct_p_comparison_have_no_uniform_all_data_deficit_or_decreasing_all_data_barrier",
+    "saturating_nse_fields_constructed": false,
+    "nse_blowup_constructed": false
+  },
+  "truth": {
+    "exact_centered_statewise_envelope_certified": true,
+    "exact_positive_contact_threshold_certified": true,
+    "strict_small_data_continuation_certified": true,
+    "b187_portal_excluded_as_corollary": true,
+    "assumed_smooth_b182_preimage_excluded": true,
+    "equality_endpoint_certified": false,
+    "all_canonical_contacts_excluded": false,
+    "all_data_continuation_certified": false,
+    "cubic_saturation_by_nse_fields_certified": false,
+    "unrestricted_regularity_or_blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_CENTERED_PRODUCT_ENVELOPE_AND_STRICT_SMALL_DATA_CONTINUATION_ONLY"
+  },
+  "schema_version": "b190-centered-product-envelope-v1",
+  "mathematical_sha256": "1bccfb3138791535a39a3bb5df1777bb475bffd470ed35019e0de77f63317615"
+}

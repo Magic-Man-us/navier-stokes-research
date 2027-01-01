@@ -1,0 +1,346 @@
+{
+  "support": {
+    "positive_coefficients": [
+      {
+        "mode": [
+          1,
+          0,
+          0
+        ],
+        "coefficient": [
+          {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        ]
+      },
+      {
+        "mode": [
+          0,
+          1,
+          0
+        ],
+        "coefficient": [
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        ]
+      },
+      {
+        "mode": [
+          0,
+          0,
+          1
+        ],
+        "coefficient": [
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        ]
+      },
+      {
+        "mode": [
+          1,
+          1,
+          0
+        ],
+        "coefficient": [
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": 1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": -1,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 0,
+              "denominator": 1
+            }
+          }
+        ]
+      },
+      {
+        "mode": [
+          1,
+          0,
+          1
+        ],
+        "coefficient": [
+          {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -1,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": -1,
+              "denominator": 1
+            }
+          },
+          {
+            "real": {
+              "numerator": 0,
+              "denominator": 1
+            },
+            "imaginary": {
+              "numerator": 1,
+              "denominator": 1
+            }
+          }
+        ]
+      }
+    ],
+    "negative_modes_are_conjugates": true,
+    "smooth_trigonometric_polynomial": true,
+    "real": true,
+    "mean_zero": true,
+    "divergence_free": true,
+    "conjugate_pair_interaction_graph_connected": true,
+    "positive_mode_count": 5,
+    "signed_mode_count": 10,
+    "lattice_rank": 3,
+    "determinant_witness": 1,
+    "first_triad": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        -1,
+        -1,
+        0
+      ]
+    ],
+    "second_triad": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        -1
+      ]
+    ],
+    "shared_mode": [
+      1,
+      0,
+      0
+    ],
+    "first_projected_euler_interaction": "Euler_RHS_hat(1,1,0)=(0,0,-2i)",
+    "second_projected_euler_interaction": "Euler_RHS_hat(1,0,1)=(0,-2i,0)"
+  },
+  "identity": {
+    "torus": "T3=(R/2piZ)^3",
+    "fourier_convention": "u(x)=sum_k_u_hat(k)*exp(i*k_dot_x)",
+    "functional": "F4(u)=1/4*integral_T3_abs(S)^4",
+    "strain_equation": "D_t_S=-(S^2+Omega^2)-Hessian(p)+nu*Laplacian(S)",
+    "pressure_poisson": "Laplacian(p)=-trace((gradient_u)^2)",
+    "pressure_decomposition": "Hessian(p)=Hessian_dev(p)+(Laplacian(p)/3)*I",
+    "exact_identity": "dF4/dt=N4-nu*D4",
+    "n4_definition": "N4=-integral_abs(S)^2*S:(S^2+Omega^2+Hessian_dev(p))",
+    "n4_scope": "N4_is_total_Euler_strain_production_including_S2_Omega2_and_Hessian_dev_pressure_not_the_pressure_contribution_alone",
+    "d4_definition": "D4=integral_[abs(S)^2*abs(gradient_S)^2+2*sum_j(S:partial_j_S)^2]",
+    "n4_over_volume": {
+      "numerator": 2038,
+      "denominator": 15
+    },
+    "d4_over_volume": {
+      "numerator": 774,
+      "denominator": 1
+    },
+    "pressure_source_zero_mode": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "pressure_hessian_trace_maximum": {
+      "numerator": 0,
+      "denominator": 1
+    },
+    "direct_euler_f4_derivative_over_volume": {
+      "numerator": 2038,
+      "denominator": 15
+    },
+    "direct_laplacian_f4_derivative_over_volume": {
+      "numerator": -774,
+      "denominator": 1
+    },
+    "diffusion_nonnegative": true,
+    "exact_f4_identity_certified": true,
+    "euler_route_matches_pressure_route": true,
+    "laplacian_route_matches_diffusion_route": true
+  },
+  "scaling": {
+    "amplitude_family": "v_a=a*v_for_a>0",
+    "n4_scaling": "N4(v_a)=a^5*N4(v)",
+    "d4_scaling": "D4(v_a)=a^4*D4(v)",
+    "n4_is_odd": true,
+    "d4_is_even": true,
+    "n4_amplitude_degree": 5,
+    "d4_amplitude_degree": 4,
+    "negated_n4_over_volume": {
+      "numerator": -2038,
+      "denominator": 15
+    },
+    "negated_d4_over_volume": {
+      "numerator": 774,
+      "denominator": 1
+    },
+    "doubled_n4_over_volume": {
+      "numerator": 65216,
+      "denominator": 15
+    },
+    "doubled_d4_over_volume": {
+      "numerator": 12384,
+      "denominator": 1
+    }
+  },
+  "no_go": {
+    "threshold_ratio": {
+      "numerator": 5805,
+      "denominator": 1019
+    },
+    "universal_statement": "for_every_finite_C>=0_and_nu>0_every_a>C*nu*5805/1019_violates_N4(a*v)<=C*nu*D4(a*v)",
+    "initial_growth_statement": "for_every_a>nu*5805/1019_the_local_smooth_NS_solution_u_a_with_u_a(0)=a*v_has_dF4(u_a(t))/dt_at_t0=N4(a*v)-nu*D4(a*v)>0",
+    "refuted_route": "universal_instantaneous_quartic_dissipation_domination_and_F4_global_Lyapunov_route"
+  },
+  "tao_filter": {
+    "true_ns_input": "local_material_strain_equation_plus_the_exact_pressure_Poisson_source",
+    "averaged_equation_result": "the_identity_is_not_asserted_for_Tao_averaged_Euler_bilinear_operators",
+    "negative_oracle_boundary": "no_absolute_value_or_operator_norm_pressure_replacement_is_certified_here",
+    "surviving_target": "trajectory-dependent_signed_pressure-alignment_estimate"
+  },
+  "truth_boundary": {
+    "exact_sparse_fourier_convolution_certified": true,
+    "full_continuum_identity_at_the_initial_field_certified": true,
+    "universal_instantaneous_n4_coercivity_refuted": true,
+    "f4_global_lyapunov_route_refuted": true,
+    "all_pressure_hessian_depletion_refuted": false,
+    "trajectory_dependent_pressure_alignment_refuted": false,
+    "global_regularity_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_INSTANTANEOUS_QUARTIC_COERCIVITY_NO_GO_ONLY"
+  },
+  "schema_version": "quartic-strain-pressure-coercivity-no-go-v1",
+  "mathematical_sha256": "5c592ea369fbcc383507f5109140e3a312ae6e15c232a0fdb2cfb4a55ce733bf"
+}

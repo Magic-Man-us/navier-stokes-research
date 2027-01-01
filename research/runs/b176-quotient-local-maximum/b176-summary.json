@@ -1,0 +1,35 @@
+{
+  "schema_version": "b176-quotient-local-maximum-summary-v1",
+  "scope": "quotient_local_strict_maximum_only",
+  "artifacts": [
+    {
+      "path": "src/ns_persistence/certification/stationary_quotient_local_maximum.py",
+      "sha256": "052195b7b6c6b693062cf49b865431a0bbadac4836e037a573df1e3cb059cf81"
+    },
+    {
+      "path": "proofs/b176-quotient-local-maximum.md",
+      "sha256": "44080c2c00511ae587d0e9e1e81da6b80cc98193845dcc8fed564dab24162a47"
+    },
+    {
+      "path": "research/runs/b176-quotient-local-maximum/README.md",
+      "sha256": "278e571f2fbf5119118fa120049f9832b2bc58cceff7279d8d64411ace84a09b"
+    },
+    {
+      "path": "research/runs/b176-quotient-local-maximum/b176-quotient-local-maximum.json",
+      "sha256": "6c517cdb948643a3b1037ea0b312bf11232e8d23a79cc1b8f5e2c1cc2fd3e73d"
+    }
+  ],
+  "mathematical_sha256": "35730506a9e50882ccad71a1efc66350752754ce616640575fa6ae07b58521ac",
+  "truth_boundary": {
+    "exact_stationary_shape_exists": true,
+    "quotient_local_strict_maximum_certified": true,
+    "hessian_kernel_is_exact_gauge_tangent": true,
+    "global_maximality_certified": false,
+    "sharp_constant_certified": false,
+    "navier_stokes_stationary_solution_certified": false,
+    "navier_stokes_trajectory_theorem_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_QUOTIENT_LOCAL_STRICT_MAXIMUM_ONLY"
+  }
+}

@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import math
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import numpy as np
+
+
+EVIDENCE = Path(__file__).resolve().parent
+STEPS = (2.0e-4, 1.0e-4, 5.0e-5)
+AMPLITUDE = 1.25
+PERTURBATION = 1.0e-3
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_module(name: str, path: Path) -> ModuleType:
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    if spec is None:
+        raise RuntimeError(f"could not create a module spec for {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    loader.exec_module(module)
+    return module
+
+
+def quotient_direction(
+    nested: ModuleType,
+    gauges: tuple[np.ndarray, ...],
+    seed: int,
+) -> np.ndarray:
+    vector = np.random.default_rng(seed).standard_normal(nested.base.LOW_WEIGHTS.size)
+    vector = nested.base.project(vector, gauges)
+    return vector / np.linalg.norm(vector)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+
+    base_path = EVIDENCE / "b164_radial_newton_preflight.py.txt"
+    continuum_path = EVIDENCE / "b164_continuum_tail_rescue.py.txt"
+    nested_path = EVIDENCE / "b166_nested_radial_newton.py.txt"
+    base = load_module("b164_radial_newton_preflight", base_path)
+    load_module("b164_continuum_tail_rescue", continuum_path)
+    nested = load_module("b166_nested_radial_newton", nested_path)
+    nested.configure(16, 52, 100)
+
+    parameters_path = EVIDENCE / "b166_rho16_parameters.json"
+    parameters = np.asarray(json.loads(parameters_path.read_text()), dtype=np.float64)
+    operators = base.spectral(52, active_bandwidth=16)
+    shape = base.RawShapeOperator(operators, parameters)
+    gauges = base.gauge_basis(parameters)
+    first = quotient_direction(nested, gauges, 16601)
+    second = quotient_direction(nested, gauges, 16602)
+    analytic_first = base.project(shape.hvp(first), gauges)
+    analytic_second = base.project(shape.hvp(second), gauges)
+
+    finite_difference_rows: list[dict[str, float]] = []
+    direction_parameters = first / base.LOW_WEIGHTS
+    for step in STEPS:
+        plus = base.RawShapeOperator(operators, parameters + step * direction_parameters)
+        minus = base.RawShapeOperator(operators, parameters - step * direction_parameters)
+        centered = base.project(
+            (plus.residual_coordinates() - minus.residual_coordinates()) / (2.0 * step),
+            gauges,
+        )
+        difference = centered - analytic_first
+        finite_difference_rows.append(
+            {
+                "step": step,
+                "absolute_error": float(np.linalg.norm(difference)),
+                "relative_error": float(np.linalg.norm(difference) / np.linalg.norm(analytic_first)),
+            }
+        )
+
+    left_pair = float(np.dot(first, analytic_second))
+    right_pair = float(np.dot(second, analytic_first))
+    symmetry_absolute = abs(left_pair - right_pair)
+    symmetry_relative = symmetry_absolute / max(abs(left_pair), abs(right_pair))
+
+    perturbed = base._normalized_parameters(parameters + PERTURBATION * direction_parameters)
+    original_normalizer = base._normalized_parameters
+    base._normalized_parameters = lambda values: np.asarray(values, dtype=np.float64)
+    try:
+        raw = base.RawShapeOperator(operators, perturbed)
+        scaled = base.RawShapeOperator(operators, AMPLITUDE * perturbed)
+    finally:
+        base._normalized_parameters = original_normalizer
+    raw_gradient = raw.residual_coordinates()
+    scaled_gradient = scaled.residual_coordinates()
+    raw_hvp = raw.hvp(second)
+    scaled_hvp = scaled.hvp(second)
+    covariance = {
+        "amplitude": AMPLITUDE,
+        "enstrophy_relative_error": abs(scaled.e / (AMPLITUDE**2 * raw.e) - 1.0),
+        "stretching_relative_error": abs(scaled.s / (AMPLITUDE**3 * raw.s) - 1.0),
+        "dissipation_relative_error": abs(scaled.d / (AMPLITUDE**2 * raw.d) - 1.0),
+        "gradient_relative_error": float(
+            np.linalg.norm(AMPLITUDE * scaled_gradient - raw_gradient)
+            / np.linalg.norm(raw_gradient)
+        ),
+        "hvp_relative_error": float(
+            np.linalg.norm(AMPLITUDE**2 * scaled_hvp - raw_hvp) / np.linalg.norm(raw_hvp)
+        ),
+    }
+
+    payload = {
+        "scope": "floating_direct_gradient_hvp_validation_no_proof",
+        "driver_sha256": sha256(Path(__file__)),
+        "base_driver_sha256": sha256(base_path),
+        "nested_driver_sha256": sha256(nested_path),
+        "parameters_sha256": sha256(parameters_path),
+        "radius": 16,
+        "grid_size": 52,
+        "real_coordinates": int(parameters.size),
+        "gauge_rank": len(gauges),
+        "analytic_hvp_norm": float(np.linalg.norm(analytic_first)),
+        "finite_differences": finite_difference_rows,
+        "bilinear_symmetry": {
+            "left_pair": left_pair,
+            "right_pair": right_pair,
+            "absolute_defect": symmetry_absolute,
+            "relative_defect": symmetry_relative,
+        },
+        "amplitude_covariance": covariance,
+        "truth_boundary": (
+            "floating deterministic validation of promoted formulas; no interval derivative "
+            "or inverse enclosure"
+        ),
+    }
+    args.output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

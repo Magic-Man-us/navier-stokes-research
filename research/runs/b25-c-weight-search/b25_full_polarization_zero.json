@@ -1,0 +1,17 @@
+{
+  "prime": 1000000007,
+  "counts": {
+    "b": {
+      "digits": 9,
+      "samples": 262144,
+      "denominator_valid": 262144
+    },
+    "d": {
+      "digits": 9,
+      "samples": 262144,
+      "denominator_valid": 262144
+    }
+  },
+  "modular_zero_candidates": 0,
+  "exact_zero_candidates": []
+}

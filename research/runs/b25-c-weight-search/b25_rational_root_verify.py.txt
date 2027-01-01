@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+from fractions import Fraction
+from itertools import product
+
+POLYNOMIALS = (
+    (
+        [-177228659045, -4897900965672, 17895684973002, -24489533299176, 92136828823773, -48979123539984, 186045892384172, -48979180481616, 186931983825573, -24489618711624, 93731808974442, -4897929436488, 18781802341315],
+        (5, 35445731809),
+        (5, 13, 37, 10957, 712739),
+    ),
+    (
+        [-681791033975, 2073330636762, -3338301462186, 10411920581370, -6499849777185, 20914375957860, -6252205166380, 21004910752980, -2913665948265, 10547722774050, -469354399050, 2118598034322, 35445731809],
+        (5, 5, 27271641359),
+        (35445731809,),
+    ),
+    (
+        [-70302925349659, 57570003026820, -351503668720654, 287850018830100, -702974468286385, 575700045052200, -702919692932180, 575700052444200, -351405076039885, 287850029918100, -70248154923454, 57570006722820, 10953099641],
+        (50383, 1395369973),
+        (11, 97, 167, 61469),
+    ),
+    (
+        [-7003804989425, -2600880646992, -27520423657830, -10529441684400, -30851648702655, -16108960267680, 11721541979180, -11159037166560, 50127356416545, -3104557032720, 37262780437530, -125919096432, 9191996034415],
+        (5, 5, 5081, 55137217),
+        (5, 433, 4245725651),
+    ),
+)
+
+
+def divisors(factors: tuple[int, ...]) -> set[int]:
+    values = {1}
+    for factor in factors:
+        values |= {value * factor for value in tuple(values)}
+    return values
+
+
+def evaluate(coefficients: list[int], value: Fraction) -> Fraction:
+    result = Fraction(0)
+    for coefficient in reversed(coefficients):
+        result = result * value + coefficient
+    return result
+
+
+for index, (coefficients, constant_factors, leading_factors) in enumerate(POLYNOMIALS):
+    candidates = {
+        sign * Fraction(numerator, denominator)
+        for numerator, denominator, sign in product(
+            divisors(constant_factors), divisors(leading_factors), (-1, 1)
+        )
+    }
+    roots = sorted(value for value in candidates if evaluate(coefficients, value) == 0)
+    print(index, "candidate_count", len(candidates), "rational_roots", roots)

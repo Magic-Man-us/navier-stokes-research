@@ -1,0 +1,275 @@
+{
+  "schema_version": "b68-phase1-compact-certificate-v1",
+  "evidence_scope": "one-worker-cold-c0-c4-plus-five-representative-buckets",
+  "completed": true,
+  "source_locks": {
+    "repository_head": "80a8e11d4e3849c367827d88b00eebf92ec485d6",
+    "b67_packet_commit": "132aae3ae776114304b7f78ce68adea3c262f161",
+    "b67_proof_digest": "8c8b48831c5f637bb61d0cc9b54716d32c1ad6bf14c193bc2657b0714f1ba862",
+    "b67_test_digest": "1ded1d4883bee82423070f863da9bdae186c40701b3c0b76b8e15add56dfdae4"
+  },
+  "freeze_manifest_digest": "54c711604a875728e6434bfd62a9a9dc03bc93257e2904b183a3159783a287af",
+  "coefficient_locks": [
+    {
+      "order": 0,
+      "support": 44,
+      "digest": "2a0cd26a1536110f4619a73a2c13ff88b9571a0d16ef08eecbcb1f78275ba608"
+    },
+    {
+      "order": 1,
+      "support": 658,
+      "digest": "d6b2f9295fe8163b04738881a88fb8bebdf633078cd21dc908b1c73897b009df"
+    },
+    {
+      "order": 2,
+      "support": 7478,
+      "digest": "1e63f625c5c7ef14c7ff4c4d8a218ccd6e9b8b0895fd551ca10fa505491e1555"
+    },
+    {
+      "order": 3,
+      "support": 58142,
+      "digest": "585f81d801464b84fd30108fafb530b09c2357680ac509047ba2135c7c346b7a"
+    },
+    {
+      "order": 4,
+      "support": 341258,
+      "digest": "20884b8a3761ae3c615426421d82fb6bf4612cf37627d70e65e5f455ca668b64"
+    }
+  ],
+  "component_inventory": [
+    {
+      "name": "c0_c4",
+      "pair_records": 15015352,
+      "zero_records": 44,
+      "signed_envelope": 1864210,
+      "representatives": 932105
+    },
+    {
+      "name": "c1_c3",
+      "pair_records": 38257436,
+      "zero_records": 658,
+      "signed_envelope": 1840408,
+      "representatives": 920204
+    },
+    {
+      "name": "c2_c2_unordered",
+      "pair_records": 27963981,
+      "zero_records": 3739,
+      "signed_envelope": 1774590,
+      "representatives": 887295
+    }
+  ],
+  "contract": {
+    "workload": "cold-c0-c4-plus-five-representative-buckets",
+    "worker_count": 1,
+    "selected_bucket_count": 5,
+    "bucket_key_limit": 8192,
+    "memory_is_primary": true,
+    "wall_cpu_are_secondary": true,
+    "raw_results_retained": true,
+    "start_available_gate_bytes": 103079215104,
+    "abort_available_gate_bytes": 34359738368,
+    "pss_gate_bytes": 51539607552,
+    "rss_gate_bytes": 77309411328,
+    "swap_growth_forbidden": true,
+    "resume_supported": false,
+    "failed_directory_policy": "incomplete-negative-evidence-requires-fresh-output",
+    "cache_state": "cold-local-recurrence-no-global-cache-mutation"
+  },
+  "zero_pass": {
+    "record_count": 4441,
+    "value": [
+      [
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "bucket_count": 114,
+  "density_table_digest": "8d153cfb402a400a22b3a489ac0bb7407a222d6a15fafdd2d5050fceef7e41e0",
+  "density_component_sums": [
+    7507654,
+    19128389,
+    13980121
+  ],
+  "selected_results": [
+    {
+      "boundary": {
+        "index": 0,
+        "lower": [
+          0,
+          0,
+          1
+        ],
+        "upper_exclusive": [
+          507,
+          1859,
+          -1
+        ],
+        "key_count": 8192
+      },
+      "selection_reason": "first",
+      "component_pair_counts": [
+        81701,
+        239216,
+        185442
+      ],
+      "raw_key_count": 8192,
+      "projected_support": 8109,
+      "signed_digest": "2952e204a50c7dd4913d885057f3ecdb0b1d2fdb14f416ef02422b4048fc4ec8",
+      "canonical_artifact_digest": "f41f6c9f0ffabff4d214e04c85a0e128ab49107636779d72dc76246f31e9e230",
+      "wall_seconds": "60.822601979",
+      "cpu_seconds": "62.83121528",
+      "adapted_norm_sha256": "60168e1076dc451af72cfa0c7d512d7b81faf1a4c239e0b93d05c7d68fa0c62c",
+      "adapted_norm_numerator_digits": 206790,
+      "adapted_norm_denominator_digits": 206748
+    },
+    {
+      "boundary": {
+        "index": 113,
+        "lower": [
+          115661,
+          17251,
+          0
+        ],
+        "upper_exclusive": null,
+        "key_count": 6409
+      },
+      "selection_reason": "last",
+      "component_pair_counts": [
+        26421,
+        19569,
+        4879
+      ],
+      "raw_key_count": 6409,
+      "projected_support": 6407,
+      "signed_digest": "230755776377f1c52004cd1c0acfd959e0a6c818fc5176f6931895be8d3f0d27",
+      "canonical_artifact_digest": "192718c1f88e3c6b37c74c9029e9ae0b37437db73ff26052c3b1b4230b16d27d",
+      "wall_seconds": "5.704484129",
+      "cpu_seconds": "5.872015222",
+      "adapted_norm_sha256": "bf8e9101e95e59886bbaaf24eac5b880d17e3de80c10ebdc8ae5de52f86843e9",
+      "adapted_norm_numerator_digits": 84921,
+      "adapted_norm_denominator_digits": 84889
+    },
+    {
+      "boundary": {
+        "index": 57,
+        "lower": [
+          31897,
+          59526,
+          -2
+        ],
+        "upper_exclusive": [
+          32565,
+          49270,
+          5
+        ],
+        "key_count": 8192
+      },
+      "selection_reason": "median",
+      "component_pair_counts": [
+        65039,
+        165543,
+        123390
+      ],
+      "raw_key_count": 8192,
+      "projected_support": 8117,
+      "signed_digest": "53aa24c6ff27374fe3a80c634ba21fcece536f961c88a0c989941ddc8bc42ab9",
+      "canonical_artifact_digest": "8b76cc924a3913f24d6bd804ea333aeee1c31915b2eaa1b7d84d2b05657ebf72",
+      "wall_seconds": "38.54768719",
+      "cpu_seconds": "39.748369506",
+      "adapted_norm_sha256": "0196407ba1f517d43a9da9198eca2571e59557c2b0615f113bac0e48dedbec91",
+      "adapted_norm_numerator_digits": 219744,
+      "adapted_norm_denominator_digits": 219710
+    },
+    {
+      "boundary": {
+        "index": 4,
+        "lower": [
+          2093,
+          38038,
+          -1
+        ],
+        "upper_exclusive": [
+          2587,
+          100126,
+          1
+        ],
+        "key_count": 8192
+      },
+      "selection_reason": "dense-1",
+      "component_pair_counts": [
+        86755,
+        265994,
+        204873
+      ],
+      "raw_key_count": 8192,
+      "projected_support": 8125,
+      "signed_digest": "86880964f29702cdbd99c2ac64d9da0685438f8539a8d5b7479c94f7530eada4",
+      "canonical_artifact_digest": "45f672f6a05fe2bc609fdf363cd604a6fc42fd4a362ae371d42b43e629642677",
+      "wall_seconds": "70.648007239",
+      "cpu_seconds": "72.866615126",
+      "adapted_norm_sha256": "4f9dbdc4dce1738abb3592c5e6dc36491cfb349f6796a2eec95072ab6f707299",
+      "adapted_norm_numerator_digits": 205766,
+      "adapted_norm_denominator_digits": 205719
+    },
+    {
+      "boundary": {
+        "index": 16,
+        "lower": [
+          8450,
+          -75205,
+          -2
+        ],
+        "upper_exclusive": [
+          8941,
+          -16794,
+          0
+        ],
+        "key_count": 8192
+      },
+      "selection_reason": "dense-2",
+      "component_pair_counts": [
+        86558,
+        262328,
+        200552
+      ],
+      "raw_key_count": 8192,
+      "projected_support": 8128,
+      "signed_digest": "d581febc784c821f25800b8c37eaaa24c9d91306c96ff083f7735d48b886e1e9",
+      "canonical_artifact_digest": "d458dc11078cd049acc19b59c1b9cf0543f9086e333e7cfa7b2c2be6fe80f6ed",
+      "wall_seconds": "69.654424642",
+      "cpu_seconds": "71.762626189",
+      "adapted_norm_sha256": "41d12a0422029f2d0cbb4a59fc2f8b5cef61794352d8a2e39a5448670a4df32a",
+      "adapted_norm_numerator_digits": 208474,
+      "adapted_norm_denominator_digits": 208428
+    }
+  ],
+  "peak_tree_rss_bytes": 1910538240,
+  "peak_tree_pss_bytes": 1898954752,
+  "minimum_available_bytes": 117790478336,
+  "launch_swap_used_bytes": 1536000,
+  "peak_swap_used_bytes": 1536000,
+  "scratch_high_water_bytes": 108546698,
+  "raw_event_count": 1247,
+  "raw_ledger_digest": "91a89eb09095de6ff2ed79a0c2f0fa6246b56d69f015f860cc991e8c3cde1029",
+  "pilot_summary_digest": "cba926ee8123c49a4fc574cfbf50d3006e4f83f92e5daa032accf92f0781e903",
+  "canonical_record_total": 38886,
+  "validation": {
+    "hostile_review_verdict": "GO",
+    "focused_tests": "19 passed in 0.92s",
+    "local_exact_signed_digests_recomputed": true,
+    "local_exact_adapted_norms_recomputed": true,
+    "max_telemetry_gap_seconds": "3.669620175",
+    "qualification": "valid Phase-1 evidence; design but do not run Phase-2 until separately frozen and reviewed"
+  },
+  "non_claim": "not a full g4 field, horizon theorem, global regularity proof, or Clay solution"
+}

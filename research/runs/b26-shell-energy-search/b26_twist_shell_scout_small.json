@@ -1,0 +1,56 @@
+{
+  "tasks": 488,
+  "field_evaluations": 16104,
+  "candidate_count": 0,
+  "summary": {
+    "3:1000:10000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:1000:50000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:5000:10000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "3:5000:50000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "4:1000:10000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "4:1000:50000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "4:5000:10000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    },
+    "4:5000:50000": {
+      "parameters_with_roots": 0,
+      "roots": 0,
+      "rD_range": null,
+      "both_rD_signs": false
+    }
+  },
+  "candidates": []
+}

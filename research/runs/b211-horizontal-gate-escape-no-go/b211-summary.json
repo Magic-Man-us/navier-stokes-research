@@ -1,0 +1,37 @@
+{
+  "schema_version": "b211-horizontal-gate-escape-no-go-summary-v1",
+  "verdict": "EXACT_HORIZONTAL_GATE_ESCAPE_AND_INVERSE_NO_GO_ONLY",
+  "mathematical_sha256": "ae72191a85c89558f03745b26bf8657655551ef6246aaccd90ed77bece8dec18",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/horizontal_gate_escape_no_go.py",
+      "sha256": "155d3fda6cf0e9b1e93aaa7e4d4b2c7485c22c77f06e1e64238c53597e1002e1"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b211-horizontal-gate-escape-no-go.md",
+      "sha256": "e3d2f49c75d8c3b6e3cb727d1e357d82b45eba046c9a9246f3531bf29b245a1a"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b211-horizontal-gate-escape-no-go.md",
+      "sha256": "e006c37b816822d48bb36d11b795c6bf69d8e2d9499f64f9543c312636be39b1"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b211-horizontal-gate-escape-no-go/README.md",
+      "sha256": "123bdad44289dfa6165d59781af5f791a1ef3d967001e27eebc4f015761b7ef5"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b211-horizontal-gate-escape-no-go/b211-certificate.json",
+      "sha256": "47148dabc94d14a4c2acdcc9a979265247ea996f7d33085c45ba1ed4782be594"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b211_horizontal_gate_escape_no_go.py",
+      "sha256": "64e433c6c0723ce4804b09e6f1dd5fde2d99eca178803ad3b1d302f43f37869a"
+    }
+  ]
+}

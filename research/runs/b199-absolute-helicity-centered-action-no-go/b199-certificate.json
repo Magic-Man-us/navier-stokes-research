@@ -1,0 +1,148 @@
+{
+  "parseval": {
+    "torus": "T3=(R/2piZ)^3",
+    "fourier_series": "u(x)=sum_k_u_k*exp(i*k_dot_x)",
+    "normalized_inner_product": "inner_0=(2pi)^-3*integral_T3",
+    "repository_inner_product": "inner_repo=integral_T3=(2pi)^3*inner_0",
+    "certified_moment_normalization": "all_exact_E_D_Q3_S_T_Aabs_Pabs_Qabs_use_inner_0",
+    "centered_action_conversion": "A_c_repo=A_c_normalized/(2pi)^3",
+    "ratio_invariance": "x_beta_V_C_and_I_N_over_x<=4E*A_c_are_normalization_independent"
+  },
+  "triad": {
+    "positive_modes": "p=(3,0,0)_q=(0,4,0)_r=(-3,-4,0)_p+q+r=0",
+    "coefficients": "u_p=(0,1+3i,3-3i)_u_q=(-3-i,0,3-i)_u_r=(-84/25+8i/5,63/25-6i/5,1)",
+    "reality": "u_-k=conjugate(u_k)",
+    "divergence_free": true,
+    "planar_support": "k3=0_for_every_active_mode",
+    "nonlinear_term": "N_k=P_k*sum_(a+b=k)[u_a_cross(i*b_cross_u_b)]",
+    "nonlinear_pair_sum_mode_count": 19,
+    "nonlinear_nonzero_output_mode_count": 12,
+    "full_pair_sum_support_retained_for_norms": true,
+    "exact_convolution_reconstructed": true,
+    "globally_smooth_class": "2D3C_horizontal_velocity_solves_2D_NSE_and_vertical_component_is_passively_advected"
+  },
+  "moments": {
+    "enstrophy": {
+      "numerator": 1138,
+      "denominator": 1
+    },
+    "dissipation": {
+      "numerator": 43076,
+      "denominator": 1
+    },
+    "third_stokes": {
+      "numerator": 912164,
+      "denominator": 1
+    },
+    "stretching": {
+      "numerator": 81216,
+      "denominator": 25
+    },
+    "nonlinear_palinstrophy": {
+      "numerator": 562752,
+      "denominator": 5
+    },
+    "x": {
+      "numerator": 10769,
+      "denominator": 569
+    },
+    "beta": {
+      "numerator": 20731,
+      "denominator": 979
+    },
+    "variance": {
+      "numerator": 1253088,
+      "denominator": 557051
+    },
+    "centered_transfer": {
+      "numerator": 363207168,
+      "denominator": 153189025
+    }
+  },
+  "absolute_helicity": {
+    "functional": "A_abs(u)=inner_0(u,L^(1/2)u)=sum_k_abs(k)*abs(u_k)^2",
+    "base_value": {
+      "numerator": 2772,
+      "denominator": 5
+    },
+    "nonlinear_production": {
+      "numerator": 20096,
+      "denominator": 25
+    },
+    "viscous_dissipation_coefficient": {
+      "numerator": 9732,
+      "denominator": 1
+    },
+    "amplitude_family": "initial_data=a*U",
+    "derivative": "dA_abs/dt=a^2*(a*P_abs-2*nu*Q_abs)",
+    "tuned_amplitude_over_viscosity": {
+      "numerator": 60825,
+      "denominator": 2512
+    },
+    "tuned_derivative": "dA_abs/dt_at_t0=0",
+    "log_x_rate_over_viscosity": {
+      "numerator": 50902024032,
+      "denominator": 962027077
+    },
+    "strict_log_x_growth": true,
+    "local_endpoint_no_go": "for_every_finite_K_log_x_growth_cannot_be_charged_to_K*abs(A_abs(t)-A_abs(0))_on_all_sufficiently_short_intervals_of_this_trajectory",
+    "local_total_variation_no_go": "for_every_finite_K_log_x_growth_cannot_be_charged_to_K*Var_[0,t](A_abs)_on_all_sufficiently_short_intervals_of_this_trajectory",
+    "taylor_orders": "log(x(t)/x(0))=c*t+O(t^2)_endpoint_A_abs_change=O(t^2)_Var_A_abs=O(t^2)",
+    "scope": "local_obstruction_on_one_globally_smooth_2D3C_trajectory"
+  },
+  "fisher_action": {
+    "probability": "p_k=lambda_k*abs(u_k)^2/(2E)",
+    "centered_nonlinearity": "n=N-S*u/(2E)",
+    "tangent_current": "j_k=lambda_k*Re(conjugate(u_k)_dot_n_k)/E",
+    "fisher_action": "I_N=sum_(p_k>0)_j_k^2/p_k",
+    "identities": "sum_j=0_sum_lambda*j=x*C_sum_(lambda-x)^2*p=x*V",
+    "cauchy_bound": "(x*C)^2<=x*V*I_N",
+    "centered_action": "A_c=inner_0(n,Ln)/(D*E)",
+    "centered_action_value_for_u": {
+      "numerator": 33748603978,
+      "denominator": 2179113880625
+    },
+    "fisher_action_value_for_u": {
+      "numerator": 96547015657472,
+      "denominator": 2004282940625
+    },
+    "fisher_over_x_value_for_u": {
+      "numerator": 96547015657472,
+      "denominator": 37933432315625
+    },
+    "four_e_centered_action_value_for_u": {
+      "numerator": 269988831824,
+      "denominator": 3829725625
+    },
+    "pointwise_comparison": "I_N/x<=4*E*A_c",
+    "example_comparison_strict": true,
+    "normalization_consistent": true
+  },
+  "doubling_toll": {
+    "evolution_identity": "d_log_x/dt=C-2*nu*V",
+    "upward_episode": "x(t1)=2*x(t0)_and_x(t)>0_on_[t0,t1]",
+    "episode_variables": "Y=nu*integral_V_dt_Z=nu^-1*integral_(I_N/x)_dt",
+    "time_cauchy": "log(2)+2Y<=sqrt(Y*Z)",
+    "fisher_toll": "Z>=8*log(2)",
+    "centered_action_toll": "nu^-1*integral_E*A_c_dt>=2*log(2)",
+    "disjoint_episode_toll": "N_disjoint_upward_doublings_cost_nu^-1*integral_E*A_c_dt>=2*N*log(2)",
+    "critical_scaling": "under_u_lambda=lambda*u(lambda*x,lambda^2*t)_E_scales_lambda^4_A_c_scales_lambda^-2_dt_scales_lambda^-2_so_the_toll_is_invariant",
+    "missing_upper_bound": "no_bound_on_cumulative_centered_action_over_selected_doubling_episodes_is_certified"
+  },
+  "truth": {
+    "exact_triad_arithmetic_certified": true,
+    "local_absolute_helicity_endpoint_no_go_certified": true,
+    "local_absolute_helicity_variation_no_go_certified": true,
+    "fisher_centered_action_comparison_certified": true,
+    "per_doubling_lower_toll_certified": true,
+    "cumulative_centered_action_upper_bound_certified": false,
+    "b195_trajectory_doubling_certified": false,
+    "all_data_continuation_certified": false,
+    "global_regularity_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_ABSOLUTE_HELICITY_LOCAL_NO_GO_AND_CENTERED_ACTION_LOWER_TOLL_ONLY"
+  },
+  "schema_version": "b199-absolute-helicity-centered-action-no-go-v1",
+  "mathematical_sha256": "3a2c44bfb3d310e11f002876f61c3a80b653084c0c861b130d1742e6520de675"
+}

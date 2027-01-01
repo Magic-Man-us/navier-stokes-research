@@ -1,0 +1,261 @@
+{
+  "conventions": {
+    "E_star": "g_i/[sqrt(2)|k|] at L=2pi; dual to ||h||_E=H1 enstrophy norm",
+    "X_star": "g_i/[sqrt(2)|k|^2] at L=2pi; dual to ||h||_X=H2 norm",
+    "quotient": "orthogonal removal of amplitude and three translation gauges in each metric's weighted coordinates"
+  },
+  "driver_sha256": "c00436b3ae50c95e85495a352c37db627cc10ce7f93180ab82c72d0f26ee81fa",
+  "parameters_sha256": "57e08396ed052402ad2fd2141e90dfe249217136eaa51bd74080ac533a0f0f7b",
+  "proof_boundary": "floating finite B8 dual norms only; no infinite-tail enclosure",
+  "rows": [
+    {
+      "E_star": {
+        "maximum_quotient_coordinate": {
+          "absolute_value": 0.0010568584319892121,
+          "component": 1,
+          "coordinate": 2465,
+          "mode": [
+            2,
+            2,
+            5
+          ],
+          "signed_value": -0.0010568584319892121
+        },
+        "metric": "E*=dual of enstrophy H1; weights sqrt(2)|k|",
+        "quotient_complete_dual_residual": 0.008275848435533521,
+        "quotient_native_b4_residual": 1.2175755374124789e-06,
+        "quotient_outer_b5_b8_residual": 0.008275848345966258,
+        "raw_complete_dual_residual": 0.008275848435533521,
+        "shells": [
+          {
+            "bandwidth": 1,
+            "quotient_dual_residual": 7.251634702671957e-07,
+            "raw_dual_residual": 7.251634704597741e-07
+          },
+          {
+            "bandwidth": 2,
+            "quotient_dual_residual": 7.852073609804208e-07,
+            "raw_dual_residual": 7.852073608072735e-07
+          },
+          {
+            "bandwidth": 3,
+            "quotient_dual_residual": 1.4580040147614903e-07,
+            "raw_dual_residual": 1.4580040145105896e-07
+          },
+          {
+            "bandwidth": 4,
+            "quotient_dual_residual": 5.646412789434385e-07,
+            "raw_dual_residual": 5.646412789433744e-07
+          },
+          {
+            "bandwidth": 5,
+            "quotient_dual_residual": 0.008250323408142994,
+            "raw_dual_residual": 0.008250323408142994
+          },
+          {
+            "bandwidth": 6,
+            "quotient_dual_residual": 0.0006480825634831148,
+            "raw_dual_residual": 0.0006480825634831148
+          },
+          {
+            "bandwidth": 7,
+            "quotient_dual_residual": 4.2570815051112824e-05,
+            "raw_dual_residual": 4.2570815051112824e-05
+          },
+          {
+            "bandwidth": 8,
+            "quotient_dual_residual": 2.49461325230971e-06,
+            "raw_dual_residual": 2.49461325230971e-06
+          }
+        ]
+      },
+      "X_star": {
+        "maximum_quotient_coordinate": {
+          "absolute_value": 0.00018397543851769634,
+          "component": 1,
+          "coordinate": 2465,
+          "mode": [
+            2,
+            2,
+            5
+          ],
+          "signed_value": -0.00018397543851769634
+        },
+        "metric": "X*=dual of H2; weights sqrt(2)|k|^2",
+        "quotient_complete_dual_residual": 0.001464688696908179,
+        "quotient_native_b4_residual": 6.969112863608489e-07,
+        "quotient_outer_b5_b8_residual": 0.0014646885311100236,
+        "raw_complete_dual_residual": 0.0014646886969081787,
+        "shells": [
+          {
+            "bandwidth": 1,
+            "quotient_dual_residual": 6.072810973934215e-07,
+            "raw_dual_residual": 6.072810975582946e-07
+          },
+          {
+            "bandwidth": 2,
+            "quotient_dual_residual": 3.271061368614699e-07,
+            "raw_dual_residual": 3.271061365634762e-07
+          },
+          {
+            "bandwidth": 3,
+            "quotient_dual_residual": 4.335831915887678e-08,
+            "raw_dual_residual": 4.3358319098386784e-08
+          },
+          {
+            "bandwidth": 4,
+            "quotient_dual_residual": 8.95356978699387e-08,
+            "raw_dual_residual": 8.953569786964862e-08
+          },
+          {
+            "bandwidth": 5,
+            "quotient_dual_residual": 0.001461430398738602,
+            "raw_dual_residual": 0.001461430398738602
+          },
+          {
+            "bandwidth": 6,
+            "quotient_dual_residual": 9.747961951204959e-05,
+            "raw_dual_residual": 9.747961951204959e-05
+          },
+          {
+            "bandwidth": 7,
+            "quotient_dual_residual": 5.59649866759484e-06,
+            "raw_dual_residual": 5.59649866759484e-06
+          },
+          {
+            "bandwidth": 8,
+            "quotient_dual_residual": 2.9290001462453585e-07,
+            "raw_dual_residual": 2.9290001462453585e-07
+          }
+        ]
+      },
+      "gradient_wall_seconds": 80.06176265515387,
+      "grid_size": 26
+    },
+    {
+      "E_star": {
+        "maximum_quotient_coordinate": {
+          "absolute_value": 0.0010568584319893106,
+          "component": 1,
+          "coordinate": 2465,
+          "mode": [
+            2,
+            2,
+            5
+          ],
+          "signed_value": -0.0010568584319893106
+        },
+        "metric": "E*=dual of enstrophy H1; weights sqrt(2)|k|",
+        "quotient_complete_dual_residual": 0.008275848435533356,
+        "quotient_native_b4_residual": 1.2175755399387826e-06,
+        "quotient_outer_b5_b8_residual": 0.008275848345966091,
+        "raw_complete_dual_residual": 0.008275848435533355,
+        "shells": [
+          {
+            "bandwidth": 1,
+            "quotient_dual_residual": 7.251634734158047e-07,
+            "raw_dual_residual": 7.251634731951417e-07
+          },
+          {
+            "bandwidth": 2,
+            "quotient_dual_residual": 7.852073619698097e-07,
+            "raw_dual_residual": 7.852073621682078e-07
+          },
+          {
+            "bandwidth": 3,
+            "quotient_dual_residual": 1.458004014755938e-07,
+            "raw_dual_residual": 1.4580040150434281e-07
+          },
+          {
+            "bandwidth": 4,
+            "quotient_dual_residual": 5.646412789716243e-07,
+            "raw_dual_residual": 5.646412789716978e-07
+          },
+          {
+            "bandwidth": 5,
+            "quotient_dual_residual": 0.008250323408142825,
+            "raw_dual_residual": 0.008250323408142825
+          },
+          {
+            "bandwidth": 6,
+            "quotient_dual_residual": 0.0006480825634831755,
+            "raw_dual_residual": 0.0006480825634831755
+          },
+          {
+            "bandwidth": 7,
+            "quotient_dual_residual": 4.257081505049006e-05,
+            "raw_dual_residual": 4.257081505049006e-05
+          },
+          {
+            "bandwidth": 8,
+            "quotient_dual_residual": 2.494613252401533e-06,
+            "raw_dual_residual": 2.494613252401533e-06
+          }
+        ]
+      },
+      "X_star": {
+        "maximum_quotient_coordinate": {
+          "absolute_value": 0.0001839754385177135,
+          "component": 1,
+          "coordinate": 2465,
+          "mode": [
+            2,
+            2,
+            5
+          ],
+          "signed_value": -0.0001839754385177135
+        },
+        "metric": "X*=dual of H2; weights sqrt(2)|k|^2",
+        "quotient_complete_dual_residual": 0.001464688696908147,
+        "quotient_native_b4_residual": 6.969112876783172e-07,
+        "quotient_outer_b5_b8_residual": 0.0014646885311099909,
+        "raw_complete_dual_residual": 0.0014646886969081469,
+        "shells": [
+          {
+            "bandwidth": 1,
+            "quotient_dual_residual": 6.07281098949202e-07,
+            "raw_dual_residual": 6.07281098760285e-07
+          },
+          {
+            "bandwidth": 2,
+            "quotient_dual_residual": 3.2710613679661133e-07,
+            "raw_dual_residual": 3.2710613713806254e-07
+          },
+          {
+            "bandwidth": 3,
+            "quotient_dual_residual": 4.3358319025387387e-08,
+            "raw_dual_residual": 4.335831909469887e-08
+          },
+          {
+            "bandwidth": 4,
+            "quotient_dual_residual": 8.953569787402692e-08,
+            "raw_dual_residual": 8.95356978743593e-08
+          },
+          {
+            "bandwidth": 5,
+            "quotient_dual_residual": 0.0014614303987385692,
+            "raw_dual_residual": 0.0014614303987385692
+          },
+          {
+            "bandwidth": 6,
+            "quotient_dual_residual": 9.747961951205764e-05,
+            "raw_dual_residual": 9.747961951205764e-05
+          },
+          {
+            "bandwidth": 7,
+            "quotient_dual_residual": 5.59649866750604e-06,
+            "raw_dual_residual": 5.59649866750604e-06
+          },
+          {
+            "bandwidth": 8,
+            "quotient_dual_residual": 2.9290001463434645e-07,
+            "raw_dual_residual": 2.9290001463434645e-07
+          }
+        ]
+      },
+      "gradient_wall_seconds": 149.9891853928566,
+      "grid_size": 32
+    }
+  ],
+  "total_wall_seconds": 230.1716877669096
+}

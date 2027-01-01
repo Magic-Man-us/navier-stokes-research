@@ -1,0 +1,29 @@
+{
+  "schema_version": "b167-rho12-low-hessian-v1",
+  "scope": "floating_dense_preflight_no_certificate",
+  "dimensions": {
+    "representatives": 3561,
+    "real_coordinates": 14244,
+    "gauge_rank": 4,
+    "slice_coordinates": 14240
+  },
+  "grid_size": 40,
+  "workers": 32,
+  "symmetry_maximum": 8.881784197001252e-16,
+  "build_wall_seconds": 372.6363453846425,
+  "floating_coercivity_target": 0.5,
+  "floating_cholesky_passed": true,
+  "cholesky_minimum_diagonal": 0.8587127027560035,
+  "audit": {
+    "target": 0.1,
+    "reported_residual_infinity": 3.1904e-15,
+    "replay_residual_infinity_minimum": 2.7635209488397992e-15,
+    "replay_residual_infinity_maximum": 3.4248812208714222e-15,
+    "dot_product_gamma": 1.581401676278574e-12,
+    "product_roundoff_infinity": 8.446073406176714e-11,
+    "llt_minimum_lower_floating": 0.03060859535315698,
+    "margin_before_input_hessian_error": 0.030608595268693483,
+    "interval_directed": false
+  },
+  "input_entries_interval_directed": false
+}

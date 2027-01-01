@@ -1,0 +1,235 @@
+{
+  "schema_version": "b173-exact-low-collar-cross-v1",
+  "source": {
+    "dependencies": [
+      {
+        "role": "b168_summary",
+        "path": "research/runs/b168-directed-tail/b168-summary.json",
+        "sha256": "e037d8f80f26aec92f653fd873d9a6278d67b84ff9be58dff7ec936db94fb90e"
+      },
+      {
+        "role": "b168_certificate",
+        "path": "research/runs/b168-directed-tail/b168-directed-tail-multiplier.json",
+        "sha256": "435f5672483dcd7c137bdcb84d755cb92cc0ea8dba402b5cc6fad128f73bb3f7"
+      },
+      {
+        "role": "b170_summary",
+        "path": "research/runs/b170-canonical-center/b170-summary.json",
+        "sha256": "51bcae41757fca29ea64b94ff4cd972fd72f6945e3040307c7fcc2f8bdfe28a8"
+      },
+      {
+        "role": "b170_certificate",
+        "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+        "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+      },
+      {
+        "role": "b172_python_source",
+        "path": "src/ns_persistence/certification/stationary_low_block.py",
+        "sha256": "ef668240294471e326d0c90b863b07459f18eee60f249c8545609ce40eb2cae4"
+      },
+      {
+        "role": "b172_cpp_source",
+        "path": "research/runs/b172-exact-low-block/b172-direct-low-block.cpp",
+        "sha256": "b29f775fb77157674782cadc3c7206b2956f8399b98c02dd1940fe2df6bb550a"
+      },
+      {
+        "role": "b172_certificate",
+        "path": "research/runs/b172-exact-low-block/b172-exact-low-block-coercivity.json",
+        "sha256": "ffdd4a71f83ce854ab0ce4b321bcd7d690ff6c7c6a110e7743a19d55c2a99251"
+      },
+      {
+        "role": "b172_summary",
+        "path": "research/runs/b172-exact-low-block/b172-summary.json",
+        "sha256": "4456a7d9cad37a2d2bd3a14bcec06c0fea17ace9d4220fe5c728505d926c89ed"
+      },
+      {
+        "role": "b174_python_source",
+        "path": "src/ns_persistence/certification/stationary_tail_coercivity.py",
+        "sha256": "a6baa3abb509fc0850180b0a6b61c4558e4f14e14c67d021f74dc13971eb7a50"
+      },
+      {
+        "role": "b174_certificate",
+        "path": "research/runs/b174-exact-tail-coercivity/b174-exact-tail-coercivity.json",
+        "sha256": "d6e4fa060bb8d0657f7e09cf665e3f5fcf09513fca590fd7b43657e3366ca405"
+      },
+      {
+        "role": "b174_summary",
+        "path": "research/runs/b174-exact-tail-coercivity/b174-summary.json",
+        "sha256": "98866419ab9eb64b9929c80e30eedb0ebb0252795dfb53223e8b3667433563d4"
+      },
+      {
+        "role": "b172_center_table",
+        "path": "research/runs/b172-exact-low-block/b172-fixed-center.txt",
+        "sha256": "407e68edc98dc936d45a02de690592b8d4d3c60d11fe1ca49e0029e09655bb24"
+      },
+      {
+        "role": "b172_low_direction_table",
+        "path": "research/runs/b172-exact-low-block/b172-fixed-directions.txt",
+        "sha256": "e35be72a06b73cf08885bd4ad457f4d7f24033534a4ec3e2c9bd157dafc67a3e"
+      },
+      {
+        "role": "b172_scalar_table",
+        "path": "research/runs/b172-exact-low-block/b172-fixed-scalars.txt",
+        "sha256": "d57598b11da06c7c2eca74edce154ebb8199d22ced9d51814647b0b259814790"
+      }
+    ],
+    "prepared_input_path": "research/runs/b173-exact-low-collar/b173-exact-input.json",
+    "prepared_input_sha256": "a3447e6e43d25a8866178d7cd2ba53007166c87d104762711526260fa0a16db4",
+    "collar_direction_table_path": "research/runs/b173-exact-low-collar/b173-fixed-collar-directions.txt",
+    "collar_direction_table_sha256": "7266dea6bab2b15d18a87e90e244d5c14666688ac93de1a686b5f0cda6545f5c",
+    "cpp_verifier_path": "research/runs/b173-exact-low-collar/b173-direct-low-collar.cpp",
+    "cpp_verifier_sha256": "f19cb05e08a1cb13ba320de32631da2680296c79cd1f68a2eb05ccbaaab732a1",
+    "scan_path": "research/runs/b173-exact-low-collar/b173-directed-low-collar.json",
+    "scan_sha256": "c2a42690c8ae054486695b18677cab73c3c7bca8d69ec2c6e3c774a154ec01c3",
+    "dependencies_reconstructed_from_frozen_bytes": true
+  },
+  "scan": {
+    "schema_version": "b173-directed-low-collar-v1",
+    "method": "sparse_cross_dense_low_schur_of_augmented_shifted_cholesky",
+    "no_fft": true,
+    "no_blas": true,
+    "long_double_mantissa_bits": 64,
+    "binary64_radix": 2,
+    "threads": 32,
+    "gram_shards": 8,
+    "low_free_coordinates": 14240,
+    "collar_coordinates": 101248,
+    "head_signed_modes": 894,
+    "semantic_fixed_coordinates_verified": true,
+    "candidate_mode_pairs": 885033,
+    "nonzero_interval_entries": 14160528,
+    "maximum_column_occupancy": 1424,
+    "bound_scale": 1152921504606846976,
+    "shift_numerator": 1,
+    "shift_denominator": 10,
+    "interval_row_radius_upper_units": 258346991413,
+    "interval_column_radius_upper_units": 259659508405,
+    "interval_operator_error_upper_units": 259002418499,
+    "interval_operator_allowance_numerator": 11,
+    "interval_operator_allowance_denominator": 250,
+    "schur_assembly_error_upper_units": 4742320,
+    "cholesky_backward_error_upper_units": 296637,
+    "total_schur_error_upper_units": 5038957,
+    "schur_error_gate_numerator": 201,
+    "schur_error_gate_denominator": 100000,
+    "positive_pivots": true,
+    "minimum_diagonal_lower_units": 340589765497124415,
+    "midpoint_norm_upper_numerator": 101,
+    "midpoint_norm_upper_denominator": 1000,
+    "rank_one_operator_upper_units": 5682476202,
+    "rank_one_gate_numerator": 1,
+    "rank_one_gate_denominator": 1000,
+    "cholesky_theorem": "|Delta|<=gamma_(n+1)*|L|*|L|^T;gamma_m=m*u/(1-m*u);u=2^-53",
+    "gram_roundoff_theorem": "|fl(C*C^T)-C*C^T|<=gamma_(2*collar_coordinates+6)*|C|*|C|^T",
+    "cross_formula": "C_head=-4*D2S(v_<6)_LT/S",
+    "rank_formula": "R_LT=4*DS_L_tensor_DS_T/S^2",
+    "hermitian_signed_modes_counted_once": true,
+    "x_orthonormal_direction_weights": true
+  },
+  "head": {
+    "split": "center_head=|k|<6",
+    "cross_formula": "C_head=-4*D2S(v_<6)_LT/S",
+    "augmented_shift": {
+      "numerator": 1,
+      "denominator": 10
+    },
+    "schur_complement": "(1/10)I-10*C0*C0^T",
+    "positive_pivots_certify": "computed_rounded_schur_witness_only",
+    "exact_schur_error_transfer": "K0>=-delta*I_after_assembly_plus_cholesky_errors",
+    "exact_schur_lower_error_upper": {
+      "numerator": 5038957,
+      "denominator": 1152921504606846976
+    },
+    "exact_augmented_positivity_certified": false,
+    "numerical_schur_error_gate": {
+      "numerator": 201,
+      "denominator": 100000
+    },
+    "midpoint_operator_upper": {
+      "numerator": 101,
+      "denominator": 1000
+    },
+    "interval_operator_allowance": {
+      "numerator": 11,
+      "denominator": 250
+    },
+    "head_cross_upper": {
+      "numerator": 29,
+      "denominator": 200
+    },
+    "head_cross_gate_proved": true
+  },
+  "tail": {
+    "split": "center_tail=6<=|k|<12;collar=|k|>=12",
+    "b172_tail_a1_upper": {
+      "numerator": 143965448585854143472149689804691758031547215665464755092170523551953372659265210666622887232042683217519215284864986501144148056874573992835001309819528287131953037,
+      "denominator": 1886981212410770676120777290494134445458460610208220214188103150122812081196074426043063362588829383770734187515381922449885292314962396316280717125716348021824697663488
+    },
+    "b172_stretching_lower": {
+      "numerator": 3210104489627798202582369049098117118901144313148201077471378635599752684557807740111241342060405299988155580666272623363211411327826982123125709198666942559976134068175798707857210964224562207655123610692843205349777411435134362719885851531751705483027792840726099158236465470169885859317513000551235663624624138690386838072352414617543414574090842441016550500538488489515269190543882949857240588386274068867487492710752597534520725499059395569783296950335186006370384188714019499501721188112316959474697047934797802915566493579,
+      "denominator": 74939282255671448864875031922682076327635789473300495971456509091613708733222578279883373050310312743197088885089061123902188844856191222932630599751838265406643795887157072980447391415736856800352169551531884260431621948071542329864444337858573365637006891050868859200066854494010170427860450849592056027152369037531854955791821082955995409232137780037151343184884945102876810725059762853340458421969255540029665966683338302633702677005289594092118932167068123817443847656250000000000000000000000000000000000000000000000000000000
+    },
+    "b172_a1_gate": {
+      "numerator": 1,
+      "denominator": 500
+    },
+    "polarized_wiener_bound": "abs(D2S(w)[l,t])<=6*A1(w)*||l||_X*||t||_E",
+    "collar_weight": "||t||_E<=||t||_X/12",
+    "cross_formula": "||-4*D2S(w)_LT/S||<=2*A1(w)/S",
+    "tail_cross_upper": {
+      "numerator": 1,
+      "denominator": 250
+    },
+    "tail_cross_gate_proved": true
+  },
+  "rank_one": {
+    "retained_term": "4*DS_L_tensor_DS_T/S^2",
+    "directed_operator_upper": {
+      "numerator": 2841238101,
+      "denominator": 576460752303423488
+    },
+    "rank_one_cap": {
+      "numerator": 1,
+      "denominator": 1000
+    },
+    "rank_one_gate_proved": true
+  },
+  "total": {
+    "head_cross_upper": {
+      "numerator": 29,
+      "denominator": 200
+    },
+    "tail_cross_upper": {
+      "numerator": 1,
+      "denominator": 250
+    },
+    "rank_one_upper": {
+      "numerator": 1,
+      "denominator": 1000
+    },
+    "total_cross_upper": {
+      "numerator": 3,
+      "denominator": 20
+    },
+    "exact_sum": "29/200+1/250+1/1000=3/20",
+    "requested_gate": {
+      "numerator": 3,
+      "denominator": 20
+    },
+    "exact_low_collar_cross_bound_certified": true
+  },
+  "truth": {
+    "exact_low_collar_cross_bound_certified": true,
+    "exact_low_block_coercivity_certified": true,
+    "exact_pure_tail_coercivity_certified": true,
+    "exact_restricted_residual_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "global_maximality_certified": false,
+    "ward_multiplier_elimination_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_V12_LOW_COLLAR_CROSS_ONLY"
+  },
+  "mathematical_sha256": "0d1b473f69cc232c399221b9f7adde4bd4aa3f9579fb763ae9348949767d2ab7"
+}

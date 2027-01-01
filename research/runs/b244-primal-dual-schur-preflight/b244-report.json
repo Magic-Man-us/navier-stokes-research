@@ -1,0 +1,130 @@
+{
+  "schema_version": "b244-primal-dual-schur-preflight-v3",
+  "verdict": "PRIMAL_DUAL_SCHUR_PREFLIGHT_FAILED",
+  "payload": {
+    "dependencies": {
+      "b233_source_sha256": "558e1b69d5a25b4df6e1ed99d33c9a9ed313ef5d9d4d26ae54c64ea1d65eae1e",
+      "b234_source_sha256": "65becf1463a54ab27080e75ab26fedaf5f1dc4a0794ccd5d1adbfbec231c90b0",
+      "b235_source_sha256": "3630f8b00a4b3d1598cac7f2cd320dbfc8552ba730bf3ac6e49105d325e48f3c",
+      "b241_source_sha256": "486ea0332c981b2a280ef50818a2ac74001443913985a5b6201daa7c987868bb",
+      "b241_commit": "0154275944c9d624c0e1ebad902baf20d2a91019",
+      "b241_report_sha256": "0dc22971a511a930bc458448619ba4742eef3e94319083cb13d1e6e9a621227f",
+      "b241_payload_sha256": "875b4ed815762562079e2f050386b550bf02e2abf68ee0c2df59f43a47b35eb3"
+    },
+    "theorem": {
+      "inner_product": "conjugate_linear_first_linear_second",
+      "block_operator": "L=[[M,K_star],[-K,B]]",
+      "exact_schur": "F=M+K_star*B_inverse*K",
+      "primal_residual": "R=K-B*Y_hat",
+      "dual_residual": "R_dagger=K-B_star*W_hat",
+      "corrected_schur": "F_pd=M+K_star*Y_hat+W_hat_star*R",
+      "exact_remainder": "F-F_pd=R_dagger_star*B_inverse*R",
+      "global_bound": "norm(F-F_pd)<=2/(3*beta)*norm(R_dagger)*norm(R)",
+      "weighted_bound": "norm(F-F_pd)<=1/beta*norm(D_Q^-1/2*R_dagger)*norm(D_Q^-1/2*R)",
+      "weighted_bound_source": "real_inner(v,Bv)=beta*norm(D_Q^1/2*v)^2_and_weighted_Cauchy_Schwarz",
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "high_gap": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "global_inverse_bound": {
+        "numerator": 200000000,
+        "denominator": 3
+      },
+      "exact_theorem_proved": true
+    },
+    "configuration": {
+      "maximum_y_frequency": 17,
+      "maximum_z_frequency": 224,
+      "vertical_grid": 8192,
+      "horizontal_padding": 3,
+      "full_dimension": 15714,
+      "low_dimension": 8,
+      "high_dimension": 15706,
+      "source_profile": "sealed_B234_binary64_profile_arrays",
+      "matrix_arithmetic": "binary64_reconnaissance",
+      "primal_coordinate_solve": "B_N*Z_N=Q_N*L*P=-K_N_and_Y_hat_N=-Z_N",
+      "dual_response_solve": "B_N_star*W_hat_N=(P*L*Q_N)_star=K_N",
+      "exterior_action": "horizontal_padding_three_and_full_signed_8192_vertical_grid",
+      "dual_exterior_identity": "Q_ext*L_star*(P-W_hat_N)=-Q_ext*L*(P-W_hat_N)",
+      "numpy_accuracy_used_as_proof_premise": false
+    },
+    "numerical": {
+      "primal": {
+        "residual": "primal",
+        "interior_frobenius": 1.4834097984134601e-15,
+        "sampled_residual_operator_norm": 0.0053674667549776746,
+        "exterior_operator_norm": 0.0053674667549776746,
+        "horizontal_exterior_operator_norm": 0.002695857973478496,
+        "vertical_exterior_operator_norm": 0.004848309962435371,
+        "weighted_horizontal_operator_norm": 0.00008403481089238358,
+        "weighted_vertical_operator_norm": 0.00002020690446025485,
+        "weighted_sampled_residual_operator_norm": 0.00008615282816620179
+      },
+      "dual": {
+        "residual": "dual",
+        "interior_frobenius": 1.4853944250332214e-15,
+        "sampled_residual_operator_norm": 0.005391141934265471,
+        "exterior_operator_norm": 0.005391141934265471,
+        "horizontal_exterior_operator_norm": 0.0026985503233292276,
+        "vertical_exterior_operator_norm": 0.004839669508734781,
+        "weighted_horizontal_operator_norm": 0.00008388390050158564,
+        "weighted_vertical_operator_norm": 0.000020196300479962768,
+        "weighted_sampled_residual_operator_norm": 0.00008604177263521195
+      },
+      "schur": {
+        "transport_skew_adjoint_relative_defect": 4.992841590842636e-16,
+        "finite_singular_values_descending": [
+          0.00013718874410069252,
+          0.0001312036844822705,
+          0.00004797955450973095,
+          5.494304003602133e-7,
+          5.220936036642738e-7,
+          3.185832630763947e-7,
+          2.7587253428522985e-7,
+          1.8902505301051456e-8
+        ],
+        "corrected_singular_values_descending": [
+          0.00013718874410070464,
+          0.000131203684482276,
+          0.000047979554509719875,
+          5.494304003601435e-7,
+          5.220936036595437e-7,
+          3.1858326307642775e-7,
+          2.758725342852174e-7,
+          1.890250530004722e-8
+        ],
+        "correction_operator_norm": 7.113789978462307e-17,
+        "sampled_model_global_product_proxy": 1929.1183402357296,
+        "sampled_model_weighted_product_proxy": 0.7412742052956819,
+        "sampled_model_global_proxy_to_corrected_margin_ratio": 102056225331.72418,
+        "sampled_model_weighted_proxy_to_corrected_margin_ratio": 39215659.169466294,
+        "sampled_model_global_proxy_below_margin": false,
+        "sampled_model_weighted_proxy_below_margin": false
+      }
+    },
+    "truth": {
+      "primal_dual_schur_identity_proved": true,
+      "diffusion_weighted_refinement_proved": true,
+      "binary64_preflight_replayed": true,
+      "full_exterior_residuals_included_on_signed_grid": true,
+      "square_only_residual_used_for_gate": false,
+      "analytic_profile_residuals_directed": false,
+      "numerical_singular_values_directed": false,
+      "sampled_model_proxy_used_as_analytic_bound": false,
+      "global_gate_closed": false,
+      "weighted_gate_closed": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "2e5de1341b3b3ad55eb1cb43c958f470bed92de91ef54e936aaefc18df5663dd"
+}

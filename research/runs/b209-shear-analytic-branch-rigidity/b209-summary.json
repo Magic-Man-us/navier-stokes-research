@@ -1,0 +1,37 @@
+{
+  "schema_version": "b209-shear-analytic-branch-rigidity-summary-v1",
+  "verdict": "EXACT_LOCAL_ANALYTIC_SHEAR_BRANCH_RIGIDITY_ONLY",
+  "mathematical_sha256": "5377fe7f055b0858548eed46e8b1f9aa4aac0e3aedb886649ef21d06a2ede9f2",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/shear_analytic_branch_rigidity.py",
+      "sha256": "7bc9a96076de2a0cd479e80cc3500b30e4a9df6fabc25bad95c035061acb5892"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b209-shear-analytic-branch-rigidity.md",
+      "sha256": "5778891fc1b5ad0ed6cd8e51c5e5cfeb5d54d935d7c8e0fece178ae42fe77f21"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b209-shear-analytic-branch-rigidity.md",
+      "sha256": "6f4b84c7330841153d7d746b25b9f5774922fe1342845a5d3fedfcd6ea0d6c45"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b209-shear-analytic-branch-rigidity/README.md",
+      "sha256": "bab0ea103f80dd1d7e0e6fe0011e22bc94c0c8cfb8215e2df1917959dc67f456"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b209-shear-analytic-branch-rigidity/b209-certificate.json",
+      "sha256": "101735eb47fc89f3cac996bdb8fcae0b990a42378bfb0bd06dc132c25b1326cf"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b209_shear_analytic_branch_rigidity.py",
+      "sha256": "4a94baa86cecf0d6be61eaccf21760fc7f8909234febcbeb473e39b0ef5270a5"
+    }
+  ]
+}

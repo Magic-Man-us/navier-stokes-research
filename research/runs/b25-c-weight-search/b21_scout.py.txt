@@ -1,0 +1,380 @@
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from itertools import product
+from math import isfinite, sqrt
+
+import numpy as np
+from scipy.optimize import linprog
+
+type Mode = tuple[int, int, int]
+type Field = dict[Mode, np.ndarray]
+
+ZERO: Mode = (0, 0, 0)
+BASE: tuple[Mode, ...] = ((1, 0, 0), (0, 1, 0), (1, 1, 0), (0, 0, 1))
+EXTRAS: tuple[Mode, ...] = (
+    (1, 0, 1),
+    (0, 1, 1),
+    (1, 1, 1),
+    (1, 2, 0),
+    (2, 1, 0),
+    (0, 2, 1),
+    (0, 1, 2),
+    (2, 0, 1),
+    (1, 0, 2),
+    (1, -1, 0),
+    (1, 0, -1),
+    (0, 1, -1),
+)
+
+
+def neg(mode: Mode) -> Mode:
+    return -mode[0], -mode[1], -mode[2]
+
+
+def add_mode(left: Mode, right: Mode) -> Mode:
+    return left[0] + right[0], left[1] + right[1], left[2] + right[2]
+
+
+def representative(mode: Mode) -> bool:
+    if mode == ZERO:
+        return False
+    return next(value for value in mode if value != 0) > 0
+
+
+def clean(field: Field, tolerance: float = 1e-11) -> Field:
+    return {mode: value for mode, value in field.items() if np.linalg.norm(value) > tolerance}
+
+
+def set_mode(field: Field, mode: Mode, value: np.ndarray) -> None:
+    field[mode] = np.asarray(value, dtype=np.complex128)
+    field[neg(mode)] = np.conjugate(value)
+
+
+def add(*fields: Field) -> Field:
+    result: Field = {}
+    for field in fields:
+        for mode, value in field.items():
+            result[mode] = result.get(mode, np.zeros(3, dtype=np.complex128)) + value
+    return clean(result)
+
+
+def scale(field: Field, factor: float) -> Field:
+    return clean({mode: factor * value for mode, value in field.items()})
+
+
+def lam(field: Field) -> Field:
+    return {mode: float(np.dot(mode, mode)) * value for mode, value in field.items()}
+
+
+def curl(field: Field) -> Field:
+    return {mode: 1j * np.cross(np.asarray(mode, dtype=float), value) for mode, value in field.items()}
+
+
+def cross_convolution(left: Field, right: Field) -> Field:
+    result: Field = {}
+    for left_mode, left_value in left.items():
+        for right_mode, right_value in right.items():
+            mode = add_mode(left_mode, right_mode)
+            result[mode] = result.get(mode, np.zeros(3, dtype=np.complex128)) + np.cross(
+                left_value, right_value
+            )
+    return clean(result)
+
+
+def project(field: Field) -> Field:
+    result: Field = {}
+    for mode, value in field.items():
+        if mode == ZERO:
+            projected = value
+        else:
+            vector = np.asarray(mode, dtype=float)
+            projected = value - vector * np.dot(vector, value) / np.dot(vector, vector)
+        if np.linalg.norm(projected) > 1e-11:
+            result[mode] = projected
+    return result
+
+
+def nonlinear(field: Field) -> Field:
+    return project(cross_convolution(field, curl(field)))
+
+
+def linearized(field: Field, direction: Field) -> Field:
+    return project(
+        add(
+            cross_convolution(direction, curl(field)),
+            cross_convolution(field, curl(direction)),
+        )
+    )
+
+
+def inner(left: Field, right: Field) -> float:
+    total = 0j
+    for mode, left_value in left.items():
+        right_value = right.get(mode)
+        if right_value is not None:
+            total += np.dot(mode, mode) * np.vdot(left_value, right_value)
+    assert abs(total.imag) <= 2e-6 * max(1.0, abs(total.real)), total
+    return float(total.real)
+
+
+def stretching_derivative(field: Field, direction: Field) -> float:
+    return inner(direction, nonlinear(field)) + inner(field, linearized(field, direction))
+
+
+def transverse_basis(mode: Mode) -> tuple[np.ndarray, np.ndarray]:
+    vector = np.asarray(mode, dtype=int)
+    reference = np.asarray((0, 1, 0) if mode[1:] == (0, 0) else (1, 0, 0), dtype=int)
+    first = np.cross(reference, vector)
+    second = np.cross(vector, first)
+    return first.astype(np.complex128), second.astype(np.complex128)
+
+
+def direction(mode: Mode, vector: np.ndarray, phase: complex) -> Field:
+    result: Field = {}
+    set_mode(result, mode, phase * vector)
+    return result
+
+
+def complete_modes(shape: Field) -> tuple[Mode, ...]:
+    support = set(shape)
+    return tuple(
+        sorted(
+            mode
+            for mode in support | {add_mode(left, right) for left in support for right in support}
+            if representative(mode)
+        )
+    )
+
+
+def complete_directions(shape: Field) -> tuple[Field, ...]:
+    return tuple(
+        direction(mode, basis, phase)
+        for mode in complete_modes(shape)
+        for basis in transverse_basis(mode)
+        for phase in (1 + 0j, 1j)
+    )
+
+
+def gradient(shape: Field, directions: tuple[Field, ...]) -> Field:
+    n_shape = nonlinear(shape)
+    result: Field = {}
+    for test in directions:
+        action = inner(test, n_shape) + inner(shape, linearized(shape, test))
+        result = add(result, scale(test, action / inner(test, test)))
+    return result
+
+
+def gradient_derivative(
+    shape: Field,
+    applied: Field,
+    directions: tuple[Field, ...],
+) -> Field:
+    first_linearization = linearized(shape, applied)
+    result: Field = {}
+    for test in directions:
+        shape_test = linearized(shape, test)
+        action = (
+            inner(test, first_linearization)
+            + inner(applied, shape_test)
+            + inner(shape, linearized(test, applied))
+        )
+        result = add(result, scale(test, action / inner(test, test)))
+    return result
+
+
+@dataclass(frozen=True)
+class Packet:
+    c0: float
+    cp: float
+    cq: float
+    f_tau: float
+    r: float
+    s: float
+    d: float
+    s_tau: float
+    d_tau: float
+    hp2: float
+    complete_reps: int
+
+
+def packet(shape: Field) -> Packet:
+    directions = complete_directions(shape)
+    n_shape = nonlinear(shape)
+    lambda_shape = lam(shape)
+    s = inner(shape, n_shape)
+    d = inner(shape, lambda_shape)
+    if abs(s) < 1e-10:
+        raise ArithmeticError("small stretching")
+    a = gradient(shape, directions)
+    h = add(scale(a, 1 / s), scale(lambda_shape, -2 / d), scale(shape, -1))
+    y = add(scale(n_shape, 1 / (2 * s)), scale(shape, -0.5))
+    z = add(scale(n_shape, 1 / s), scale(lambda_shape, -1 / d))
+    frame = (y, z)
+    gram = np.asarray([[inner(left, right) for right in frame] for left in frame])
+    if abs(np.linalg.det(gram)) < 1e-9:
+        raise ArithmeticError("singular frame")
+    alpha = np.linalg.solve(gram, np.asarray([inner(h, field) for field in frame]))
+    residual = add(h, scale(y, -float(alpha[0])), scale(z, -float(alpha[1])))
+    hp2 = inner(residual, residual)
+    velocity = scale(z, 1.5)
+    ds = stretching_derivative(shape, velocity)
+    dd = 2 * inner(velocity, lambda_shape)
+    da = gradient_derivative(shape, velocity, directions)
+    dh = add(
+        scale(da, 1 / s),
+        scale(a, -ds / s**2),
+        scale(lam(velocity), -2 / d),
+        scale(lambda_shape, 2 * dd / d**2),
+        scale(velocity, -1),
+    )
+    dn = linearized(shape, velocity)
+    dy = add(
+        scale(dn, 1 / (2 * s)),
+        scale(n_shape, -ds / (2 * s**2)),
+        scale(velocity, -0.5),
+    )
+    dz = add(
+        scale(dn, 1 / s),
+        scale(n_shape, -ds / s**2),
+        scale(lam(velocity), -1 / d),
+        scale(lambda_shape, dd / d**2),
+    )
+    moving = add(dh, scale(dy, -float(alpha[0])), scale(dz, -float(alpha[1])))
+    r = inner(residual, moving)
+    c0 = 2 * r
+    cp = hp2 * ds / s
+    cq = hp2 * dd / d
+    f_tau = s * ds * hp2 + s**2 * r
+    values = (c0, cp, cq, f_tau, r, s, d, ds, dd, hp2)
+    if not all(isfinite(value) for value in values):
+        raise ArithmeticError("nonfinite packet")
+    return Packet(c0, cp, cq, f_tau, r, s, d, ds, dd, hp2, len(directions) // 4)
+
+
+def generate(
+    rng: np.random.Generator, representative_count: int
+) -> tuple[Field, list[list[object]]]:
+    modes = list(BASE)
+    if representative_count > 4:
+        choices = rng.choice(len(EXTRAS), size=representative_count - 4, replace=False)
+        modes.extend(EXTRAS[int(index)] for index in choices)
+    result: Field = {}
+    serialized: list[list[object]] = []
+    for mode in modes:
+        first, second = transverse_basis(mode)
+        while True:
+            params = rng.integers(-4, 5, size=4)
+            if np.any(params):
+                break
+        value = (params[0] + 1j * params[1]) * first + (params[2] + 1j * params[3]) * second
+        set_mode(result, mode, value)
+        serialized.append(
+            [
+                list(mode),
+                [[int(entry.real), int(entry.imag)] for entry in value],
+            ]
+        )
+    q = inner(result, result)
+    return scale(result, 1 / sqrt(q)), serialized
+
+
+def worker(seed: int, count: int) -> list[dict[str, object]]:
+    rng = np.random.default_rng(seed)
+    rows: list[dict[str, object]] = []
+    attempts = 0
+    while len(rows) < count and attempts < 20 * count:
+        attempts += 1
+        reps = int(rng.integers(4, 7))
+        shape, serialized = generate(rng, reps)
+        try:
+            result = packet(shape)
+        except (ArithmeticError, AssertionError, np.linalg.LinAlgError):
+            continue
+        rows.append(
+            {
+                "seed": seed,
+                "index": len(rows),
+                "reps": reps,
+                "shape": serialized,
+                **result.__dict__,
+            }
+        )
+    return rows
+
+
+def optimize_margin(rows: list[dict[str, object]], sign: int) -> dict[str, object]:
+    coefficients = np.asarray(
+        [[sign * float(row[name]) for name in ("cp", "cq", "c0")] for row in rows]
+    )
+    scale_rows = np.max(np.abs(coefficients), axis=1)
+    normalized = coefficients / scale_rows[:, None]
+    # a*p+b*q+c >= t  => -a*p-b*q+t <= c
+    a_ub = np.column_stack((-normalized[:, 0], -normalized[:, 1], np.ones(len(rows))))
+    b_ub = normalized[:, 2]
+    result = linprog(
+        c=np.asarray([0.0, 0.0, -1.0]),
+        A_ub=a_ub,
+        b_ub=b_ub,
+        bounds=((None, None), (None, None), (None, None)),
+        method="highs",
+    )
+    if not result.success:
+        return {"success": False, "status": result.message}
+    p, q, margin = map(float, result.x)
+    values = np.asarray(
+        [sign * (float(row["c0"]) + p * float(row["cp"]) + q * float(row["cq"])) for row in rows]
+    )
+    order = np.argsort(values / scale_rows)
+    return {
+        "success": True,
+        "p": p,
+        "q": q,
+        "margin": margin,
+        "minimum_normalized": float((values / scale_rows)[order[0]]),
+        "active": [rows[int(index)] for index in order[:8]],
+    }
+
+
+def summarize(rows: list[dict[str, object]]) -> dict[str, object]:
+    grid: dict[str, object] = {}
+    for p, q in ((0, 0), (1, 0), (2, 0), (3, 0), (2, -1), (2, 1), (0, -1), (0, 1)):
+        values = [float(row["c0"]) + p * float(row["cp"]) + q * float(row["cq"]) for row in rows]
+        grid[f"{p},{q}"] = {
+            "minimum": min(values),
+            "maximum": max(values),
+            "positive": sum(value > 0 for value in values),
+            "negative": sum(value < 0 for value in values),
+        }
+    return {
+        "count": len(rows),
+        "f_positive": sum(float(row["f_tau"]) > 0 for row in rows),
+        "f_negative": sum(float(row["f_tau"]) < 0 for row in rows),
+        "grid": grid,
+        "nonnegative_feasibility": optimize_margin(rows, 1),
+        "nonpositive_feasibility": optimize_margin(rows, -1),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed-start", type=int, default=210000)
+    parser.add_argument("--workers", type=int, default=24)
+    parser.add_argument("--per-worker", type=int, default=26)
+    parser.add_argument("--output", type=str, default="/tmp/b21_rows.json")
+    arguments = parser.parse_args()
+    seeds = range(arguments.seed_start, arguments.seed_start + arguments.workers)
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        chunks = executor.map(worker, seeds, [arguments.per_worker] * arguments.workers)
+        rows = [row for chunk in chunks for row in chunk]
+    output = {"summary": summarize(rows), "rows": rows}
+    with open(arguments.output, "w", encoding="utf-8") as stream:
+        json.dump(output, stream, indent=2)
+    print(json.dumps(output["summary"], indent=2))
+
+
+if __name__ == "__main__":
+    main()

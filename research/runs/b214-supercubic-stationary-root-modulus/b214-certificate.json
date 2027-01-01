@@ -1,0 +1,120 @@
+{
+  "schema_version": "b214-supercubic-stationary-root-modulus-v1",
+  "verdict": "UNIFORM_SUPERCUBIC_STATIONARY_ROOT_MODULUS_ONLY",
+  "target_source_sha256": "a285529960cb5708658967b016ee3389d3a3cbadb7229f2c1b36a0bb5c7bf623",
+  "mathematics": {
+    "setting": {
+      "equation": "N(v)=beta*(L-lambda(v))*v_with_N=-P((v_dot_grad)v)_L=-Delta_lambda(v)=inner(v,Lv)/inner(v,v)",
+      "base": "v0=(cos(z)+cos(2z))*e1_lambda0=5/2",
+      "g0": "g0=(L-5/2)*v0=(3/2)*(cos(2z)-cos(z))*e1_norm_squared=9/4",
+      "spaces": "X=H^(s+2)_sigma0_Z=H^(s+1)_sigma0_Y=H^s_sigma0_for_s>3/2",
+      "projections": "Pi_h=full_xy_average_Q_h=I-Pi_h_P_x=xi_zero_block"
+    },
+    "dependencies": {
+      "b208": "exact_kernel_and_cubic_polarization_only",
+      "b211": "double_root_toroidal_quasimode_scaling_only",
+      "b213": "diagonal_compensated_estimate_only",
+      "b213_density_extension": "smooth_to_Q_hX_by_solenoidal_density_A_continuity_and_Q_L2_continuity",
+      "globally_bounded_graph_factor_assumed": false,
+      "graph_factor_polarization_assumed": false
+    },
+    "arithmetic": {
+      "g0_norm_squared": {
+        "numerator": 9,
+        "denominator": 4
+      },
+      "quadratic_coefficient": {
+        "numerator": 4,
+        "denominator": 9
+      },
+      "polarized_coefficient": {
+        "numerator": 2,
+        "denominator": 9
+      },
+      "ratio_at_zero": {
+        "numerator": 9,
+        "denominator": 10
+      },
+      "ratio_at_pi": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "other_f_prime_root_cosine": {
+        "numerator": -1,
+        "denominator": 4
+      },
+      "f_at_other_f_prime_root": {
+        "numerator": -9,
+        "denominator": 8
+      },
+      "quasimode_residual_exponent": 4,
+      "quasimode_distance_exponent": 1,
+      "compactness_lower_exponent": {
+        "numerator": 1,
+        "denominator": 4
+      },
+      "exact_replay": true
+    },
+    "kernel_compactness": {
+      "kernel_projection": "P_K*q=(xi_zero_first_component_of_q,0,0)",
+      "kernel": "kernel(A_restricted_to_Q_hX)=range(P_K)={H(y,z)*e1:mean_y(H)=0}",
+      "modulus": "omega_s(t)=sup(norm((I-P_K)q)_Z:norm(q)_X<=1_and_norm(Aq)_Y<=t_and_q_in_Q_hX)",
+      "compactness": "weak_X_plus_Rellich_strong_Z_limit_lies_in_kernel_and_P_K_removes_limit",
+      "conclusion": "omega_s(t)_tends_to_zero_as_t_down_to_zero",
+      "quantitative_power_rate_certified": false
+    },
+    "cancellation": {
+      "scalar_quadratic": "Q(r)=(4/9)*mean(g0_prime*r3*r1)",
+      "polarization": "Q2(r,w)=(2/9)*mean(g0_prime*(r3*w1+w3*r1))_and_2*Q2=ell(B(r,w))",
+      "streamwise_extraction": "Q2(h,p)=Q2(h,P_x*p)_before_y_averaging",
+      "block_identity": "q=P_x*p/tau_gives_(Aq)1=-f_prime*q3_and_B(alpha,h)=-G*partial_y(H)*e1",
+      "averaged_residual": "E=mean_y(H*(P_x*y+B(alpha,h))1)=-f_prime*mean_y(H*q3)",
+      "critical_roots": "g0_prime/f_prime_is_smooth_at_0_and_pi_and_has_simple_poles_at_cos(z)=-1/4",
+      "hardy_trace": "E_vanishes_at_every_zero_of_f_prime_so_Hardy_requires_no_PV",
+      "conclusion": "abs(2*Q2(h,p)/tau)<=C_s*norm(h)_Z*norm(y+B(alpha,h))_Y"
+    },
+    "exact_root": {
+      "split": "v=v0+a+r_with_a=Pi_h*(v-v0)_r=Q_h*v_delta=norm(v-v0)_X",
+      "horizontal_equation": "beta*d(v)=Q(r)_with_d(v0)=1",
+      "nonhorizontal_equation": "A*r=beta*(L-lambda(v))*r-B(a,r)-Q_h*N(r)",
+      "cubic_input": "B213_first_gives_abs(beta)<=C_s*delta^3",
+      "normalization": "alpha=a/delta_rho=r/delta_h=P_K*rho_p=(I-P_K)*rho",
+      "compactness_bound": "norm(p)_Z<=omega_s(C_s*delta)",
+      "residual_bound": "norm(A*rho/delta+B(alpha,h))_Y<=C_s*(delta^2+omega_s(C_s*delta))",
+      "direct_decomposition": "beta*d(v)/delta^3=2*Q2(h,p)/delta+Q(p)/delta",
+      "diagonal_remainder": "B213_applied_only_to_Q(p)_with_Ap=A*rho=delta*y_gives_abs(Q(p))/delta<=C_s*omega",
+      "theorem": "abs(beta)<=C_s*delta^3*(omega_s(C_s*delta)+delta^2)=o(delta^3)",
+      "uniform_over_all_nearby_exact_roots": true
+    },
+    "corrector_obstruction": {
+      "formal_corrector": "W=-G*partial_y(H)/f_prime",
+      "compatible_cubic_cancellation": "range_compatible_smooth_corrector_gives_Q2(h,C)=0",
+      "trace_obstruction": "G=cos(z)_H=sin(y)_has_nonzero_numerator_at_cos(z)=-1/4_so_no_continuous_W",
+      "derivative_ledger": "division_by_simple_root_loses_one_derivative_and_partial_y_inverse_recovers_no_vertical_derivative",
+      "bounded_bilinear_X_corrector_on_full_neighborhood": false
+    },
+    "quasimode": {
+      "family": "q_epsilon=(0,phi((z-pi)/epsilon)*sin(x),0)_normalized_in_X",
+      "action": "A*q_epsilon=-f*partial_x(q_epsilon)_with_f_double_at_pi",
+      "scaling": "norm(A*q_epsilon)_Y_asymptotic_epsilon^4_and_norm(q_epsilon)_Z_asymptotic_epsilon",
+      "modulus_lower_bound": "omega_s(t)>=c*t^(1/4)_along_a_sequence",
+      "linear_compactness_modulus": false,
+      "nonlinear_null": "N(q_epsilon)=0_and_Q(q_epsilon)=0",
+      "stress_aware_quartic_route_disproved": false
+    },
+    "truth": {
+      "uniform_supercubic_stationary_root_modulus_certified": true,
+      "explicit_power_above_three_certified": false,
+      "quartic_stationary_root_bound_certified": false,
+      "smooth_flat_roots_excluded": false,
+      "smooth_flat_branches_excluded": false,
+      "local_isolation_radius_certified": false,
+      "nonzero_stationary_root_produced": false,
+      "navier_stokes_trajectory_controlled": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "85b9717dffe18c9c607245769eeb25d9f8ef1a7d2fe6383ecbbb8f5647e5c059"
+}

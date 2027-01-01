@@ -1,0 +1,195 @@
+{
+  "schema_version": "b242-retained-grid-operator-enclosure-v1",
+  "verdict": "RETAINED_GRID_OPERATOR_DEFECT_BELOW_1E_MINUS_8_CERTIFIED",
+  "payload": {
+    "dependencies": {
+      "b227_source_sha256": "752573e8b3be58e5105b30e08fb7461074fa13e063258a3c65db26593048eec0",
+      "b234_source_sha256": "65becf1463a54ab27080e75ab26fedaf5f1dc4a0794ccd5d1adbfbec231c90b0",
+      "b239_source_sha256": "d25fc8e94829acd15a1e0d2f8c746eb6c09c6ec30e52c0e693b6ab8aa795f1d5",
+      "b241_commit": "0154275944c9d624c0e1ebad902baf20d2a91019",
+      "b241_report_sha256": "0dc22971a511a930bc458448619ba4742eef3e94319083cb13d1e6e9a621227f"
+    },
+    "arithmetic": {
+      "endpoint_type": "signed_integer_fixed_point_intervals",
+      "fixed_scale_exponent": 30,
+      "vertical_grid": 8192,
+      "fft_stages": 13,
+      "fft_normalization": "divide_each_radix2_butterfly_by_2",
+      "pi_method": "B227_exact_rational_Machin_enclosure",
+      "exponential_method": "B227_exact_rational_Taylor_geometric_tail_and_reciprocal",
+      "trigonometric_method": "B227_exact_rational_alternating_Taylor_after_quadrant_reduction",
+      "root_method": "directed_recurrence_from_exp_2pi_i_over_8192",
+      "binary_floating_point_used_for_interval_endpoints": false,
+      "binary_coefficients_treated_as_exact_dyadic_inputs": true
+    },
+    "geometry": {
+      "maximum_y_frequency": 17,
+      "maximum_z_frequency": 224,
+      "signed_grid_lower": -4096,
+      "signed_grid_upper": 4095,
+      "shift_difference_lower": -4320,
+      "shift_difference_upper": 4319,
+      "shift_difference_count": 8640,
+      "shift_difference_absolute_sum": 18662400,
+      "cyclic_representative_reuse_count": 448,
+      "nyquist_wrap": "+4096_maps_to_-4096",
+      "mean_zero_output_projection_preserved": true
+    },
+    "operator": {
+      "domain": "ell2_vectors_supported_in_abs_n_le_17_abs_m_le_224",
+      "codomain": "mean_zero_outputs_with_abs_n_le_20_and_vertical_frequency_in_G",
+      "analytic_operator": "exact_infinite_B234_profile_beta_1e-8_lambda_5_over_2",
+      "comparison_operator": "exact_algebraic_cyclic_operator_from_binary64_profile_and_beta_dyadics",
+      "cyclic_transport_multiplier": "exact_m_minus_n_times_wrap_s_minus_m_over_ell",
+      "matrix_assembly_or_fft_action_included": false
+    },
+    "profiles": [
+      {
+        "horizontal_shift": 1,
+        "binary_coefficient_sha256": "b71cfad1ac78754d8911b49defdc5295cb43c711b103167d8f02f0c75fe831f7",
+        "directed_fft_interval_sha256": "736618423358cb1b00f6a97fdfb282313f24f2b8e64c21a5a03c2842e502c75f",
+        "maximum_sample_interval_width": {
+          "numerator": 3123,
+          "denominator": 500000000000000000000000000000
+        },
+        "maximum_coefficient_error": {
+          "numerator": 120928076043,
+          "denominator": 500000000000000000000000000000
+        },
+        "coefficient_error_zero_moment": {
+          "numerator": 53259842734333,
+          "denominator": 1000000000000000000000000000000
+        },
+        "coefficient_error_first_moment": {
+          "numerator": 18756387893993279,
+          "denominator": 200000000000000000000000000000
+        },
+        "induced_operator_upper": {
+          "numerator": 1606223175761919307,
+          "denominator": 500000000000000000000000000000
+        }
+      },
+      {
+        "horizontal_shift": 2,
+        "binary_coefficient_sha256": "a89ad64790939bb0cdfdb2a4bf74ec3531395f74d5557ed64ecf098d7c97da15",
+        "directed_fft_interval_sha256": "91036fa6dfebc9c5f6baf9908f5bf397089329a15c701d18b4170deff2636810",
+        "maximum_sample_interval_width": {
+          "numerator": 1,
+          "denominator": 500000000000000000000000000000
+        },
+        "maximum_coefficient_error": {
+          "numerator": 8132251,
+          "denominator": 1000000000000000000000000000000
+        },
+        "coefficient_error_zero_moment": {
+          "numerator": 2472191019,
+          "denominator": 1000000000000000000000000000000
+        },
+        "coefficient_error_first_moment": {
+          "numerator": 5106955994301,
+          "denominator": 1000000000000000000000000000000
+        },
+        "induced_operator_upper": {
+          "numerator": 87925793479629,
+          "denominator": 1000000000000000000000000000000
+        }
+      },
+      {
+        "horizontal_shift": 3,
+        "binary_coefficient_sha256": "f4ea19b248fc39ef469080cde73ec9cae1837b2f99064b43389b44ee173b39bb",
+        "directed_fft_interval_sha256": "fec2b8a46816a2f4c33fdde925674b384536b1b4e324fab9b86718980bed8327",
+        "maximum_sample_interval_width": {
+          "numerator": 6247,
+          "denominator": 1000000000000000000000000000000
+        },
+        "maximum_coefficient_error": {
+          "numerator": 242364781653,
+          "denominator": 1000000000000000000000000000000
+        },
+        "coefficient_error_zero_moment": {
+          "numerator": 53209077839683,
+          "denominator": 1000000000000000000000000000000
+        },
+        "coefficient_error_first_moment": {
+          "numerator": 23409380941544029,
+          "denominator": 250000000000000000000000000000
+        },
+        "induced_operator_upper": {
+          "numerator": 406898601083315237,
+          "denominator": 375000000000000000000000000000
+        }
+      }
+    ],
+    "errors": {
+      "sampled_coefficient_operator_upper": {
+        "numerator": 103142333124947813,
+        "denominator": 24000000000000000000000000000
+      },
+      "sampled_coefficient_operator_cap": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "heat_truncation_operator_upper": {
+        "numerator": 3,
+        "denominator": 100000000000000000000000000000000000000000
+      },
+      "heat_truncation_exact_bound_sha256": "359da479ed20a862a6d81c0b0896057593473bcc819bbe9453bb1538e39b460b",
+      "heat_truncation_operator_cap": {
+        "numerator": 1,
+        "denominator": 10000000000000000000000000000000000000000
+      },
+      "cyclic_alias_operator_upper": {
+        "numerator": 3,
+        "denominator": 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "cyclic_alias_exact_bound_sha256": "c6463517eb61c2dffdde86b23666809af046160cca4465fc885a9baff3be4ad9",
+      "cyclic_alias_operator_cap": {
+        "numerator": 1,
+        "denominator": 1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "diffusion_parameter_operator_upper": {
+        "numerator": 1,
+        "denominator": 50000000000000000000
+      },
+      "diffusion_parameter_exact_bound_sha256": "b092954346682764ad4f74e4ec6d778392cc92a4180f4a020974c7d831f68897",
+      "diffusion_parameter_operator_cap": {
+        "numerator": 1,
+        "denominator": 10000000000000000000
+      },
+      "total_retained_operator_upper": {
+        "numerator": 128927917006184766250000000000900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009,
+        "denominator": 30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+      },
+      "total_retained_operator_cap": {
+        "numerator": 1,
+        "denominator": 100000000
+      }
+    },
+    "truth": {
+      "infinite_heat_profile_to_96_term_profile_enclosed": true,
+      "exact_96_term_samples_to_binary_dft_coefficients_enclosed": true,
+      "cyclic_alias_on_retained_grid_enclosed": true,
+      "exact_96_term_strip_majorants_reused": true,
+      "diffusion_parameter_rounding_enclosed": true,
+      "spectral_value_is_exact_binary_dyadic": true,
+      "retained_grid_operator_difference_certified": true,
+      "exact_outside_grid_tail_from_b239_available": true,
+      "numpy_transcendental_accuracy_assumed": false,
+      "numpy_fft_accuracy_assumed": false,
+      "binary_coefficients_are_certificate_inputs": true,
+      "binary_matrix_assembly_roundoff_certified": false,
+      "binary_fft_action_roundoff_certified": false,
+      "binary_candidate_action_roundoff_certified": false,
+      "full_analytic_candidate_residual_certified": false,
+      "normalized_cofinal_sequence_constructed": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "2543e9d5a24860e74d0992bd6bc14a836678c59f19fba98d9910cabdecf6bef5"
+}

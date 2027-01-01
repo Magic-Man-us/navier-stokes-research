@@ -1,0 +1,30 @@
+{
+  "schema_version": "b173-environment-v1",
+  "host": {
+    "kernel": "Linux 7.0.0-28-generic x86_64",
+    "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+    "logical_cpus": 32,
+    "memory_gibibytes": 123
+  },
+  "toolchain": {
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "python": "3.14.3",
+    "numpy": "2.4.3",
+    "pydantic": "2.12.5",
+    "glibc": "2.39"
+  },
+  "arithmetic_contract": {
+    "double_bytes": 8,
+    "binary64_radix": 2,
+    "binary64_mantissa_bits": 53,
+    "long_double_mantissa_bits": 64,
+    "compiler_contraction_disabled": true,
+    "fast_math_disabled": true,
+    "verifier_checks_host_contract_at_startup": true,
+    "interval_operations_rounded_outward": true,
+    "gram_roundoff_uses_product_and_sum_count": true
+  },
+  "release_compile": "g++ -std=c++20 -O3 -DNDEBUG -fopenmp -fno-fast-math -ffp-contract=off -Wall -Wextra -Wconversion -Werror",
+  "ubsan_compile": "g++ -std=c++20 -O2 -g -fopenmp -fno-fast-math -ffp-contract=off -fsanitize=undefined -fno-sanitize-recover=all -Wall -Wextra -Wconversion -Werror",
+  "environment_is_provenance_not_a_mathematical_premise": true
+}

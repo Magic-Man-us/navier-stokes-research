@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import json
+import math
+import resource
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+import b164_continuum_tail_rescue as continuum
+import b164_radial_newton_preflight as radial
+
+
+def main() -> None:
+    started = time.perf_counter()
+    parameters = np.asarray(
+        json.loads(Path("/tmp/b164_radial_corrected_parameters.json").read_text()),
+        dtype=np.float64,
+    )
+    rows: list[tuple[tuple[int, int, int], np.ndarray]] = []
+    for index, mode in enumerate(radial.LOW_SUPPORT):
+        first, second = radial.TRANSVERSE_BASES[index]
+        offset = 4 * index
+        coefficient = (
+            complex(parameters[offset], parameters[offset + 1]) * first
+            + complex(parameters[offset + 2], parameters[offset + 3]) * second
+        )
+        rows.append((mode, np.asarray(coefficient, dtype=np.complex128)))
+        rows.append((tuple(-component for component in mode), np.conjugate(coefficient)))
+    frozen = tuple(rows)
+    a_one, a_two = continuum.coefficient_majorants(frozen)
+    grid_size = 256
+    velocity = continuum.velocity_hat(frozen, grid_size)
+    gradient, vorticity = continuum.physical_derivatives(velocity)
+    (
+        gradient_operator,
+        gradient_operator_index,
+        omega,
+        omega_index,
+        gradient_frobenius,
+        gradient_frobenius_index,
+    ) = continuum.sampled_maxima(gradient, vorticity)
+    interpolation = 3.0 * a_two * math.sqrt(3.0) * math.pi / grid_size
+    sampled_operator_m = gradient_operator + 2.0 * omega
+    sampled_frobenius_m = gradient_frobenius + 2.0 * omega
+    roundoff = continuum.fft_roundoff_allowance(grid_size, a_one, sampled_frobenius_m)
+    input_allowance = (
+        (3.0 + 2.0 * math.sqrt(3.0))
+        * ((2**20 * continuum.UNIT_ROUNDOFF) / (1.0 - 2**20 * continuum.UNIT_ROUNDOFF))
+        * a_one
+    )
+    m_operator = sampled_operator_m + interpolation + roundoff["total"] + input_allowance
+    m_frobenius = sampled_frobenius_m + interpolation + roundoff["total"] + input_allowance
+    operators = radial.spectral(44, active_bandwidth=14)
+    shape = radial.RawShapeOperator(operators, parameters)
+    q_operator = 4.0 * shape.d * m_operator / (3.0 * shape.s * 64.0)
+    q_frobenius = 4.0 * shape.d * m_frobenius / (3.0 * shape.s * 64.0)
+    payload = {
+        "parameters_sha256": radial.sha256(Path("/tmp/b164_radial_corrected_parameters.json")),
+        "grid_size": grid_size,
+        "a_one": a_one,
+        "a_two": a_two,
+        "sampled_gradient_operator": gradient_operator,
+        "sampled_gradient_operator_index": gradient_operator_index,
+        "sampled_gradient_frobenius": gradient_frobenius,
+        "sampled_gradient_frobenius_index": gradient_frobenius_index,
+        "sampled_omega": omega,
+        "sampled_omega_index": omega_index,
+        "interpolation_allowance": interpolation,
+        "roundoff_allowance": roundoff,
+        "input_allowance": input_allowance,
+        "m_operator_upper": m_operator,
+        "m_frobenius_upper": m_frobenius,
+        "dissipation": shape.d,
+        "stretching": shape.s,
+        "q8_operator_upper": q_operator,
+        "q8_frobenius_upper": q_frobenius,
+        "q8_operator_passes": q_operator < 1.0,
+        "q8_frobenius_passes": q_frobenius < 1.0,
+        "truth_boundary": "floating grid with explicit engineering roundoff allowance; no interval theorem",
+        "wall_seconds": time.perf_counter() - started,
+        "maximum_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+    }
+    Path("/tmp/b164_corrected_tail_check.json").write_text(
+        json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    )
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

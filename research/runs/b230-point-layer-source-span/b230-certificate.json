@@ -1,0 +1,153 @@
+{
+  "schema_version": "b230-point-layer-source-span-v1",
+  "verdict": "CANONICAL_POINT_LAYER_LOCAL_SOURCE_SPAN_INCOMPATIBLE",
+  "mathematics": {
+    "parameters": {
+      "delta": {
+        "numerator": 1,
+        "denominator": 100
+      },
+      "planar_amplitude": {
+        "numerator": 1,
+        "denominator": 10000
+      },
+      "low_response_amplitude": {
+        "numerator": 1,
+        "denominator": 1000000
+      },
+      "beta": {
+        "numerator": 1,
+        "denominator": 100000000
+      },
+      "amplitude_ratio": {
+        "numerator": 1,
+        "denominator": 100
+      },
+      "beta_to_planar_ratio": {
+        "numerator": 1,
+        "denominator": 10000
+      },
+      "spectral_value": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "elliptic_shift": {
+        "numerator": 45,
+        "denominator": 2
+      },
+      "streamwise_source_amplitude": "every_h_not_equal_to_zero"
+    },
+    "phases": [
+      {
+        "phase": "theta0=+pi/4",
+        "root": {
+          "lower": {
+            "numerator": 11405055133,
+            "denominator": 50000000000
+          },
+          "upper": {
+            "numerator": 22810110267,
+            "denominator": 100000000000
+          }
+        },
+        "normalized_derivative_matrix_determinant_on_root_bracket": {
+          "lower": {
+            "numerator": -118143006261370030127192122485996028289,
+            "denominator": 200000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -590715031086077933589287585948396042119,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        },
+        "normalized_trace_determinant": {
+          "lower": {
+            "numerator": -1198140032011563973713735849019769893377408980272059608412579,
+            "denominator": 200000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -2995350066561597179156638770279558494622952821742164643832519,
+            "denominator": 500000000000000000000000000000000000000000000
+          }
+        },
+        "normalized_source_span_determinant_for_h_equals_one": {
+          "lower": {
+            "numerator": -111597367180922253803266491987251028927746819945300541729975994791946523,
+            "denominator": 1000000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -111597366206485514743941091592014235311718959443425806164919451070843321,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        },
+        "physical_trace_determinant_scaling": "B^2_times_normalized_trace_determinant",
+        "physical_source_span_determinant_scaling": "h*B^3_times_normalized_source_span_determinant_for_h_equals_one"
+      },
+      {
+        "phase": "theta0=-pi/4",
+        "root": {
+          "lower": {
+            "numerator": 4359063189,
+            "denominator": 12500000000
+          },
+          "upper": {
+            "numerator": 34872505513,
+            "denominator": 100000000000
+          }
+        },
+        "normalized_derivative_matrix_determinant_on_root_bracket": {
+          "lower": {
+            "numerator": -1832221317297500418459741399837876843,
+            "denominator": 1953125000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -938097314230900506666038319245444163397,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        },
+        "normalized_trace_determinant": {
+          "lower": {
+            "numerator": 1851642786469501720313869926005749918934183152814995451423087,
+            "denominator": 50000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": 18516427918419716865554178268063399437802903940130891567485933,
+            "denominator": 500000000000000000000000000000000000000000000
+          }
+        },
+        "normalized_source_span_determinant_for_h_equals_one": {
+          "lower": {
+            "numerator": -324170884599559206280843589163500010543137161657263427494889654132494723,
+            "denominator": 125000000000000000000000000000000000000000000
+          },
+          "upper": {
+            "numerator": -2593367062193079626698832567236646955002635938722953170668662267237042211,
+            "denominator": 1000000000000000000000000000000000000000000000
+          }
+        },
+        "physical_trace_determinant_scaling": "B^2_times_normalized_trace_determinant",
+        "physical_source_span_determinant_scaling": "h*B^3_times_normalized_source_span_determinant_for_h_equals_one"
+      }
+    ],
+    "truth": {
+      "adjacent_system": "A*Yprime+C*Y=0_with_A=[[S,Q],[Q,S]]_and_C=[[4Sprime,(5/2)Qprime],[-2Qprime,-5Sprime]]",
+      "flow_matrix": "M=-A^-1*C_where_S^2-Q^2_is_nonzero",
+      "fundamental_solutions": "the_two_columns_of_the_unique_Phi_satisfying_Phi_prime=M*Phi_and_Phi(z0)=I",
+      "scalar_constraint": "L0*Y=h*F_with_F=-(2/3)*(S*(1-2*Q^2))prime",
+      "covariant_rows": "L_(n+1)=L_n_prime+L_n*M",
+      "incompatibility_test": "det([[L0,F],[L1,Fprime],[L2,Fsecond]])_at_z0_is_nonzero",
+      "point_layer_fixed_parameter_local_incompatibility_proved": true,
+      "open_parameter_neighborhood_persistence_proved": true,
+      "uniform_delta_or_amplitude_split_result_proved": false,
+      "finite_width_profilewise_persistence_proved": true,
+      "finite_width_uniform_numeric_threshold_proved": false,
+      "global_periodic_or_monodromy_result_proved": false,
+      "remaining_shells_closed": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "regularity_theorem_proved": false,
+      "clay_problem_solved": false
+    }
+  },
+  "mathematical_sha256": "08a9b184e61e9fba61b58413e3318010a1987a12772a864bfdc79a643d488158"
+}

@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+import logging
+import sys
+from math import sqrt
+
+sys.path.insert(0, "/tmp")
+
+import b88_root_first_picard as picard  # noqa: E402
+
+
+def field_h1(field: picard.ComplexField) -> float:
+    return picard.h1_seminorm(field, None)
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    launch = picard.b56._composite(picard.b56.AMPLITUDE)
+    planar = {mode: value for mode, value in launch.items() if mode[2] == 0}
+    shear = {mode: value for mode, value in launch.items() if mode[:2] == (0, 0)}
+    pp_rows = picard.pair_ledger(planar)
+    ss_rows = picard.pair_ledger(shear)
+
+    combined_cross_rows: list[tuple[picard.Mode, int, int, picard.ComplexVector]] = []
+    for left, right in ((planar, shear), (shear, planar)):
+        curl = picard.exact._field_curl(right)
+        for left_mode, left_value in left.items():
+            for right_mode, right_value in curl.items():
+                output_mode = picard.exact._add_modes(left_mode, right_mode)
+                projected = picard.exact._project_mode(
+                    output_mode,
+                    picard.exact._vector_cross(left_value, right_value),
+                )
+                if projected == picard.exact.ZERO_VECTOR:
+                    continue
+                combined_cross_rows.append(
+                    (
+                        output_mode,
+                        picard.mode_squared(output_mode),
+                        picard.mode_squared(left_mode) + picard.mode_squared(right_mode),
+                        picard.complex_vector(projected),
+                    )
+                )
+
+    logging.info(
+        "rows planar-planar=%d cross=%d shear-shear=%d",
+        len(pp_rows),
+        len(combined_cross_rows),
+        len(ss_rows),
+    )
+    logging.info("time pp_H1 cross_H1 ratio cross_support")
+    for time in picard.TIMES:
+        pp = picard.first_duhamel(pp_rows, time)
+        cross = picard.first_duhamel(tuple(combined_cross_rows), time)
+        pp_h1 = field_h1(pp)
+        cross_h1 = field_h1(cross)
+        ratio = cross_h1 / pp_h1 if pp_h1 else sqrt(0.0)
+        logging.info(
+            "%.1e %.12e %.12e %.12e %d",
+            time,
+            pp_h1,
+            cross_h1,
+            ratio,
+            len(cross),
+        )
+
+
+if __name__ == "__main__":
+    main()

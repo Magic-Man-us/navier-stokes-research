@@ -1,0 +1,8 @@
+{
+  "schema_version": "b233-periodic-adjoint-feshbach-summary-v1",
+  "verdict": "PERIODIC_ADJOINT_INFINITE_TO_FINITE_REDUCTION_CERTIFIED",
+  "mathematical_sha256": "e74d797a5726f39e584e6167a7178cb1015a9ee9c796142faed450d559b09957",
+  "scope": "abstract_periodic_adjoint_reduction_without_current_profile_decision",
+  "current_adjoint_kernel_decided": false,
+  "clay_problem_solved": false
+}

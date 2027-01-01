@@ -1,0 +1,53 @@
+{
+  "schema_version": "b182-one-peak-periodized-gaussian-ray-optimum-summary-v1",
+  "scope": "one_peak_periodized_gaussian_kinetically_compatible_algebraic_contact_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/periodized_gaussian_ray_optimum.py",
+      "sha256": "1d11868e8ca76d82225fb10ac8331810675ad62ea610c6f96370651217f30b43"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b182-one-peak-periodized-gaussian-ray-optimum.md",
+      "sha256": "fb99042e6b1514ecf196fdefddd5f45ffcf7e0738642027a35b981ec5c82f01b"
+    },
+    {
+      "role": "research_design_review",
+      "path": "research/b182-one-peak-periodized-gaussian-ray-optimum.md",
+      "sha256": "417bcd05bd030db37de98208ec188fd98b9e2d9fbe9acb7a359ab4ed7ff92b2f"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b182-one-peak-periodized-gaussian-ray-optimum/README.md",
+      "sha256": "10144c6a8e9acca6f61ef180fdf02a6bcba0c452afd55055484197d582eaeb1c"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b182-one-peak-periodized-gaussian-ray-optimum/b182-one-peak-periodized-gaussian-ray-optimum.json",
+      "sha256": "566e7cbeb66930dc44f5ef07289470e8416c4f79ffd1071102b2378fb39aedef"
+    }
+  ],
+  "mathematical_sha256": "a49bd995c7c90cbe51a9fafdfd7c2ceab108820bcedd557dbc2f26f87929d2e6",
+  "xi_d_lower": "3*q_D*10^14*(99/100)^4/(101/100)^6>1",
+  "xi_h_lower": "3*q_H*10^14*(99/100)^4/(101/100)^6>136",
+  "contact": "F=0_and_H_star<E_ref_but_no_trajectory_or_first_contact",
+  "primitive_mode": "hat_V_lambda(1,0,0)_not_equal_0",
+  "truth_boundary": {
+    "compact_support_zero_error_existence_core_certified": true,
+    "explicit_periodized_gaussian_witness_certified": true,
+    "exact_one_peak_ray_optimum_xi_d_gt_one_certified": true,
+    "exact_one_peak_xi_h_gt_136_certified": true,
+    "kinetically_compatible_algebraic_contact_certified": true,
+    "reference_enstrophy_selected": true,
+    "first_contact_certified": false,
+    "contact_derivative_sign_certified": false,
+    "reachability_certified": false,
+    "nse_trajectory_constructed": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_ONE_PEAK_PERIODIZED_GAUSSIAN_KINETICALLY_COMPATIBLE_ALGEBRAIC_CONTACT_ONLY"
+  }
+}

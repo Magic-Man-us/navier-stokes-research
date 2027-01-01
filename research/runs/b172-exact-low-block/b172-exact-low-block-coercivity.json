@@ -1,0 +1,127 @@
+{
+  "schema_version": "b172-exact-low-block-coercivity-v1",
+  "source": {
+    "rho16_path": "research/runs/b166-radial-newton/b166_rho16_parameters.json",
+    "rho16_sha256": "0ed4e1f238e5964a2819127f50a154e89c9285d2b0a0331697714ef3f12c6554",
+    "rho16_dyadic_sha256": "3613e8f2488789e5e3584f98a1f13f6f203ec5f653d6eca7d62028d5e7d0c4f9",
+    "b168_generator_path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+    "b168_generator_sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815",
+    "b170_certificate_path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+    "b170_certificate_sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646",
+    "cpp_verifier_path": "research/runs/b172-exact-low-block/b172-direct-low-block.cpp",
+    "cpp_verifier_sha256": "b29f775fb77157674782cadc3c7206b2956f8399b98c02dd1940fe2df6bb550a",
+    "center_table_path": "research/runs/b172-exact-low-block/b172-fixed-center.txt",
+    "center_table_sha256": "407e68edc98dc936d45a02de690592b8d4d3c60d11fe1ca49e0029e09655bb24",
+    "direction_table_path": "research/runs/b172-exact-low-block/b172-fixed-directions.txt",
+    "direction_table_sha256": "e35be72a06b73cf08885bd4ad457f4d7f24033534a4ec3e2c9bd157dafc67a3e",
+    "scalar_table_path": "research/runs/b172-exact-low-block/b172-fixed-scalars.txt",
+    "scalar_table_sha256": "d57598b11da06c7c2eca74edce154ebb8199d22ced9d51814647b0b259814790",
+    "scan_path": "research/runs/b172-exact-low-block/b172-directed-cholesky.json",
+    "scan_sha256": "d546e50708c5ed05f11db1a9b33f9e0e2a10e8eb6eb414c2efe4122b67c1a952",
+    "fixed_scale": 4503599627370496,
+    "bound_scale": 1152921504606846976,
+    "exact_binary64_dyadics": true,
+    "exact_algebraic_transverse_enclosures": true,
+    "exact_volume_enclosure": true
+  },
+  "tail": {
+    "split": "head=|k|<6;tail=6<=|k|<12",
+    "moment": "A1(w)=sum_k |k| |w_hat(k)|",
+    "tail_a1_upper": {
+      "numerator": 143965448585854143472149689804691758031547215665464755092170523551953372659265210666622887232042683217519215284864986501144148056874573992835001309819528287131953037,
+      "denominator": 1886981212410770676120777290494134445458460610208220214188103150122812081196074426043063362588829383770734187515381922449885292314962396316280717125716348021824697663488
+    },
+    "stretching_lower": {
+      "numerator": 3210104489627798202582369049098117118901144313148201077471378635599752684557807740111241342060405299988155580666272623363211411327826982123125709198666942559976134068175798707857210964224562207655123610692843205349777411435134362719885851531751705483027792840726099158236465470169885859317513000551235663624624138690386838072352414617543414574090842441016550500538488489515269190543882949857240588386274068867487492710752597534520725499059395569783296950335186006370384188714019499501721188112316959474697047934797802915566493579,
+      "denominator": 74939282255671448864875031922682076327635789473300495971456509091613708733222578279883373050310312743197088885089061123902188844856191222932630599751838265406643795887157072980447391415736856800352169551531884260431621948071542329864444337858573365637006891050868859200066854494010170427860450849592056027152369037531854955791821082955995409232137780037151343184884945102876810725059762853340458421969255540029665966683338302633702677005289594092118932167068123817443847656250000000000000000000000000000000000000000000000000000000
+    },
+    "a1_gate": {
+      "numerator": 1,
+      "denominator": 500
+    },
+    "a1_strictly_below_s_over_500": true,
+    "hessian_tail_formula": "||-4*D2S_tail/S||<=24*A1(tail)/S",
+    "hessian_tail_upper": {
+      "numerator": 6,
+      "denominator": 125
+    }
+  },
+  "cholesky": {
+    "schema_version": "b172-directed-cholesky-v1",
+    "method": "direct_interval_entries_then_source_owned_unblocked_cholesky",
+    "no_fft": true,
+    "no_blas": true,
+    "long_double_mantissa_bits": 64,
+    "binary64_radix": 2,
+    "representatives": 3561,
+    "head_representatives": 447,
+    "ambient_coordinates": 14244,
+    "fixed_coordinates": [
+      0,
+      90,
+      1745,
+      1744
+    ],
+    "free_coordinates": 14240,
+    "threads": 32,
+    "coefficient_scale": 4503599627370496,
+    "bound_scale": 1152921504606846976,
+    "shift_numerator": 1,
+    "shift_denominator": 4,
+    "input_error_infinity_upper_units": 88982658863630,
+    "cholesky_backward_error_upper_units": 83527125,
+    "total_error_upper_units": 88982742390755,
+    "error_budget_numerator": 1,
+    "error_budget_denominator": 20,
+    "positive_pivots": true,
+    "minimum_diagonal_lower_units": 1297555525988770047,
+    "cholesky_theorem": "|Delta|<=gamma_(n+1)*|L|*|L|^T;gamma_m=m*u/(1-m*u);u=2^-53",
+    "full_low_rank_terms": "+4*DS*DS/S^2-3*DE*DE/E^2-3*DD*DD/D^2",
+    "head_hessian_formula": "A_head=-4*D2S_head/S+4*DS*DS/S^2-3*DE*DE/E^2-3*DD*DD/D^2+diag(6/D+3/(E|k|^2))",
+    "velocity_cross_vorticity_sign": true,
+    "hermitian_signed_modes_counted_once": true,
+    "input_error_interval_directed": true,
+    "backward_error_directed": true,
+    "quarter_shift_exact": true,
+    "head_coercivity_proved": true
+  },
+  "coercivity": {
+    "shifted_midpoint_lower": {
+      "numerator": 1,
+      "denominator": 4
+    },
+    "error_budget": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "head_coercivity_lower": {
+      "numerator": 1,
+      "denominator": 5
+    },
+    "tail_operator_upper": {
+      "numerator": 6,
+      "denominator": 125
+    },
+    "final_low_block_coercivity_lower": {
+      "numerator": 19,
+      "denominator": 125
+    },
+    "requested_gate": {
+      "numerator": 3,
+      "denominator": 20
+    },
+    "strict_gate_proved": true
+  },
+  "truth": {
+    "exact_low_block_coercivity_certified": true,
+    "exact_residual_certified": false,
+    "low_collar_cross_bound_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "global_maximality_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_RHO12_FIXED_SLICE_LOW_BLOCK_ONLY"
+  },
+  "mathematical_sha256": "0e384e70b2e9bc41f5477f5609d97b98e2536e1477bef8083ee0b5f68ef28009"
+}

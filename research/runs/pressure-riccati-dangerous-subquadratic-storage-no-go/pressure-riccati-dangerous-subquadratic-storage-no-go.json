@@ -1,0 +1,146 @@
+{
+  "source": {
+    "source_schema": "pressure-riccati-kinetic-storage-no-go-v1",
+    "source_mathematical_sha256": "26c5d54a1fb25ceee461c2b8cf6ea85dd7090b9948fde1cb474875108879ad1a",
+    "instantaneous_source_mathematical_sha256": "bccf961a38731df9be1ee8f6bc3ee6e98dc27fec69d5ead85a857f891c615e67",
+    "source_summary_required_for_evidence_seal": true,
+    "positive_branch_reconstructed": true,
+    "true_three_dimensional_periodic_trajectory": true
+  },
+  "scaling": {
+    "ns_sign_convention": "u_t=N(u)+nu*Delta(u)_with_N=-P[(u_dot_grad)u]",
+    "physical_amplitude": "b_n=nu*eta*n",
+    "physical_solution": "u_n(t,x)=b_n*V^eta(nu*n^2*t,n*x)",
+    "rescaled_equation": "V_s=Delta(V)+eta*N(V)",
+    "rescaled_initial_datum": "V(0)=v",
+    "frequency_domain": "n_is_a_positive_integer",
+    "integer_cover_preserves_torus_integrals": true,
+    "kinetic_radius_powers": "nu^1*eta^1*n^1",
+    "kinetic_energy_powers": "nu^2*eta^2*n^2",
+    "enstrophy_powers": "nu^2*eta^2*n^4",
+    "palinstrophy_powers": "nu^2*eta^2*n^6",
+    "stretching_powers": "nu^3*eta^3*n^6",
+    "r_powers": "nu^1*eta^1*n^2",
+    "pressure_numerator_powers": "nu^4*eta^4*n^8",
+    "viscous_numerator_powers": "nu^3*eta^3*n^8",
+    "qcal_powers": "nu^2*n^4",
+    "physical_time_powers": "nu^-1*n^-2",
+    "integrated_margin_powers": "nu^1*n^2",
+    "integrated_constant_powers": "nu^1*n^-2",
+    "h_definition": "H(V)=Q_p(V)/E(V)",
+    "g_definition": "G(V)=Q_nu(V)/E(V)+r(V)*P(V)/E(V)",
+    "exact_margin_split": "Qcal_nu(u_n)-theta*r_+(u_n)^2=nu^2*n^4*{eta^2*[H(V)-theta*r(V)^2]+eta*G(V)}"
+  },
+  "initial_values": {
+    "normalization": "every_integral_is_divided_by_volume_(2pi)^3",
+    "kinetic_energy": {
+      "numerator": 12,
+      "denominator": 1
+    },
+    "enstrophy": {
+      "numerator": 18,
+      "denominator": 1
+    },
+    "palinstrophy": {
+      "numerator": 60,
+      "denominator": 1
+    },
+    "stretching": {
+      "numerator": 4,
+      "denominator": 1
+    },
+    "pressure_numerator": {
+      "numerator": 536,
+      "denominator": 3
+    },
+    "viscous_numerator": {
+      "numerator": -16,
+      "denominator": 1
+    },
+    "r": {
+      "numerator": 2,
+      "denominator": 9
+    },
+    "h": {
+      "numerator": 268,
+      "denominator": 27
+    },
+    "g": {
+      "numerator": -4,
+      "denominator": 27
+    }
+  },
+  "admissibility": {
+    "theta_domain": "theta<201",
+    "eta_domain": "eta>3/(201-theta)",
+    "initial_brace": "(4*eta/81)*[eta*(201-theta)-3]",
+    "normalized_margin_definition": "F_(theta,eta)(V)=H(V)-theta*r(V)^2+G(V)/eta",
+    "normalized_initial_margin": "F_(theta,eta)(v)=(4/81)*[201-theta-3/eta]",
+    "strict_initial_margin": true,
+    "threshold_equality_certified": false,
+    "theta_at_least_201_certified": false
+  },
+  "local_continuity": {
+    "parameter_regime": "one_fixed_admissible_(theta,eta)",
+    "sufficient_initial_regularity": "v_in_H^5(T^3)_divergence_free",
+    "solution_class": "unique_H^5_strong_solution_hence_classical",
+    "common_rescaled_interval": "0<=s<=c(theta,eta,v)",
+    "continuity_topology": "V_in_C([0,c];H^5)_and_observables_continuous_in_H^3",
+    "uniform_positive_r": true,
+    "uniform_positive_margin": true,
+    "margin_lower_bound": "F_(theta,eta)(V(s))>=delta",
+    "local_constants": "rho,delta,c>0_depend_only_on_(v,theta,eta)",
+    "heat_limit_used": false,
+    "parameter_uniformity_claimed": false,
+    "horizon_kind": "existential_not_numerically_certified"
+  },
+  "storage_class": {
+    "functional_domain": "smooth_mean_zero_divergence_free_periodic_states",
+    "one_functional_independent_of_n": true,
+    "envelope": "M_Z(R)=sup_(smooth_w:||w||_2<=R)|Z(w)|",
+    "finite_on_every_ball": true,
+    "subquadratic_condition": "M_Z(R)/R^2->0_as_R->infinity",
+    "endpoint_radius": "R_n=nu*eta*n*norm_L2(v)",
+    "energy_identity": "norm_L2(u_n(t))<=R_n",
+    "endpoint_difference": "abs(Z(u_n(T_n))-Z(u_n(0)))<=2*M_Z(R_n)=o(n^2)",
+    "weakest_sequence_condition": "M_Z(R_n)=o(n^2)",
+    "quadratic_boundary_refuted": false,
+    "scaling_boundary": "R_n^2_and_the_adverse_integral_are_both_order_n^2_so_this_family_cannot_exclude_arbitrary_O(R^2)_storage"
+  },
+  "no_go": {
+    "candidate_bound": "integral_0^T(Qcal_nu-theta*r_+^2-C0*nu^2*lambda1^2)dt<=plus_or_minus_[Z(u(T))-Z(u(0))]",
+    "quantifiers": "for_every_theta<201_and_fixed_eta>3/(201-theta)_then_for_every_fixed_nu,lambda1>0_fixed_finite_C0>=0_and_single_n_independent_Z_with_M_Z(R)=o(R^2)_all_sufficiently_large_positive_integers_n_violate_the_bound",
+    "threshold_dependence": "n0=n0(v,theta,eta,nu,lambda1,C0,Z,subquadratic_modulus)",
+    "interval": "T_n=c/(nu*n^2)",
+    "pointwise_r_bound": "r(u_n(t))>=nu*eta*n^2*rho>0_on_[0,T_n]",
+    "dangerous_region_entire_interval": true,
+    "lower_bound": "integral_candidate>=c*nu*eta^2*delta*n^2-C0*c*nu*lambda1^2/n^2",
+    "either_endpoint_orientation_refuted": true,
+    "no_differentiability_of_storage_required": true,
+    "result_status": "proven_from_exact_covariance_and_fixed_eta_local_continuity"
+  },
+  "truth_boundary": {
+    "exact_same_torus_joint_covariance_certified": true,
+    "exact_positive_source_signs_certified": true,
+    "fixed_eta_local_continuity_explicit": true,
+    "true_three_dimensional_periodic_trajectory": true,
+    "dangerous_region_subquadratic_storage_refuted": true,
+    "arbitrary_quadratic_storage_refuted": false,
+    "superquadratic_storage_refuted": false,
+    "derivative_sensitive_storage_refuted": false,
+    "frequency_dependent_storage_refuted": false,
+    "history_term_refuted": false,
+    "threshold_equality_refuted": false,
+    "theta_at_least_201_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "continuation_norm_controlled": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "DANGEROUS_REGION_SUBQUADRATIC_STORAGE_NO_GO_ONLY"
+  },
+  "schema_version": "pressure-riccati-dangerous-subquadratic-storage-no-go-v1",
+  "mathematical_sha256": "5997e9794f4f7f745db848afce2b0b8911c0e7fe546c71a7caed8ed91f41f077"
+}

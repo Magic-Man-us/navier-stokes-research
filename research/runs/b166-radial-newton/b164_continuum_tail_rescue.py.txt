@@ -1,0 +1,218 @@
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ns_persistence.experiments.tangential_stationarity import (
+    _transverse_basis,
+    representative_cube_support,
+)
+
+
+PARAMETERS_PATH = Path("/tmp/b164_b4_parameters.json")
+SIDE_LENGTH = 2.0 * math.pi
+VOLUME = SIDE_LENGTH**3
+UNIT_ROUNDOFF = 2.0**-53
+
+
+def mode_index(mode: tuple[int, int, int], grid_size: int) -> tuple[int, int, int]:
+    return tuple(component % grid_size for component in mode)  # type: ignore[return-value]
+
+
+def coefficients() -> tuple[tuple[tuple[int, int, int], np.ndarray], ...]:
+    parameters = np.asarray(json.loads(PARAMETERS_PATH.read_text()), dtype=np.float64)
+    support = representative_cube_support(4)
+    rows: list[tuple[tuple[int, int, int], np.ndarray]] = []
+    for mode_number, mode in enumerate(support):
+        offset = 4 * mode_number
+        first, second = _transverse_basis(mode)
+        coefficient = (
+            complex(parameters[offset], parameters[offset + 1]) * first
+            + complex(parameters[offset + 2], parameters[offset + 3]) * second
+        )
+        rows.append((mode, np.asarray(coefficient, dtype=np.complex128)))
+        negative = tuple(-component for component in mode)
+        rows.append((negative, np.conjugate(coefficient)))
+    return tuple(rows)
+
+
+def coefficient_majorants(
+    rows: tuple[tuple[tuple[int, int, int], np.ndarray], ...],
+) -> tuple[float, float]:
+    a_one = 0.0
+    a_two = 0.0
+    for mode, coefficient in rows:
+        length = math.sqrt(sum(component * component for component in mode))
+        magnitude = float(np.linalg.norm(coefficient))
+        a_one += length * magnitude
+        a_two += length * length * magnitude
+    return a_one / math.sqrt(VOLUME), a_two / math.sqrt(VOLUME)
+
+
+def velocity_hat(
+    rows: tuple[tuple[tuple[int, int, int], np.ndarray], ...], grid_size: int
+) -> np.ndarray:
+    result = np.zeros((3, grid_size, grid_size, grid_size), dtype=np.complex128)
+    for mode, coefficient in rows:
+        result[:, *mode_index(mode, grid_size)] = coefficient / math.sqrt(VOLUME)
+    return result
+
+
+def physical_derivatives(velocity: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    grid_size = velocity.shape[-1]
+    axis = np.fft.fftfreq(grid_size, d=1.0 / grid_size)
+    wave = np.stack(np.meshgrid(axis, axis, axis, indexing="ij"))
+    gradient = np.empty((3, 3, grid_size, grid_size, grid_size), dtype=np.float64)
+    for component in range(3):
+        for derivative in range(3):
+            transformed = np.fft.ifftn(
+                1j * wave[derivative] * velocity[component], axes=(-3, -2, -1)
+            ) * grid_size**3
+            gradient[component, derivative] = transformed.real
+    vorticity = np.empty((3, grid_size, grid_size, grid_size), dtype=np.float64)
+    vorticity[0] = gradient[2, 1] - gradient[1, 2]
+    vorticity[1] = gradient[0, 2] - gradient[2, 0]
+    vorticity[2] = gradient[1, 0] - gradient[0, 1]
+    return gradient, vorticity
+
+
+def sampled_maxima(
+    gradient: np.ndarray, vorticity: np.ndarray
+) -> tuple[
+    float,
+    tuple[int, int, int],
+    float,
+    tuple[int, int, int],
+    float,
+    tuple[int, int, int],
+]:
+    grid_size = gradient.shape[-1]
+    flat_gradient = np.moveaxis(gradient, (0, 1), (-2, -1)).reshape((-1, 3, 3))
+    flat_vorticity = np.moveaxis(vorticity, 0, -1).reshape((-1, 3))
+    gradient_maximum = -math.inf
+    gradient_index = 0
+    gradient_frobenius_maximum = -math.inf
+    gradient_frobenius_index = 0
+    vorticity_maximum = -math.inf
+    vorticity_index = 0
+    chunk_size = 1 << 15
+    for start in range(0, len(flat_gradient), chunk_size):
+        stop = min(start + chunk_size, len(flat_gradient))
+        operator_norm = np.linalg.svd(flat_gradient[start:stop], compute_uv=False)[:, 0]
+        frobenius_norm = np.linalg.norm(flat_gradient[start:stop], axis=(1, 2))
+        omega_norm = np.linalg.norm(flat_vorticity[start:stop], axis=1)
+        local_gradient = int(np.argmax(operator_norm))
+        if float(operator_norm[local_gradient]) > gradient_maximum:
+            gradient_maximum = float(operator_norm[local_gradient])
+            gradient_index = start + local_gradient
+        local_frobenius = int(np.argmax(frobenius_norm))
+        if float(frobenius_norm[local_frobenius]) > gradient_frobenius_maximum:
+            gradient_frobenius_maximum = float(frobenius_norm[local_frobenius])
+            gradient_frobenius_index = start + local_frobenius
+        local_vorticity = int(np.argmax(omega_norm))
+        if float(omega_norm[local_vorticity]) > vorticity_maximum:
+            vorticity_maximum = float(omega_norm[local_vorticity])
+            vorticity_index = start + local_vorticity
+    gradient_grid_index = np.unravel_index(
+        gradient_index, (grid_size, grid_size, grid_size)
+    )
+    vorticity_grid_index = np.unravel_index(
+        vorticity_index, (grid_size, grid_size, grid_size)
+    )
+    gradient_frobenius_grid_index = np.unravel_index(
+        gradient_frobenius_index, (grid_size, grid_size, grid_size)
+    )
+    return (
+        gradient_maximum,
+        tuple(int(component) for component in gradient_grid_index),
+        vorticity_maximum,
+        tuple(int(component) for component in vorticity_grid_index),
+        gradient_frobenius_maximum,
+        tuple(int(component) for component in gradient_frobenius_grid_index),
+    )
+
+
+def fft_roundoff_allowance(grid_size: int, a_one: float, sampled: float) -> dict[str, float]:
+    stages = math.ceil(math.log2(grid_size))
+    operation_budget = 100 * grid_size**3 * stages
+    gamma = operation_budget * UNIT_ROUNDOFF / (1.0 - operation_budget * UNIT_ROUNDOFF)
+    transform_allowance = (3.0 + 2.0 * math.sqrt(3.0)) * gamma * a_one
+    norm_allowance = 256.0 * UNIT_ROUNDOFF * max(1.0, sampled)
+    return {
+        "operation_budget_per_transform_upper": float(operation_budget),
+        "gamma": gamma,
+        "transform_allowance": transform_allowance,
+        "norm_allowance": norm_allowance,
+        "total": math.nextafter(transform_allowance + norm_allowance, math.inf),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--grid", type=int, required=True)
+    parser.add_argument("--dissipation", type=float, required=True)
+    parser.add_argument("--stretching", type=float, required=True)
+    args = parser.parse_args()
+    started = time.perf_counter()
+    rows = coefficients()
+    a_one, a_two = coefficient_majorants(rows)
+    velocity = velocity_hat(rows, args.grid)
+    gradient, vorticity = physical_derivatives(velocity)
+    (
+        gradient_sampled,
+        gradient_index,
+        vorticity_sampled,
+        vorticity_index,
+        gradient_frobenius_sampled,
+        gradient_frobenius_index,
+    ) = sampled_maxima(gradient, vorticity)
+    sampled = gradient_sampled + 2.0 * vorticity_sampled
+    interpolation = math.nextafter(
+        3.0 * a_two * math.sqrt(3.0) * math.pi / args.grid, math.inf
+    )
+    roundoff = fft_roundoff_allowance(args.grid, a_one, sampled)
+    m_upper = math.nextafter(sampled + interpolation + roundoff["total"], math.inf)
+    q_eight = math.nextafter(
+        4.0 * args.dissipation * m_upper / (3.0 * args.stretching * 64.0), math.inf
+    )
+    q_nine = math.nextafter(
+        4.0 * args.dissipation * m_upper / (3.0 * args.stretching * 81.0), math.inf
+    )
+    payload = {
+        "grid_size": args.grid,
+        "a_one": a_one,
+        "a_two": a_two,
+        "sampled_gradient_operator_supremum": gradient_sampled,
+        "sampled_gradient_maximum_index": gradient_index,
+        "sampled_gradient_frobenius_supremum": gradient_frobenius_sampled,
+        "sampled_gradient_frobenius_maximum_index": gradient_frobenius_index,
+        "sampled_vorticity_supremum": vorticity_sampled,
+        "sampled_vorticity_maximum_index": vorticity_index,
+        "sampled_m": sampled,
+        "nearest_grid_distance": math.sqrt(3.0) * math.pi / args.grid,
+        "interpolation_allowance": interpolation,
+        "fft_roundoff": roundoff,
+        "m_upper": m_upper,
+        "dissipation": args.dissipation,
+        "stretching": args.stretching,
+        "q8_upper": q_eight,
+        "q8_passes": q_eight < 1.0,
+        "q9_upper": q_nine,
+        "q9_passes": q_nine < 1.0,
+        "wall_seconds": time.perf_counter() - started,
+        "roundoff_truth_boundary": (
+            "The allowance treats 100*N^3*ceil(log2 N) rounded operations as a global "
+            "upper budget for each FFT output dependency path; formal promotion must freeze "
+            "or replace the FFT implementation with interval/direct evaluation."
+        ),
+    }
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

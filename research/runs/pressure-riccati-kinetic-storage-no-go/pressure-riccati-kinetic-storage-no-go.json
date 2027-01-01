@@ -1,0 +1,128 @@
+{
+  "source": {
+    "source_schema": "pressure-riccati-turnover-window-no-go-v1",
+    "source_mathematical_sha256": "e41ebb884755c0ec46fb77ad093ac4724df5a529b9f53d9d74152b28a2995b61",
+    "instantaneous_source_mathematical_sha256": "bccf961a38731df9be1ee8f6bc3ee6e98dc27fec69d5ead85a857f891c615e67",
+    "true_three_dimensional_periodic_trajectory": true,
+    "negative_branch_certified": true,
+    "exact_values_reconstructed_from_authenticated_fourier_source": true
+  },
+  "scaling": {
+    "physical_solution": "u_(a,n)(t,x)=a*V^eta(nu*n^2*t,n*x)",
+    "heat_layer_parameter": "eta=a/(nu*n)",
+    "rescaled_equation": "V_s=Delta(V)+eta*N(V)",
+    "rescaled_initial_datum": "V(0)=-v",
+    "frequency_domain": "n_is_a_positive_integer",
+    "integer_cover_preserves_torus_integrals": true,
+    "kinetic_energy_powers": "a^2*n^0",
+    "enstrophy_powers": "a^2*n^2",
+    "palinstrophy_powers": "a^2*n^4",
+    "stretching_powers": "a^3*n^3",
+    "r_powers": "a^1*n^1",
+    "pressure_numerator_powers": "a^4*n^4",
+    "viscous_numerator_powers": "a^3*n^5",
+    "pressure_qcal_powers": "a^2*n^2",
+    "viscous_qcal_powers": "nu*a*n^3",
+    "physical_time_powers": "nu^-1*n^-2",
+    "integrated_pressure_powers": "a^2*nu^-1*n^0",
+    "integrated_viscous_powers": "a^1*n^1",
+    "integrated_constant_powers": "nu^1*n^-2",
+    "h_definition": "H(V)=Q_p(V)/E(V)",
+    "g_definition": "G(V)=Q_nu(V)/E(V)+r(V)*P(V)/E(V)",
+    "exact_qcal_split": "Qcal_nu(u)=a^2*n^2*H(V)+nu*a*n^3*G(V)"
+  },
+  "initial_values": {
+    "normalization": "every_integral_is_divided_by_volume_(2pi)^3",
+    "kinetic_energy": {
+      "numerator": 12,
+      "denominator": 1
+    },
+    "enstrophy": {
+      "numerator": 18,
+      "denominator": 1
+    },
+    "palinstrophy": {
+      "numerator": 60,
+      "denominator": 1
+    },
+    "stretching": {
+      "numerator": -4,
+      "denominator": 1
+    },
+    "pressure_numerator": {
+      "numerator": 536,
+      "denominator": 3
+    },
+    "viscous_numerator": {
+      "numerator": 16,
+      "denominator": 1
+    },
+    "r": {
+      "numerator": -2,
+      "denominator": 9
+    },
+    "h": {
+      "numerator": 268,
+      "denominator": 27
+    },
+    "g": {
+      "numerator": 4,
+      "denominator": 27
+    }
+  },
+  "local_heat_limit": {
+    "solution_class": "unique_H^5_strong_solutions_hence_classical",
+    "limit_solution": "V^0(s)=exp(s*Delta)(-v)",
+    "common_rescaled_interval_exists": true,
+    "convergence_topology": "C([0,c];H^3(T^3))",
+    "convergence_mechanism": "uniform_H^5_bound_and_Duhamel_or_H^3_difference_estimate",
+    "uniform_negative_r": true,
+    "uniform_positive_g": true,
+    "uniform_positive_h": true,
+    "uniform_bounded_h": true,
+    "denominator_stays_positive": true,
+    "uniform_constant_definition": "rho,g,h>0_and_Hbar<infinity_uniform_for_0<=eta<=eta0_and_0<=s<=c",
+    "horizon_kind": "existential_not_numerically_certified",
+    "quantitative_rate_required": false
+  },
+  "storage_class": {
+    "functional_domain": "smooth_mean_zero_divergence_free_periodic_states",
+    "kinetic_radius": "R=a*norm_L2(v)",
+    "bound": "sup_(smooth_w:||w||_2<=R)|Z(w)|=M_Z(R)<infinity",
+    "regularity_of_z_required": "none",
+    "energy_identity": "norm_L2(u(t))<=norm_L2(u(0))=a*norm_L2(v)",
+    "endpoint_difference_bound": "abs(Z(u(T))-Z(u(0)))<=2*M_Z(R)",
+    "weakest_sequence_condition": "abs(endpoint_credit)=o(n)"
+  },
+  "no_go": {
+    "candidate_bound": "integral_0^T(Qcal_nu-theta*r_+^2-C0*nu^2*lambda1^2)dt<=plus_or_minus_[Z(u(T))-Z(u(0))]",
+    "quantifiers": "for_fixed_a,nu,lambda1>0_every_finite_theta_and_fixed_finite_C0>=0_and_every_single_Z_bounded_on_the_fixed_L2_ball_all_sufficiently_large_integers_n_violate_the_bound",
+    "threshold_dependence": "n0=n0(a,nu,lambda1,C0,Z,M_Z(R),v)",
+    "interval": "T_n=c/(nu*n^2)",
+    "pointwise_sign": "r_+(u_(a,n)(t))=0_on_[0,T_n]",
+    "lower_bound": "integral_candidate>=c*a^2*h/nu+c*a*g*n-C0*c*nu*lambda1^2/n^2_tends_to_positive_infinity_linearly_in_n",
+    "either_endpoint_orientation_refuted": true,
+    "no_differentiability_of_storage_required": true,
+    "result_status": "proven_from_exact_covariance_and_standard_local_heat_limit"
+  },
+  "truth_boundary": {
+    "exact_same_torus_integer_covariance_certified": true,
+    "exact_negative_source_sign_certified": true,
+    "standard_local_heat_limit_explicit": true,
+    "true_three_dimensional_periodic_trajectory": true,
+    "literal_all_state_storage_bound_refuted": true,
+    "dangerous_region_only_storage_bound_refuted": false,
+    "frequency_sensitive_storage_refuted": false,
+    "storage_unbounded_on_fixed_l2_balls_refuted": false,
+    "general_history_term_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "KINETIC_BALL_STORAGE_PRESSURE_RICCATI_NO_GO_ONLY"
+  },
+  "schema_version": "pressure-riccati-kinetic-storage-no-go-v1",
+  "mathematical_sha256": "26c5d54a1fb25ceee461c2b8cf6ea85dd7090b9948fde1cb474875108879ad1a"
+}

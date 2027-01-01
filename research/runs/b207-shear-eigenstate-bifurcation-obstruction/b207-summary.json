@@ -1,0 +1,37 @@
+{
+  "schema_version": "b207-shear-eigenstate-bifurcation-summary-v1",
+  "verdict": "EXACT_FIRST_ORDER_SHEAR_BIFURCATION_OBSTRUCTION_ONLY",
+  "mathematical_sha256": "936b3d9f6ebb8ab14cc08d7f46cc1b3c5471c93089d1e6a55ddd0607e01e7643",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/shear_eigenstate_bifurcation_obstruction.py",
+      "sha256": "3a03e81c97b7e42f4767a3cc2d3fbd1c6418c4afafe58a821491a72cb81bcd41"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b207-shear-eigenstate-bifurcation-obstruction.md",
+      "sha256": "326c7bbb3cdcf1ee8f94fa87359f99d3e322c0b089dd62d63af3221b69572762"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b207-shear-eigenstate-bifurcation-obstruction.md",
+      "sha256": "ef24a98dded125130e4edb8c75ffd7b8d4d1c0ecafab475859af0212bf0f5f89"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b207-shear-eigenstate-bifurcation-obstruction/README.md",
+      "sha256": "347412f225d54f01730e8470d786c77e8465a1ee325992830a65d69e17156515"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b207-shear-eigenstate-bifurcation-obstruction/b207-certificate.json",
+      "sha256": "3cc87d1edfe7b8e1f5571259cac28ce68d40dafbda30f9ca8e6d18787c3bbe20"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b207_shear_eigenstate_bifurcation_obstruction.py",
+      "sha256": "94d5a8fbc894fd05e12dc15b65a024291dc5c49b62b61e04399962c4288c0558"
+    }
+  ]
+}

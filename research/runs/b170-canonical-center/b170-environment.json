@@ -1,0 +1,9 @@
+{
+  "schema_version": "b170-environment-v1",
+  "python": "3.14.3",
+  "pydantic": "2.12.5",
+  "compiler": "g++ 13.3.0",
+  "side_length": "2*pi",
+  "fft_used_in_direct_triad_scan": false,
+  "tracked_executable": false
+}

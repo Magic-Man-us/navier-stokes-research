@@ -1,0 +1,50 @@
+{
+  "schema_version": "b189-b182-centered-laplacian-agmon-portal-exclusion-summary-v1",
+  "scope": "specific_smooth_b182_preimage_exclusion_conditional_on_cited_agmon_lemma",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/b182_centered_laplacian_agmon_portal_exclusion.py",
+      "sha256": "0c3b625b9899ec667c74755951564a5b38eae9911ab115efb023f9bd1cbeb22c"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b189-b182-centered-laplacian-agmon-portal-exclusion.md",
+      "sha256": "3c591a560b5100e95379a66cf25bb59d2a7311d9b9d4c0d3e0bdb563a9c98275"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b189-b182-centered-laplacian-agmon-portal-exclusion.md",
+      "sha256": "a31e939e53ec21843e275a6a4bfce4118bbe71b9b2768257d33572a7a170d6e5"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b189-b182-centered-laplacian-agmon-portal-exclusion/README.md",
+      "sha256": "58ecf86f19308d895432b5f5fd3602506e8ba5fa1cf0cef8e7df33f6d52463a8"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b189-b182-centered-laplacian-agmon-portal-exclusion/b189-certificate.json",
+      "sha256": "34478583a20e517bc3ed1f0fc6087349bdd0a818e8e70ab39e09e9e41d562cfe"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b189_b182_centered_laplacian_agmon_portal_exclusion.py",
+      "sha256": "9262aa7d1ac1a0581f8dafb4ed62da871e738752c0409a0acab58f6f931a83c3"
+    }
+  ],
+  "mathematical_sha256": "f9756471f74dd6c24fc19838586a5f0f19b4d43395546a97206a13b53bfc8424",
+  "conclusion": "no_smooth_B182_preimage_exists",
+  "truth_boundary": {
+    "b187_portal_verified": true,
+    "centered_laplacian_identity_certified": true,
+    "exact_rational_comparisons_certified": true,
+    "direct_centered_sign_barrier_certified": true,
+    "cited_vector_agmon_lemma_reproved_from_primary_source": false,
+    "smooth_b182_preimage_excluded": true,
+    "arbitrary_smooth_nse_trajectory_excluded": false,
+    "arbitrary_continuation_or_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B182_SMOOTH_PREIMAGE_EXCLUSION_CONDITIONAL_ON_CITED_AGMON_LEMMA"
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "schema_version": "b180-state-reference-contact-obstruction-v1",
+  "source": {
+    "sealed_b168_commit": "d2fcdba592fc63b873ce6a08ca4df56663a24982",
+    "sealed_b170_commit": "bcd080a6cda03834666db65e8d751ce2d9f43a41",
+    "sealed_b175_commit": "657983bcaf029b6f60d7ec0c91be2832775b5388",
+    "sealed_b179_commit": "6120f2df7a8a4f655a5355514f4514b79808ba12",
+    "dependencies": [
+      {
+        "role": "b168_python_source",
+        "path": "src/ns_persistence/certification/stationary_tail_multiplier.py",
+        "sha256": "0833f4e9b003c93369a7a77333eff6dd7b44852a0e5a2ba0d6017ffb1063c815"
+      },
+      {
+        "role": "b168_proof",
+        "path": "research/b168-directed-tail-multiplier.md",
+        "sha256": "c8d926ca48d6a0e05a0772a0103103e725cd6d994b602e3c171855379d368868"
+      },
+      {
+        "role": "b168_certificate",
+        "path": "research/runs/b168-directed-tail/b168-directed-tail-multiplier.json",
+        "sha256": "435f5672483dcd7c137bdcb84d755cb92cc0ea8dba402b5cc6fad128f73bb3f7"
+      },
+      {
+        "role": "b168_summary",
+        "path": "research/runs/b168-directed-tail/b168-summary.json",
+        "sha256": "e037d8f80f26aec92f653fd873d9a6278d67b84ff9be58dff7ec936db94fb90e"
+      },
+      {
+        "role": "b170_python_source",
+        "path": "src/ns_persistence/certification/stationary_center_bridge.py",
+        "sha256": "dbfd19a0c9a043609e7d22e3f90d8f2ab130163ed7f439b0409723024738e6b6"
+      },
+      {
+        "role": "b170_proof",
+        "path": "proofs/b170-canonical-center-bridge.md",
+        "sha256": "47eeb8c548261a40c8492a4bd846f5b67edb37df43ee7b60e90382e6887e6880"
+      },
+      {
+        "role": "b170_certificate",
+        "path": "research/runs/b170-canonical-center/b170-canonical-center-bridge.json",
+        "sha256": "80a13e3aa489b52bea2a11a30aba7f88b1d3f6f89d604510c05090430ec06646"
+      },
+      {
+        "role": "b170_summary",
+        "path": "research/runs/b170-canonical-center/b170-summary.json",
+        "sha256": "51bcae41757fca29ea64b94ff4cd972fd72f6945e3040307c7fcc2f8bdfe28a8"
+      },
+      {
+        "role": "b175_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_root.py",
+        "sha256": "db9c90de462679ae5303eab88db86f9253195eb00420ac7616f1f29eb019da30"
+      },
+      {
+        "role": "b175_proof",
+        "path": "proofs/b175-exact-stationary-shape-root.md",
+        "sha256": "4f72c75c0669def53741ee7a3f2b1517962e1e667a2658c53e914ca988675953"
+      },
+      {
+        "role": "b175_certificate",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-exact-stationary-shape-root.json",
+        "sha256": "03ed25ef00ad8c0a8c6e9c9aca96808e1849cb4b2dc2026d259fb4735f69b1f7"
+      },
+      {
+        "role": "b175_summary",
+        "path": "research/runs/b175-exact-stationary-shape-root/b175-summary.json",
+        "sha256": "a184e1334c87de67daad676e3006208ae9b7aff84b9ca5b3a0c09fa9f104e4f9"
+      },
+      {
+        "role": "b179_python_source",
+        "path": "src/ns_persistence/certification/stationary_shape_nse_curvature.py",
+        "sha256": "148adc9722c6076a0d30a2e9f545910895ab867b33daf8ff32b27cdc5bc9ba75"
+      },
+      {
+        "role": "b179_proof",
+        "path": "proofs/b179-initial-nse-curvature.md",
+        "sha256": "7d7f22e492a491540dc1be3368e4fab6a8bd59d091a24e80ef6b5f46164fd163"
+      },
+      {
+        "role": "b179_certificate",
+        "path": "research/runs/b179-initial-nse-curvature/b179-initial-nse-curvature.json",
+        "sha256": "2c609c7f09276a85ca495ed4de17a62a3287c7d78d75c7b0837babfd8824cb5f"
+      },
+      {
+        "role": "b179_summary",
+        "path": "research/runs/b179-initial-nse-curvature/b179-summary.json",
+        "sha256": "8db13596ac22c73d06bd2dd66d72742eca0175de4fd93f729416d4197c35e74f"
+      }
+    ],
+    "execution_closure": [
+      {
+        "role": "ns_persistence_package_init",
+        "module": "ns_persistence",
+        "path": "src/ns_persistence/__init__.py",
+        "sha256": "3172ab29115e925501591239b3b9f0b3a3761fd9f94b9d7cfb7aee5078878cb4"
+      },
+      {
+        "role": "certification_package_init",
+        "module": "ns_persistence.certification",
+        "path": "src/ns_persistence/certification/__init__.py",
+        "sha256": "3c6dbc8a8e403b7bc9c77677d137c8ef51b02f4e6107d13cfdb285285a299213"
+      },
+      {
+        "role": "genuinely_3d_module",
+        "module": "ns_persistence.certification.genuinely_3d",
+        "path": "src/ns_persistence/certification/genuinely_3d.py",
+        "sha256": "dde05de014b9dcd8c1a2306f3c9d278689c5d6786e4b48d39b83762b48fed422"
+      },
+      {
+        "role": "intervals_module",
+        "module": "ns_persistence.certification.intervals",
+        "path": "src/ns_persistence/certification/intervals.py",
+        "sha256": "c51fe17ec80564ea2f27d89b24d138de433b0da2a0573dcc9a566bd09981b480"
+      },
+      {
+        "role": "local_persistence_module",
+        "module": "ns_persistence.certification.local_persistence",
+        "path": "src/ns_persistence/certification/local_persistence.py",
+        "sha256": "0df82f9b7b814dd2484e6fdfa67523d5b173d138f3a25b388eb9e1c0b144f76e"
+      },
+      {
+        "role": "diagnostics_module",
+        "module": "ns_persistence.diagnostics",
+        "path": "src/ns_persistence/diagnostics.py",
+        "sha256": "02212cdc8e1c22cd93f4271aa105dff52dc4dc6cb54c0737e2913fb7bffc9e71"
+      },
+      {
+        "role": "lattice_module",
+        "module": "ns_persistence.lattice",
+        "path": "src/ns_persistence/lattice.py",
+        "sha256": "facbbaf6fe23d829ce80f0c2ba046640850fc634cb5cbf5e4ecc33f1f52a5b45"
+      },
+      {
+        "role": "mode_networks_module",
+        "module": "ns_persistence.mode_networks",
+        "path": "src/ns_persistence/mode_networks.py",
+        "sha256": "167aded3339fcee77788847dde2cdc7af1ea0fe37a4a42ece5b28a6a17122854"
+      },
+      {
+        "role": "models_module",
+        "module": "ns_persistence.models",
+        "path": "src/ns_persistence/models.py",
+        "sha256": "8e6b754384d82a19afb3028b8e3e5e6801a21019ce9d1bd6f4e7755cca302462"
+      },
+      {
+        "role": "optimizers_module",
+        "module": "ns_persistence.optimizers",
+        "path": "src/ns_persistence/optimizers.py",
+        "sha256": "12550c00b2fc2b8252915650bc9d02187e12fca10923e50ab2b6c4dda5d3eeff"
+      },
+      {
+        "role": "sparse_diagnostics_module",
+        "module": "ns_persistence.sparse_diagnostics",
+        "path": "src/ns_persistence/sparse_diagnostics.py",
+        "sha256": "eff3bc65d228a9ab7bebbc10144c09880280d4a83c73fdf09ac6c3047378e483"
+      },
+      {
+        "role": "spectral_module",
+        "module": "ns_persistence.spectral",
+        "path": "src/ns_persistence/spectral.py",
+        "sha256": "37201c33c531ca2962cc0559636c6a8c10f759a40ddbc94ba4dee75534929708"
+      },
+      {
+        "role": "triads_module",
+        "module": "ns_persistence.triads",
+        "path": "src/ns_persistence/triads.py",
+        "sha256": "e5adf901ec348bc09d5f3e117f782afc3170aaa1366d6baa22cb5e43de803911"
+      },
+      {
+        "role": "types_module",
+        "module": "ns_persistence.types",
+        "path": "src/ns_persistence/types.py",
+        "sha256": "6e834b200ebe584fe85f81b12c5d98ba1e7cee2c6b076e35347a47eceb65f416"
+      }
+    ],
+    "every_dependency_byte_locked": true,
+    "dependency_certificates_strictly_reparsed": true,
+    "dependency_summaries_strictly_reparsed": true,
+    "dependency_summary_artifacts_rehashed": true,
+    "dependency_replay_uses_local_models_only": true,
+    "every_executed_package_import_byte_locked": true,
+    "b180_module_locked_as_promoted_python_source": true,
+    "root_bounds_reconstructed_from_dependencies": true
+  },
+  "root_bound": {
+    "torus": "T3=(R/(2*pi*Z))^3",
+    "gamma": "gamma=27/(8*pi^4)",
+    "theta_shape_formula": "Theta(w)=pi^4*S(w)^4/(32*e(w)^3*D(w)^3)",
+    "pi_upper": {
+      "numerator": 355,
+      "denominator": 113
+    },
+    "pi_fourth_coarse_upper": 100,
+    "total_radius": {
+      "numerator": 1917,
+      "denominator": 1000000000000
+    },
+    "radius_coarse_upper": {
+      "numerator": 1,
+      "denominator": 100000000
+    },
+    "cubic_constant": {
+      "numerator": 143,
+      "denominator": 500
+    },
+    "enstrophy_lower": {
+      "numerator": 597,
+      "denominator": 500
+    },
+    "dissipation_lower": {
+      "numerator": 833,
+      "denominator": 250
+    },
+    "center_dissipation_upper": {
+      "numerator": 1666467,
+      "denominator": 500000
+    },
+    "dissipation_coarse_upper": 4,
+    "sqrt_dissipation_coarse_upper": 2,
+    "center_stretching_lower": {
+      "numerator": 10709,
+      "denominator": 250000
+    },
+    "center_stretching_upper": {
+      "numerator": 42837,
+      "denominator": 1000000
+    },
+    "stretching_loss_formula": "Ccub*(3*4*R+3*2*R^2+R^3)",
+    "stretching_loss_upper": {
+      "numerator": 3289572003153054763007400996459,
+      "denominator": 500000000000000000000000000000000000000
+    },
+    "root_stretching_lower": {
+      "numerator": 8567,
+      "denominator": 200000
+    },
+    "root_stretching_upper": {
+      "numerator": 21418503289572003153054763007400996459,
+      "denominator": 500000000000000000000000000000000000000
+    },
+    "root_stretching_coarse_upper": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "theta_coarse_upper": {
+      "numerator": 1,
+      "denominator": 51200
+    },
+    "stretching_minus_upper_not_used_as_root_upper": true,
+    "theta_strictly_between_zero_and_one": true
+  },
+  "ray": {
+    "shape_data": "e=E(w)>0_S=S(w)>0_D=(w,Lambda*w)E>0",
+    "ray_energy": "E(c*w)=e*c^2",
+    "ray_production": "R(c*w)=S*c^3-nu*D*c^2",
+    "amplitude": "c>0",
+    "ray_optimum": "c_theta=4*nu*D/(3*S)",
+    "ray_coordinate": "x=c/c_theta",
+    "positive_production_domain": "x>3/4",
+    "ray_factor": "psi(x)=(4*x-3)/x^4",
+    "saturation_factorization": "theta(c*w)=Theta(w)*psi(x)",
+    "ray_derivative": "psi_prime(x)=12*(1-x)/x^5",
+    "unique_positive_production_maximum": "x=1",
+    "maximum_value": "psi(1)=1",
+    "maximum_derivative": "psi_prime(1)=0",
+    "maximizing_state": "u_star=c_theta*w",
+    "production_at_maximum": "R_star=16*nu^3*D^3/(27*S^2)",
+    "production_at_maximum_positive": true
+  },
+  "implicit_root": {
+    "function": "q(z)=(1+z)*exp(-z)",
+    "endpoint": "q(0)=1",
+    "derivative": "q_prime(z)=-z*exp(-z)<0_for_z>0",
+    "limit": "limit_z_to_infinity_q(z)=0",
+    "theta_range": "0<Theta(w)<1",
+    "root_definition": "(1+z_star)*exp(-z_star)=Theta(w)",
+    "unique_positive_root": true,
+    "numerical_root_used": false,
+    "reference_enstrophy": "E_ref=E_star*exp(-z_star)",
+    "reference_strictly_below_state": "0<E_ref<E_star"
+  },
+  "contact": {
+    "periodic_side_length": "L=2*pi",
+    "efficiency": "Acal=L*nu*R/E^2",
+    "saturation": "theta=nu^3*R/(gamma*E^3)",
+    "scale_conversion": "theta=(nu^2/(gamma*L))*Acal/E",
+    "barrier_coefficient": "C0=gamma*L*E_ref/nu^2",
+    "barrier_gap": "F=Acal-C0*(1+log(E/E_ref))",
+    "state_log_ratio": "log(E_star/E_ref)=z_star",
+    "state_saturation": "theta(u_star)=Theta(w)",
+    "exact_contact": "F(0)=0",
+    "shape_stationarity": "DlogTheta(w)=0_in_X*",
+    "ray_stationarity": "psi_prime(1)=0",
+    "full_saturation_stationarity": "Dlogtheta(u_star)=0_in_X*",
+    "full_saturation_stationarity_transfer": "Dlogtheta(c_theta*w)=(1/c_theta)*DlogTheta(w)=0_in_X*",
+    "full_saturation_derivative": "d_dt_log_theta(u(t))|0=0",
+    "efficiency_derivative": "Acal_prime(0)=Acal_star*R_star/E_star",
+    "barrier_derivative": "d_dt_barrier(0)=C0*R_star/E_star",
+    "gap_derivative": "F_prime(0)=Acal_star*z_star/(1+z_star)*R_star/E_star>0",
+    "material_q": "Q=E*E_second-2*R^2",
+    "logarithmic_material_identity": "d_dt_log_theta=(R/E)*(Q/R^2-1)",
+    "stationary_material_q": "Q_star=R_star^2",
+    "adverse_defect": "G=C0*R^2-Acal*Q",
+    "defect_identity": "(Acal*E^3/(L*nu))*F_prime=Acal*(E*E_second-2*R^2)-C0*R^2=-G",
+    "defect_at_state": "G(u_star)=-C0*z_star*R_star^2",
+    "adverse_sign": "G(u_star)<0",
+    "e_second_convolution_used": false
+  },
+  "canonical_boundary": {
+    "constructed_reference": "E_ref=E_star*exp(-z_star)<E_star",
+    "actual_launch_initial_enstrophy": "u(0)=u_star_and_E0=E(u_star)=E_star",
+    "canonical_launch_coefficient": "C0_launch=gamma*L*E_star/nu^2",
+    "launch_efficiency": "Acal(u_star)=Theta(w)*C0_launch<C0_launch",
+    "canonical_launch_position": "u_star_starts_strictly_below_canonical_barrier",
+    "canonical_first_contact_certified": false,
+    "reachability_from_reference_enstrophy_certified": false,
+    "all_state_all_reference_obstruction_only": true
+  },
+  "truth": {
+    "exact_theta_root_bound_certified": true,
+    "exact_ray_optimum_certified": true,
+    "unique_implicit_positive_z_certified": true,
+    "numerical_z_used": false,
+    "exact_state_reference_contact_certified": true,
+    "exact_adverse_contact_sign_certified": true,
+    "all_state_all_reference_instantaneous_inequality_refuted": true,
+    "realized_canonical_first_contact_certified": false,
+    "history_reachability_restricted_condition_refuted": false,
+    "e_second_convolution_used": false,
+    "blowup_certified": false,
+    "global_continuation_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_STATE_REFERENCE_CONTACT_OBSTRUCTION_ONLY"
+  },
+  "mathematical_sha256": "f6f625856a8483f27bf15d69d0e9a07a5205eb77b3f706a05e44962757c4a1be"
+}

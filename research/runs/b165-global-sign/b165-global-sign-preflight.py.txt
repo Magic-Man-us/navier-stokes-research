@@ -1,0 +1,479 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ns_persistence.experiments.tangential_stationarity import (
+    _ray_invariants,
+    representative_cube_support,
+    velocity_from_parameters,
+)
+from ns_persistence.models import SpectralRunConfig
+from ns_persistence.spectral import SpectralOperators
+
+
+def operators(grid: int, side: float, bandwidth: int, seed: int = 165) -> SpectralOperators:
+    return SpectralOperators(
+        SpectralRunConfig(
+            grid_size=grid,
+            viscosity=1.0,
+            side_length=side,
+            seed=seed,
+            active_bandwidth=bandwidth,
+            absolute_tolerance=1.0e-9,
+            relative_tolerance=1.0e-9,
+        )
+    )
+
+
+def invariants(ops: SpectralOperators, velocity_hat: np.ndarray) -> dict[str, float]:
+    ray = _ray_invariants(ops, velocity_hat)
+    e = ray.enstrophy_quadratic
+    d = ray.dissipation_quadratic
+    s = ray.stretching_cubic
+    return {
+        "e": e,
+        "D": d,
+        "S": s,
+        "d_normalized": d / (2.0 * e),
+        "phi_normalized": s**4 / (8.0 * e**3 * d**3),
+    }
+
+
+def l2_inner(ops: SpectralOperators, left: np.ndarray, right: np.ndarray) -> float:
+    return ops.energy_inner_product(left, right)
+
+
+def hermitian(ops: SpectralOperators, field_hat: np.ndarray) -> np.ndarray:
+    negative = (-np.arange(ops.grid_size, dtype=np.int64)) % ops.grid_size
+    partner = np.conjugate(
+        np.take(
+            np.take(np.take(field_hat, negative, axis=1), negative, axis=2),
+            negative,
+            axis=3,
+        )
+    )
+    return ops.project(0.5 * (field_hat + partner))
+
+
+def derivative_hat(ops: SpectralOperators, field_hat: np.ndarray, axis: int) -> np.ndarray:
+    return 1j * ops.wave_numbers[axis] * field_hat
+
+
+def stretching_gradient(ops: SpectralOperators, velocity_hat: np.ndarray) -> np.ndarray:
+    velocity_hat = ops.project(velocity_hat)
+    omega_hat = ops.curl_hat(velocity_hat)
+    velocity = ops.inverse_real(velocity_hat)
+    omega = ops.inverse_real(omega_hat)
+    grad_velocity = np.empty((3, 3) + velocity.shape[1:], dtype=np.float64)
+    grad_omega = np.empty_like(grad_velocity)
+    for component in range(3):
+        for axis in range(3):
+            grad_velocity[component, axis] = ops.inverse_real(
+                np.stack(
+                    [
+                        derivative_hat(ops, velocity_hat, axis)[component],
+                        np.zeros_like(velocity_hat[0]),
+                        np.zeros_like(velocity_hat[0]),
+                    ]
+                )
+            )[0]
+            grad_omega[component, axis] = ops.inverse_real(
+                np.stack(
+                    [
+                        derivative_hat(ops, omega_hat, axis)[component],
+                        np.zeros_like(omega_hat[0]),
+                        np.zeros_like(omega_hat[0]),
+                    ]
+                )
+            )[0]
+    first = np.einsum("j...,ij...->i...", omega, grad_velocity, optimize=True)
+    second = np.einsum("i...,ij...->j...", omega, grad_velocity, optimize=True)
+    third = np.einsum("j...,ij...->i...", omega, grad_omega, optimize=True)
+    return ops.project(ops.curl_hat(ops.forward(first + second)) - ops.forward(third))
+
+
+def constraint_direction(
+    ops: SpectralOperators, velocity_hat: np.ndarray
+) -> tuple[np.ndarray, dict[str, float]]:
+    velocity_hat = ops.project(velocity_hat)
+    k2 = ops.wave_number_squared
+    gs = stretching_gradient(ops, velocity_hat)
+    ge = k2 * velocity_hat
+    gd = 2.0 * k2**2 * velocity_hat
+    preconditioner = 1.0 / (1.0 + k2**2)
+    ps = preconditioner * gs
+    pe = preconditioner * ge
+    pd = preconditioner * gd
+    matrix = np.asarray(
+        [
+            [l2_inner(ops, ge, pe), l2_inner(ops, ge, pd)],
+            [l2_inner(ops, gd, pe), l2_inner(ops, gd, pd)],
+        ],
+        dtype=np.float64,
+    )
+    rhs = np.asarray(
+        [l2_inner(ops, ge, ps), l2_inner(ops, gd, ps)], dtype=np.float64
+    )
+    multipliers = np.linalg.solve(matrix, rhs)
+    direction = hermitian(ops, ps - multipliers[0] * pe - multipliers[1] * pd)
+    h2_norm = math.sqrt(
+        max(
+            l2_inner(ops, direction, (1.0 + k2**2) * direction),
+            np.finfo(np.float64).tiny,
+        )
+    )
+    direction /= h2_norm
+    return direction, {
+        "lambda_e": float(multipliers[0]),
+        "lambda_D": float(multipliers[1]),
+        "De_direction": l2_inner(ops, ge, direction),
+        "DD_direction": l2_inner(ops, gd, direction),
+        "DS_direction": l2_inner(ops, gs, direction),
+    }
+
+
+def spectral_d(ops: SpectralOperators, velocity_hat: np.ndarray, tau: float) -> float:
+    k2 = ops.wave_number_squared
+    exponent = np.clip(-2.0 * tau * k2, -700.0, 700.0)
+    weight = np.exp(exponent) * np.sum(np.abs(velocity_hat) ** 2, axis=0)
+    denominator = float(np.sum(k2 * weight))
+    return float(np.sum(k2**2 * weight) / denominator)
+
+
+def retract(
+    ops: SpectralOperators, velocity_hat: np.ndarray, target_d: float
+) -> np.ndarray:
+    velocity_hat = hermitian(ops, velocity_hat)
+    current = spectral_d(ops, velocity_hat, 0.0)
+    if not math.isclose(current, target_d, rel_tol=0.0, abs_tol=5.0e-14):
+        if current > target_d:
+            low, high = 0.0, 0.01
+            while spectral_d(ops, velocity_hat, high) > target_d:
+                high *= 2.0
+                if high > 1.0e5:
+                    raise RuntimeError("failed to bracket positive heat retraction")
+        else:
+            low, high = -0.01, 0.0
+            while spectral_d(ops, velocity_hat, low) < target_d:
+                low *= 2.0
+                if low < -10.0:
+                    raise RuntimeError("failed to bracket negative heat retraction")
+        for _ in range(80):
+            middle = 0.5 * (low + high)
+            value = spectral_d(ops, velocity_hat, middle)
+            if value > target_d:
+                low = middle
+            else:
+                high = middle
+        tau = 0.5 * (low + high)
+        velocity_hat = velocity_hat * np.exp(np.clip(-tau * ops.wave_number_squared, -350, 350))
+        velocity_hat = hermitian(ops, velocity_hat)
+    omega_hat = ops.curl_hat(velocity_hat)
+    enstrophy = 0.5 * l2_inner(ops, omega_hat, omega_hat)
+    velocity_hat *= math.sqrt(0.5 / enstrophy)
+    return hermitian(ops, velocity_hat)
+
+
+def optimize(
+    ops: SpectralOperators,
+    initial_hat: np.ndarray,
+    target_d: float,
+    iterations: int,
+) -> tuple[np.ndarray, dict[str, object]]:
+    velocity_hat = retract(ops, initial_hat, target_d)
+    if invariants(ops, velocity_hat)["S"] < 0.0:
+        velocity_hat = -velocity_hat
+    history: list[dict[str, float]] = []
+    termination = "iteration_budget"
+    for iteration in range(iterations):
+        before = invariants(ops, velocity_hat)
+        direction, tangent = constraint_direction(ops, velocity_hat)
+        step = 1.0
+        accepted = False
+        for _ in range(30):
+            candidate = retract(ops, velocity_hat + step * direction, target_d)
+            after = invariants(ops, candidate)
+            if after["S"] > before["S"] + 1.0e-12 * step * max(tangent["DS_direction"], 0.0):
+                velocity_hat = candidate
+                accepted = True
+                break
+            step *= 0.5
+        if iteration % 5 == 0 or not accepted or iteration + 1 == iterations:
+            history.append(
+                {
+                    "iteration": iteration,
+                    "S": before["S"],
+                    "phi": before["phi_normalized"],
+                    "step": step if accepted else 0.0,
+                    "DS_direction": tangent["DS_direction"],
+                    "De_direction": tangent["De_direction"],
+                    "DD_direction": tangent["DD_direction"],
+                }
+            )
+        if not accepted:
+            termination = "line_search_failure"
+            break
+    return velocity_hat, {
+        "termination": termination,
+        "history": history,
+        "final": invariants(ops, velocity_hat),
+    }
+
+
+def compactify(
+    ops: SpectralOperators, velocity_hat: np.ndarray, inner: float, outer: float
+) -> np.ndarray:
+    omega_hat = ops.curl_hat(hermitian(ops, velocity_hat))
+    potential_hat = omega_hat / ops._safe_wave_number_squared
+    potential_hat[:, 0, 0, 0] = 0.0
+    potential = ops.inverse_real(potential_hat)
+    _, _, _, radial = coordinates(ops)
+    cutoff = smooth_cutoff(radial, inner, outer)
+    compact_hat = hermitian(ops, ops.curl_hat(ops.forward(cutoff * potential)))
+    compact_omega_hat = ops.curl_hat(compact_hat)
+    enstrophy = 0.5 * l2_inner(ops, compact_omega_hat, compact_omega_hat)
+    return hermitian(ops, compact_hat * math.sqrt(0.5 / enstrophy))
+
+
+def optimize_compact(
+    ops: SpectralOperators,
+    initial_hat: np.ndarray,
+    inner: float,
+    outer: float,
+    iterations: int,
+) -> tuple[np.ndarray, dict[str, object]]:
+    initial_omega_hat = ops.curl_hat(hermitian(ops, initial_hat))
+    potential_hat = initial_omega_hat / ops._safe_wave_number_squared
+    potential_hat[:, 0, 0, 0] = 0.0
+    _, _, _, radial = coordinates(ops)
+    cutoff = smooth_cutoff(radial, inner, outer)
+    potential_hat = ops.forward(cutoff * ops.inverse_real(potential_hat)) * ops.dealias_mask
+    potential_hat = hermitian(ops, potential_hat)
+    velocity_hat = hermitian(ops, ops.curl_hat(potential_hat))
+    omega_hat = ops.curl_hat(velocity_hat)
+    potential_hat *= math.sqrt(0.5 / (0.5 * l2_inner(ops, omega_hat, omega_hat)))
+    velocity_hat = hermitian(ops, ops.curl_hat(potential_hat))
+    if invariants(ops, velocity_hat)["S"] < 0.0:
+        velocity_hat = -velocity_hat
+    history: list[dict[str, float]] = []
+    termination = "iteration_budget"
+    k2 = ops.wave_number_squared
+    preconditioner = 1.0 / (1.0 + k2**3)
+    for iteration in range(iterations):
+        before = invariants(ops, velocity_hat)
+        gs = stretching_gradient(ops, velocity_hat)
+        ge = k2 * velocity_hat
+        gd = 2.0 * k2**2 * velocity_hat
+        gradient = (
+            4.0 * gs / before["S"]
+            - 3.0 * ge / before["e"]
+            - 3.0 * gd / before["D"]
+        )
+        potential_gradient = ops.curl_hat(gradient)
+        restricted_gradient = hermitian(
+            ops,
+            ops.forward(cutoff * ops.inverse_real(hermitian(ops, potential_gradient)))
+            * ops.dealias_mask,
+        )
+        unrestricted_direction = preconditioner * restricted_gradient
+        direction_physical = cutoff * ops.inverse_real(hermitian(ops, unrestricted_direction))
+        direction = hermitian(ops, ops.forward(direction_physical) * ops.dealias_mask)
+        h3_norm = math.sqrt(
+            max(
+                l2_inner(ops, direction, (1.0 + k2**3) * direction),
+                np.finfo(np.float64).tiny,
+            )
+        )
+        direction /= h3_norm
+        velocity_direction = hermitian(ops, ops.curl_hat(direction))
+        slope = l2_inner(ops, gradient, velocity_direction)
+        step = 1.0
+        accepted = False
+        for _ in range(30):
+            candidate_potential = hermitian(ops, potential_hat + step * direction)
+            candidate = hermitian(ops, ops.curl_hat(candidate_potential))
+            candidate_omega = ops.curl_hat(candidate)
+            candidate_e = 0.5 * l2_inner(ops, candidate_omega, candidate_omega)
+            candidate_potential *= math.sqrt(0.5 / candidate_e)
+            candidate = hermitian(ops, ops.curl_hat(candidate_potential))
+            after = invariants(ops, candidate)
+            if math.log(after["phi_normalized"]) > math.log(before["phi_normalized"]) + 1.0e-8 * step * max(slope, 0.0):
+                velocity_hat = candidate
+                potential_hat = candidate_potential
+                accepted = True
+                break
+            step *= 0.5
+        if iteration % 5 == 0 or not accepted or iteration + 1 == iterations:
+            history.append(
+                {
+                    "iteration": iteration,
+                    "S": before["S"],
+                    "D": before["D"],
+                    "phi": before["phi_normalized"],
+                    "step": step if accepted else 0.0,
+                    "slope": slope,
+                }
+            )
+        if not accepted:
+            termination = "line_search_failure"
+            break
+    return velocity_hat, {
+        "termination": termination,
+        "history": history,
+        "final": invariants(ops, velocity_hat),
+    }
+
+
+def b3_seed(ops: SpectralOperators, parameters_path: Path, mode_scale: int) -> np.ndarray:
+    parameters = np.asarray(json.loads(parameters_path.read_text()), dtype=np.float64)
+    support = tuple(
+        tuple(mode_scale * component for component in mode)
+        for mode in representative_cube_support(3)
+    )
+    return velocity_from_parameters(ops, support, parameters)
+
+
+def coordinates(ops: SpectralOperators) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    axis = np.arange(ops.grid_size, dtype=np.float64) * ops.config.side_length / ops.grid_size
+    axis = np.where(axis < ops.config.side_length / 2.0, axis, axis - ops.config.side_length)
+    x, y, z = np.meshgrid(axis, axis, axis, indexing="ij")
+    return x, y, z, np.sqrt(x * x + y * y + z * z)
+
+
+def window_vector_potential_seed(
+    ops: SpectralOperators,
+    carrier_hat: np.ndarray,
+    radius: float,
+) -> np.ndarray:
+    omega_hat = ops.curl_hat(carrier_hat)
+    potential_hat = omega_hat / ops._safe_wave_number_squared
+    potential_hat[:, 0, 0, 0] = 0.0
+    potential = ops.inverse_real(potential_hat)
+    _, _, _, radial = coordinates(ops)
+    window = np.exp(-(radial / radius) ** 8)
+    return ops.project(ops.curl_hat(ops.forward(window * potential)))
+
+
+def random_vector_potential_seed(
+    ops: SpectralOperators, radius: float, random_seed: int
+) -> np.ndarray:
+    rng = np.random.default_rng(random_seed)
+    raw = rng.standard_normal(ops.velocity_shape)
+    raw_hat = ops.forward(raw)
+    physical_cutoff = np.exp(-(ops.wave_number_squared / 4.0) ** 2)
+    smooth = ops.inverse_real(hermitian(ops, raw_hat * physical_cutoff))
+    _, _, _, radial = coordinates(ops)
+    window = np.exp(-(radial / radius) ** 8)
+    return hermitian(ops, ops.curl_hat(ops.forward(window * smooth)))
+
+
+def smooth_cutoff(radial: np.ndarray, inner: float, outer: float) -> np.ndarray:
+    result = np.ones_like(radial)
+    result[radial >= outer] = 0.0
+    transition = (radial > inner) & (radial < outer)
+    s = (radial[transition] - inner) / (outer - inner)
+    left = np.exp(-1.0 / s)
+    right = np.exp(-1.0 / (1.0 - s))
+    result[transition] = right / (left + right)
+    return result
+
+
+def localized_quotient(
+    ops: SpectralOperators,
+    velocity_hat: np.ndarray,
+    inner: float,
+    outer: float,
+) -> dict[str, float]:
+    omega_hat = ops.curl_hat(velocity_hat)
+    potential_hat = omega_hat / ops._safe_wave_number_squared
+    potential_hat[:, 0, 0, 0] = 0.0
+    potential = ops.inverse_real(potential_hat)
+    _, _, _, radial = coordinates(ops)
+    cutoff = smooth_cutoff(radial, inner, outer)
+    compact_hat = ops.curl_hat(ops.forward(cutoff * potential))
+    compact_hat = ops.project(compact_hat)
+    values = invariants(ops, compact_hat)
+    values["cutoff_inner"] = inner
+    values["cutoff_outer"] = outer
+    return values
+
+
+def run(namespace: argparse.Namespace) -> dict[str, object]:
+    side = float(namespace.side_multiple * 2.0 * math.pi)
+    mode_scale = namespace.side_multiple
+    ops = operators(namespace.grid, side, namespace.grid // 3 - 1)
+    if namespace.seed_kind == "b3":
+        carrier = b3_seed(ops, namespace.b3_parameters, mode_scale)
+        seed = window_vector_potential_seed(ops, carrier, namespace.seed_radius)
+    else:
+        seed = random_vector_potential_seed(
+            ops, namespace.seed_radius, namespace.random_seed
+        )
+    started = time.perf_counter()
+    if namespace.compact:
+        optimized, optimization = optimize_compact(
+            ops,
+            seed,
+            side * namespace.cutoff_inner_fraction,
+            side * namespace.cutoff_outer_fraction,
+            namespace.iterations,
+        )
+    else:
+        optimized, optimization = optimize(
+            ops, seed, namespace.target_d, namespace.iterations
+        )
+    cutoffs = [
+        localized_quotient(ops, optimized, inner, outer)
+        for inner, outer in (
+            (side * 0.25, side * 0.40),
+            (side * 0.30, side * 0.45),
+            (side * 0.35, side * 0.48),
+        )
+    ]
+    return {
+        "driver_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "grid": namespace.grid,
+        "side": side,
+        "side_multiple_2pi": namespace.side_multiple,
+        "strict_mask_semantics": "abs(k_i)<N/3 componentwise",
+        "target_d": namespace.target_d,
+        "seed_radius": namespace.seed_radius,
+        "seed_kind": namespace.seed_kind,
+        "random_seed": namespace.random_seed,
+        "compact_optimization": namespace.compact,
+        "optimization": optimization,
+        "localized_cutoffs": cutoffs,
+        "wall_seconds": time.perf_counter() - started,
+        "truth_boundary": "floating deterministic candidates only; localized rows are numerical Euclidean lower-bound candidates, not rigorous enclosures or upper bounds",
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--grid", type=int, required=True)
+    parser.add_argument("--side-multiple", type=int, required=True)
+    parser.add_argument("--seed-radius", type=float, required=True)
+    parser.add_argument("--seed-kind", choices=("b3", "random"), default="b3")
+    parser.add_argument("--random-seed", type=int, default=165)
+    parser.add_argument("--target-d", type=float, default=1.0)
+    parser.add_argument("--iterations", type=int, default=80)
+    parser.add_argument("--compact", action="store_true")
+    parser.add_argument("--cutoff-inner-fraction", type=float, default=0.25)
+    parser.add_argument("--cutoff-outer-fraction", type=float, default=0.40)
+    parser.add_argument("--b3-parameters", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    namespace = parser.parse_args()
+    payload = run(namespace)
+    namespace.output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    print(json.dumps({"output": str(namespace.output), "final": payload["optimization"]["final"], "localized": payload["localized_cutoffs"], "wall_seconds": payload["wall_seconds"]}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1 @@
+"""Minimal discovery stub for a frozen script whose optimizer is unused."""

@@ -1,0 +1,145 @@
+from __future__ import annotations
+
+import json
+import math
+from fractions import Fraction
+
+from ns_persistence.certification.local_persistence import (
+    _lattice_sum_upper,
+    _machin_pi_bounds,
+)
+
+
+DELTA = 8.708719587109944e-13
+E = 1.1947897158271594
+S = 0.042836126623195483
+D = 3.332932259456328
+X_SQUARED_DISTANCE_RHO12 = 3.628397654995411e-18
+X_SQUARED_OUTSIDE_RHO14 = 8.994547971585504e-22
+RECOMPUTED_X_SQUARED_OUTSIDE_RHO10 = 1.8580666546338423e-14
+TAIL_COERCIVITY = 1.0651251324742954
+HYPOTHETICAL_LOW_COERCIVITY = 0.1
+HYPOTHETICAL_BETA_UPPER = 0.2
+CUBIC_RATIONAL = 143.0 / 500.0
+
+
+def hessian_lipschitz(radius: float, cubic: float) -> dict[str, float]:
+    x_zero = math.sqrt(D)
+    e_zero = math.sqrt(2.0 * E)
+    x_upper = x_zero + radius
+    e_upper = e_zero + radius
+    e_lower = 0.5 * (e_zero - radius) ** 2
+    d_lower = (x_zero - radius) ** 2
+    s_lower = S - cubic * (x_upper**3 - x_zero**3)
+    if min(e_lower, d_lower, s_lower) <= 0.0:
+        return {"K": math.inf, "e_lower": e_lower, "d_lower": d_lower, "s_lower": s_lower}
+    s_first = 3.0 * cubic * x_upper**2
+    s_second = 6.0 * cubic * x_upper
+    s_third = 6.0 * cubic
+    k_s = 4.0 * (
+        s_third / s_lower
+        + 3.0 * s_second * s_first / s_lower**2
+        + 2.0 * s_first**3 / s_lower**3
+    )
+    k_e = 3.0 * (3.0 * e_upper / e_lower**2 + 2.0 * e_upper**3 / e_lower**3)
+    k_d = 3.0 * (12.0 * x_upper / d_lower**2 + 16.0 * x_upper**3 / d_lower**3)
+    return {
+        "K": k_s + k_e + k_d,
+        "K_S": k_s,
+        "K_e": k_e,
+        "K_D": k_d,
+        "e_lower": e_lower,
+        "d_lower": d_lower,
+        "s_lower": s_lower,
+    }
+
+
+def increasing_root(lower: float, upper: float) -> float:
+    def function(radius: float) -> float:
+        x_zero = math.sqrt(D)
+        return CUBIC_RATIONAL * ((x_zero + radius) ** 3 - x_zero**3) - S
+
+    assert function(lower) < 0.0
+    while function(upper) <= 0.0:
+        upper *= 2.0
+    for _ in range(100):
+        middle = 0.5 * (lower + upper)
+        if function(middle) < 0.0:
+            lower = middle
+        else:
+            upper = middle
+    return 0.5 * (lower + upper)
+
+
+def main() -> None:
+    pi = _machin_pi_bounds()
+    lattice = _lattice_sum_upper(4, 4)
+    embedding_squared = lattice / (2 * pi.lower) ** 3
+    global_lipschitz = hessian_lipschitz(0.0, CUBIC_RATIONAL)["K"]
+    stated_distance = math.sqrt(X_SQUARED_DISTANCE_RHO12)
+    transfer = global_lipschitz * stated_distance
+    low = HYPOTHETICAL_LOW_COERCIVITY
+    tail = TAIL_COERCIVITY
+    beta = HYPOTHETICAL_BETA_UPPER
+    two_by_two = 0.5 * (
+        low + tail - math.sqrt((low - tail) ** 2 + 4.0 * beta**2)
+    )
+    transferred = two_by_two - transfer
+    inverse_bound = 1.0 / transferred
+    y = DELTA * inverse_bound
+    z2 = global_lipschitz * inverse_bound
+    discriminant = 1.0 - 2.0 * y * z2
+    lower_radius = 2.0 * y / (1.0 + math.sqrt(discriminant))
+    payload: dict[str, object] = {
+        "inputs": {"delta": DELTA, "e": E, "s": S, "d": D},
+        "embedding": {
+            "sum_upper_fraction": str(lattice),
+            "pi_lower_fraction": str(pi.lower),
+            "embedding_squared_upper_fraction": str(embedding_squared),
+            "embedding_upper_float": math.sqrt(float(embedding_squared)),
+            "rational_cubic": "143/500",
+        },
+        "zero_radius_constants": hessian_lipschitz(0.0, CUBIC_RATIONAL),
+        "denominator_radius_floor": increasing_root(0.0, 0.1),
+        "truncation": {
+            "x_squared_distance": X_SQUARED_DISTANCE_RHO12,
+            "x_distance": stated_distance,
+            "rho14_x_squared_outside": X_SQUARED_OUTSIDE_RHO14,
+            "hessian_transfer": transfer,
+        },
+        "rho10_norm_correction": {
+            "x_squared_outside": RECOMPUTED_X_SQUARED_OUTSIDE_RHO10,
+            "x_distance": math.sqrt(RECOMPUTED_X_SQUARED_OUTSIDE_RHO10),
+            "hessian_transfer": (
+                global_lipschitz * math.sqrt(RECOMPUTED_X_SQUARED_OUTSIDE_RHO10)
+            ),
+        },
+        "hypothetical": {
+            "low_coercivity": low,
+            "beta_upper": beta,
+            "tail_coercivity": tail,
+            "two_by_two_coercivity": two_by_two,
+            "transferred_coercivity": transferred,
+            "low_schur_before_transfer": low - beta**2 / tail,
+            "low_schur_after_transfer": (
+                low - transfer - beta**2 / (tail - transfer)
+            ),
+            "beta_ceiling_for_positive_transferred_coercivity": math.sqrt(
+                (low - transfer) * (tail - transfer)
+            ),
+            "inverse_bound": inverse_bound,
+            "Y": y,
+            "Z2": z2,
+            "corrected_half_factor_discriminant": discriminant,
+            "lower_radius": lower_radius,
+            "contraction_ceiling": 1.0 / z2,
+        },
+        "truth_boundary": (
+            "floating arithmetic with hypothetical directed low and cross inputs; no certificate"
+        ),
+    }
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

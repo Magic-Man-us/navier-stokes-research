@@ -1,0 +1,51 @@
+{
+  "schema_version": "b195-periodic-centered-transfer-no-go-summary-v1",
+  "scope": "periodic_b182_gaussian_static_centered_transfer_family_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/periodic_centered_transfer_no_go.py",
+      "sha256": "00e574feee52fdcda107494aad3a234e7b9b8aab13952e4a4dc733221330c7b2"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b195-periodic-centered-transfer-no-go.md",
+      "sha256": "77989defba23fc8a02a1ee93ee879253f95e59a6d077123e3bdc4c868c653b04"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b195-periodic-centered-transfer-no-go.md",
+      "sha256": "9835be9ea1f6f5a5bd6a927f64ab73d4316a2e903fd592a2200cc317eb9a1143"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b195-periodic-centered-transfer-no-go/README.md",
+      "sha256": "d83bc6035ba103e19a6b5c9c9f05dfcb1bd9c530da6a47dd11d254544c6cc70f"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b195-periodic-centered-transfer-no-go/b195-certificate.json",
+      "sha256": "2805729024060498fb6caab60067bee6d13fce85ec2ed93a006c5e842ff2fab7"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b195_periodic_centered_transfer_no_go.py",
+      "sha256": "96de1e493b0fa8980f8e70b1e35c67f8ba5e9e90f42b5f38968f5279780dbeeb"
+    }
+  ],
+  "mathematical_sha256": "d454545ad3411067b57b8efaef1d792eda4e143f02cab89ad3bbe64dc60750b8",
+  "conclusion": "R_flux/nu>25871698395126722996/1631989514019511665>15>2_and_no_fixed_finite_C1_absorbs_the_2_minus_epsilon_pointwise_gap",
+  "next_gate": "seek_a_trajectory_only_or_time_integrated_signed_transfer_estimate",
+  "truth_boundary": {
+    "exact_periodic_q3_and_t_image_tails_certified": true,
+    "exact_periodic_static_centered_flux_family_certified": true,
+    "exact_periodic_pointwise_absorption_no_go_certified": true,
+    "only_the_b182_periodized_gaussian_positive_ray_family_addressed": true,
+    "nse_trajectory_or_history_estimate_refuted": false,
+    "reachability_or_first_contact_certified": false,
+    "all_data_continuation_certified": false,
+    "blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_PERIODIC_CENTERED_TRANSFER_STATIC_FAMILY_NO_GO_ONLY"
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "alias_safety": {
+    "N32_refinement": "B4-by-B8 reaches B12 below the N32 Nyquist range",
+    "complete_gradient": "B4-by-B8 reaches B12; N26 represents -13..12 and strictly retains B8",
+    "optimization": "B4-by-B4 reaches B8; N26 represents -13..12 and strictly retains B8"
+  },
+  "complete_b8": [
+    {
+      "gradient_wall_seconds": 76.39292919402942,
+      "grid_size": 26,
+      "horizontal_complete_residual": 0.008275848435533521,
+      "horizontal_native_b4_residual": 1.217575537412479e-06,
+      "horizontal_outer_b5_b8_residual": 0.008275848345966258,
+      "log_theta": -15.63377881003268,
+      "raw_complete_dual_residual": 0.008275848435533521,
+      "real_directions": 9824,
+      "representative_directions": 2456,
+      "shell_residuals": [
+        {
+          "bandwidth": 1,
+          "horizontal_residual": 7.251634702671957e-07,
+          "raw_dual_residual": 7.251634704597743e-07,
+          "real_coordinates": 52,
+          "representative_modes": 13
+        },
+        {
+          "bandwidth": 2,
+          "horizontal_residual": 7.852073609804208e-07,
+          "raw_dual_residual": 7.852073608072735e-07,
+          "real_coordinates": 196,
+          "representative_modes": 49
+        },
+        {
+          "bandwidth": 3,
+          "horizontal_residual": 1.4580040147614903e-07,
+          "raw_dual_residual": 1.4580040145105896e-07,
+          "real_coordinates": 436,
+          "representative_modes": 109
+        },
+        {
+          "bandwidth": 4,
+          "horizontal_residual": 5.646412789434385e-07,
+          "raw_dual_residual": 5.646412789433744e-07,
+          "real_coordinates": 772,
+          "representative_modes": 193
+        },
+        {
+          "bandwidth": 5,
+          "horizontal_residual": 0.008250323408142994,
+          "raw_dual_residual": 0.008250323408142994,
+          "real_coordinates": 1204,
+          "representative_modes": 301
+        },
+        {
+          "bandwidth": 6,
+          "horizontal_residual": 0.0006480825634831148,
+          "raw_dual_residual": 0.0006480825634831148,
+          "real_coordinates": 1732,
+          "representative_modes": 433
+        },
+        {
+          "bandwidth": 7,
+          "horizontal_residual": 4.257081505111283e-05,
+          "raw_dual_residual": 4.257081505111283e-05,
+          "real_coordinates": 2356,
+          "representative_modes": 589
+        },
+        {
+          "bandwidth": 8,
+          "horizontal_residual": 2.4946132523097104e-06,
+          "raw_dual_residual": 2.4946132523097104e-06,
+          "real_coordinates": 3076,
+          "representative_modes": 769
+        }
+      ],
+      "theta": 1.6230658178686665e-07,
+      "ward_defects": {
+        "amplitude": -2.615387284066688e-15,
+        "maximum_absolute": 2.615387284066688e-15,
+        "translations": [
+          1.0430445901155118e-15,
+          4.830719292488615e-16,
+          5.735078635519698e-16
+        ]
+      },
+      "weighted_maximum_coordinate": {
+        "absolute_value": 0.0010568584319892121,
+        "bandwidth": 5,
+        "component": 1,
+        "coordinate": 2465,
+        "mode": [
+          2,
+          2,
+          5
+        ],
+        "signed_value": -0.0010568584319892121
+      }
+    },
+    {
+      "gradient_wall_seconds": 139.52332024322823,
+      "grid_size": 32,
+      "horizontal_complete_residual": 0.008275848435533356,
+      "horizontal_native_b4_residual": 1.2175755399387828e-06,
+      "horizontal_outer_b5_b8_residual": 0.008275848345966091,
+      "log_theta": -15.633778810032686,
+      "raw_complete_dual_residual": 0.008275848435533356,
+      "real_directions": 9824,
+      "representative_directions": 2456,
+      "shell_residuals": [
+        {
+          "bandwidth": 1,
+          "horizontal_residual": 7.251634734158047e-07,
+          "raw_dual_residual": 7.251634731951418e-07,
+          "real_coordinates": 52,
+          "representative_modes": 13
+        },
+        {
+          "bandwidth": 2,
+          "horizontal_residual": 7.852073619698098e-07,
+          "raw_dual_residual": 7.852073621682078e-07,
+          "real_coordinates": 196,
+          "representative_modes": 49
+        },
+        {
+          "bandwidth": 3,
+          "horizontal_residual": 1.458004014755938e-07,
+          "raw_dual_residual": 1.4580040150434284e-07,
+          "real_coordinates": 436,
+          "representative_modes": 109
+        },
+        {
+          "bandwidth": 4,
+          "horizontal_residual": 5.646412789716243e-07,
+          "raw_dual_residual": 5.646412789716978e-07,
+          "real_coordinates": 772,
+          "representative_modes": 193
+        },
+        {
+          "bandwidth": 5,
+          "horizontal_residual": 0.008250323408142825,
+          "raw_dual_residual": 0.008250323408142825,
+          "real_coordinates": 1204,
+          "representative_modes": 301
+        },
+        {
+          "bandwidth": 6,
+          "horizontal_residual": 0.0006480825634831755,
+          "raw_dual_residual": 0.0006480825634831755,
+          "real_coordinates": 1732,
+          "representative_modes": 433
+        },
+        {
+          "bandwidth": 7,
+          "horizontal_residual": 4.257081505049006e-05,
+          "raw_dual_residual": 4.257081505049006e-05,
+          "real_coordinates": 2356,
+          "representative_modes": 589
+        },
+        {
+          "bandwidth": 8,
+          "horizontal_residual": 2.494613252401533e-06,
+          "raw_dual_residual": 2.494613252401533e-06,
+          "real_coordinates": 3076,
+          "representative_modes": 769
+        }
+      ],
+      "theta": 1.623065817868658e-07,
+      "ward_defects": {
+        "amplitude": 2.996798808677011e-15,
+        "maximum_absolute": 2.996798808677011e-15,
+        "translations": [
+          -4.810394339872554e-16,
+          -1.2012626154869714e-15,
+          1.2389626358360516e-16
+        ]
+      },
+      "weighted_maximum_coordinate": {
+        "absolute_value": 0.0010568584319893106,
+        "bandwidth": 5,
+        "component": 1,
+        "coordinate": 2465,
+        "mode": [
+          2,
+          2,
+          5
+        ],
+        "signed_value": -0.0010568584319893106
+      }
+    }
+  ],
+  "coordinate_census": {
+    "active_b4_real_coordinates": 1456,
+    "active_b4_representatives": 364,
+    "complete_b8_real_coordinates": 9824,
+    "complete_b8_representatives": 2456
+  },
+  "driver_sha256": "d60aa3c9a0631ad52e382ab15872e123fbe5d968e51add34861955500f7c4279",
+  "dynamic_eta_log_4_over_3": {
+    "all_samples_finite": true,
+    "b_one_crossed_in_samples": false,
+    "eta": 0.28768207245178085,
+    "final_time": 0.001,
+    "grid_size": 26,
+    "initial_b": 1.623065817868662e-07,
+    "initial_m": 32718.27448606491,
+    "maximum_b": 1.623065817868662e-07,
+    "maximum_b_time": 0.0,
+    "maximum_m": 32718.27448606491,
+    "minimum_m": -101683233.87511691,
+    "minimum_production": 11956.784668210792,
+    "relative_dynamic_lift": 0.0,
+    "step_size": 1.25e-05
+  },
+  "optimization": {
+    "attempted_iterations": 32,
+    "final_horizontal_residual": 1.217575537412479e-06,
+    "final_log_theta": -15.63377881003268,
+    "final_new_b4_shell_energy_fraction": 1.3106187240891683e-07,
+    "final_theta": 1.6230658178686665e-07,
+    "gradient_benchmark_seconds": 11.79271191591397,
+    "grid_size": 26,
+    "initial_horizontal_residual": 0.07815228492475901,
+    "initial_log_theta": -15.633866159978483,
+    "initial_new_b4_shell_energy_fraction": 0.0,
+    "initial_theta": 1.622924049349268e-07,
+    "maximum_accepted_step": 0.0625,
+    "maximum_gradient_seconds": 11.79271191591397,
+    "mean_gradient_seconds": 11.4331970406638,
+    "method": "deterministic kinetic-energy-normalized enstrophy-dual translation-horizontal analytic-gradient Armijo ascent",
+    "minimum_accepted_step": 0.015625,
+    "optimization_wall_seconds": 367.4181717960164,
+    "projected_seconds_for_requested_cap": 495.2939004683867,
+    "real_coordinates": 1456,
+    "representative_modes": 364,
+    "substantive_iterations": 31,
+    "termination": "floating_armijo_plateau"
+  },
+  "proof_boundary": "floating finite-block preflight only; complete residual stops at B8 and supplies no Hessian invertibility or infinite-tail enclosure",
+  "source_b3_parameters": {
+    "path": "/tmp/b163_b3_parameters.json",
+    "sha256": "a11059c74a5c8e9fd5bb2258dba6167a8462ecae35146c436d5a845af79dc796"
+  },
+  "total_wall_seconds": 584.5019982391968,
+  "winner_b4_parameters": {
+    "path": "/tmp/b164_b4_parameters.json",
+    "sha256": "57e08396ed052402ad2fd2141e90dfe249217136eaa51bd74080ac533a0f0f7b"
+  }
+}

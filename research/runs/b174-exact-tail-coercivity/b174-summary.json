@@ -1,0 +1,40 @@
+{
+  "schema_version": "b174-exact-tail-coercivity-summary-v1",
+  "scope": "analytic_pure_tail_coercivity_at_v12_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_tail_coercivity.py",
+      "sha256": "a6baa3abb509fc0850180b0a6b61c4558e4f14e14c67d021f74dc13971eb7a50"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b174-exact-tail-coercivity.md",
+      "sha256": "347c54366c73466e994ba7c51093001dffd11cd66968874c540825edc1172f92"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b174-exact-tail-coercivity/b174-exact-tail-coercivity.json",
+      "sha256": "d6e4fa060bb8d0657f7e09cf665e3f5fcf09513fca590fd7b43657e3366ca405"
+    }
+  ],
+  "mathematical_sha256": "6375186a1ed8ef4a4921b8c2de8c0abb214db387d77f26d3fb2d4e68bf62c95f",
+  "exact_combined_e_coefficient_lower": "-280956994951415/1445836900547",
+  "exact_combined_tail_contribution": "-280956994951415/208200513678768",
+  "exact_lower_bound": "5792443723355714785/12850343904767239728",
+  "exact_target": "11/25",
+  "exact_margin": "3457310131453232617/321258597619180993200",
+  "truth_boundary": {
+    "analytic_pure_tail_coercivity_at_v12_certified": true,
+    "exact_restricted_residual_certified": false,
+    "low_block_coercivity_certified": false,
+    "low_collar_cross_bound_certified": false,
+    "stationary_root_certified": false,
+    "local_maximality_certified": false,
+    "ward_multiplier_elimination_certified": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "b172_dependency_used": false,
+    "verdict": "EXACT_V12_PURE_TAIL_COERCIVITY_ONLY"
+  }
+}

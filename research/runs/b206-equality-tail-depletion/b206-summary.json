@@ -1,0 +1,37 @@
+{
+  "schema_version": "b206-equality-tail-depletion-summary-v1",
+  "verdict": "EXACT_EQUALITY_TAIL_DEPLETION_WITH_OPEN_RECURRENCE_ONLY",
+  "mathematical_sha256": "e67b01c89f832717e3145b47615a3f648594e1f073137609648f3b89da2a671e",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/equality_tail_depletion.py",
+      "sha256": "75e04c5d0c08345c4810b0500b945d606fcfa3bc0bd4c0d3e8d405a1c0989c01"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b206-equality-tail-depletion.md",
+      "sha256": "2bc0acbd69f8625be64360ba34bab97c056fb961ffbd1ae702753f4a2e333bca"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b206-equality-tail-depletion.md",
+      "sha256": "1b9deb30ce034a3d8e51fd9cab3792151a1a27386961479dee56d44b951987ba"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b206-equality-tail-depletion/README.md",
+      "sha256": "a8ce5d7ed58a1275835ccc613385d799eab5c1d098391919ab1f9afa1a7cd309"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b206-equality-tail-depletion/b206-certificate.json",
+      "sha256": "a067ae37e9d0d706d296f713de45fd1ffcc44b786ebd24948c59c7bba61b5862"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b206_equality_tail_depletion.py",
+      "sha256": "1482edad0d49eac93eac96f711e65f4d02a81df4f8ecba4ee1c986775aa408d8"
+    }
+  ]
+}

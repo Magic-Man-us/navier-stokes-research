@@ -1,0 +1,29 @@
+{
+  "schema_version": "b167-rho12-cross-tail-v1",
+  "scope": "floating_power_and_ritz_no_certificate",
+  "container_radius": 24,
+  "container_representatives": 28873,
+  "container_coordinates": 115492,
+  "low_coordinates": 14244,
+  "tail_coordinates": 101248,
+  "cross_power": {
+    "iterations": 40,
+    "estimate": 0.05273416337017357,
+    "classification": "lower_estimate_only",
+    "upper_bound_proved": false
+  },
+  "tail_ritz": {
+    "steps": 60,
+    "minimum": -1.920947327155442,
+    "maximum": -1.7553301893129052,
+    "classification": "sampled_not_spectral_bounds"
+  },
+  "analytic_tail": {
+    "cutoff": 12,
+    "q": 0.4180209709725818,
+    "coercivity": 1.0651251324742954,
+    "formula": "6/D-(6*q)/D+3/(E*K^2)",
+    "interval_directed": false
+  },
+  "wall_seconds": 63.53349733678624
+}

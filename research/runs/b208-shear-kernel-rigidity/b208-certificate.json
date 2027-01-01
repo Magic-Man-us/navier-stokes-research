@@ -1,0 +1,112 @@
+{
+  "schema_version": "b208-shear-kernel-rigidity-v2",
+  "verdict": "EXACT_SHEAR_KERNEL_QUADRATIC_AND_CUBIC_TAYLOR_OBSTRUCTION_ONLY",
+  "runtime_target": {
+    "path": "src/ns_persistence/certification/shear_kernel_rigidity.py",
+    "canonical_sha256": "794c947f69f23fad22287f110dbdd880772fdf4db049d128722cb5d83d30c9b6",
+    "normalization": "certificate_artifact_digest_literal_replaced_by_64_ascii_zeroes_before_sha256"
+  },
+  "mathematics": {
+    "setting": {
+      "equation": "F(v,beta)=N(v)-beta*(L-lambda(v))*v_N(v)=-P((v_dot_grad)v)_L=-Delta_lambda(v)=inner(v,Lv)/inner(v,v)",
+      "base_shear": "v0=(cos(z)+cos(2z))*e1",
+      "horizontal_projection": "Pi0_is_full_average_over_x_and_y_equivalently_horizontal_wavevector_(0,0)_not_the_mean_zero_Leray_projection",
+      "domain": "real_smooth_mean_zero_divergence_free_fields_on_the_2pi_cubic_torus"
+    },
+    "exact_base": {
+      "active_vertical_wavenumbers": [
+        1,
+        2
+      ],
+      "equal_cosine_coefficients": true,
+      "lambda0": {
+        "numerator": 5,
+        "denominator": 2
+      },
+      "g0_cos_z_coefficient": {
+        "numerator": -3,
+        "denominator": 2
+      },
+      "g0_cos_2z_coefficient": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "simple_zero_cosine": {
+        "numerator": 1,
+        "denominator": 2
+      },
+      "simple_zero_f_second": {
+        "numerator": 3,
+        "denominator": 2
+      },
+      "double_zero_order": 2,
+      "double_zero_leading_coefficient": {
+        "numerator": -3,
+        "denominator": 2
+      }
+    },
+    "kernel": {
+      "nonzero_streamwise_pressure_equations": "i*xi*f*h1+f_prime*w=i*xi*p_i*xi*f*h2=i*eta*p_p_prime=i*xi*f*w",
+      "rayleigh_equation": "f*(w_second-kappa_squared*w)-f_second*w=0",
+      "factorization": "w=f*y_implies_(f_squared*y_prime)_prime-kappa_squared*f_squared*y=0",
+      "simple_zero_rule": "at_cos_z=1/2_f_second=3/2_so_w=0",
+      "double_zero_rule": "at_z=pi_the_regular_Frobenius_exponent_is_2_and_smooth_w_is_divisible_by_f",
+      "energy_identity": "integral_f_squared*(abs(y_prime)^2+kappa_squared*abs(y)^2)=0_for_kappa_squared>0",
+      "nonzero_streamwise_kernel": "ker_DN_on_every_xi_nonzero_block_is_zero",
+      "zero_streamwise_kernel": "ker_DN_on_xi_zero_is_h=(H(y,z),G(z),0)",
+      "eta_nonzero_leray_rule": "for_xi_zero_eta_nonzero_f_prime*h3*e1_is_divergence_free_and_P_is_identity",
+      "eta_nonzero_rule": "eta_nonzero_implies_h2=0_and_h1_is_arbitrary",
+      "zero_block_vertical_rule": "for_(xi,eta)=(0,0)_incompressibility_and_mean_zero_give_h3=0",
+      "eta_zero_rule": "eta_zero_allows_h1(z)_and_transverse_h2(z)=G(z)"
+    },
+    "taylor": {
+      "first_derivative": "DN(v0)h-beta_prime(0)*g0=0",
+      "first_projection": "Pi0_DN(v0)q=0_for_every_divergence_free_q",
+      "first_result": "beta_prime(0)=0_because_g0_is_nonzero",
+      "second_derivative": "DN(v0)v_second(0)+2*N(h)-beta_second(0)*g0=0",
+      "second_projection": "2*Pi0_N(h)=beta_second(0)*g0",
+      "quadratic_result": "Pi0_N(h)=0_and_beta_second(0)=0",
+      "expansion_convention": "v=v0+epsilon*h+epsilon_squared*k+epsilon_cubed*ell+o(epsilon_cubed)_beta=c*epsilon_cubed+o(epsilon_cubed)_after_the_first_two_coefficients_vanish"
+    },
+    "cubic": {
+      "kernel_nonlinearity": "N(H,G,0)=-G*partial_y(H)*e1",
+      "quadratic_range_equation": "DN(v0)k+N(h)=0",
+      "no_nonzero_streamwise_component_of_k": "horizontal_block_preservation_and_trivial_xi_nonzero_kernel_make_k_x_independent",
+      "vertical_range_identity": "f_prime*k3=-G*partial_y(H)",
+      "cubic_equation": "DN(v0)ell+B(h,k)=c*g0",
+      "cubic_projection": "Pi0_B(h,k)=c*g0",
+      "cubic_horizontal_average": "Pi0_B(h,k)=-partial_z(average_y(H*k3))*e1",
+      "cancellation_without_division": "f_prime*average_y(H*k3)=-G*average_y(H*partial_y(H))=0_then_continuity",
+      "cubic_result": "Pi0_B(h,k)=0_and_beta_third(0)=0_for_C3_branches"
+    },
+    "quartic": {
+      "expansion": "beta=d*epsilon_fourth+o(epsilon_fourth)_is_the_first_unexcluded_order",
+      "full_gate": "DN(v0)m+N(k)+B(h,ell)=d*g0",
+      "projected_gate": "Pi0_(N(k)+B(h,ell))=d*g0",
+      "necessary_not_sufficient": true
+    },
+    "witness": {
+      "h": "h=(sin(y),f_prime(z),0)",
+      "k_vertical_component": "k3=-cos(y)",
+      "kernel_check": "DN(v0)h=0",
+      "quadratic_nonlinearity": "N(h)=-f_prime(z)*cos(y)*e1",
+      "range_check": "DN(v0)k=f_prime(z)*cos(y)*e1=-N(h)",
+      "product_average": "average_y(sin(y)*(-cos(y)))=0",
+      "cubic_projection": "Pi0_B(h,k)=0",
+      "exact_fourier_average_zero": true
+    },
+    "truth": {
+      "exact_specific_shear_kernel_certified": true,
+      "beta_first_and_second_derivatives_zero_for_c2_branches_certified": true,
+      "beta_third_derivative_zero_for_c3_branches_certified": true,
+      "quartic_necessary_gate_certified": true,
+      "nonzero_branch_excluded": false,
+      "all_orders_obstruction_certified": false,
+      "continuation_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "b1860a38e0192dc91d55c051b602296b93d9b1ce21f65e32333f6b01da1bc998"
+}

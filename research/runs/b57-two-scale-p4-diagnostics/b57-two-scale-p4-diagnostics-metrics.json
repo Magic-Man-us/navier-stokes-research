@@ -1,0 +1,13 @@
+{
+  "elapsed_seconds": "470.880510953255",
+  "peak_reported_rss_bytes": 4156813312,
+  "peak_tree_rss_bytes": 109903347712,
+  "peak_tree_pss_bytes": 18193119232,
+  "memory_sample_interval_seconds": "0.5",
+  "memory_sample_count": 836,
+  "launch_memory_total_bytes": 132472983552,
+  "launch_memory_available_bytes": 119504187392,
+  "worker_count": 32,
+  "python_version": "3.14.3",
+  "platform_name": "Linux-7.0.0-28-generic-x86_64-with-glibc2.39"
+}

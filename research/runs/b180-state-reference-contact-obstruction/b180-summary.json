@@ -1,0 +1,47 @@
+{
+  "schema_version": "b180-state-reference-contact-obstruction-summary-v1",
+  "scope": "exact_state_reference_contact_obstruction_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_shape_contact_obstruction.py",
+      "sha256": "71199ce6c9dc37541db484fdbc781f769d55f27a6b28a96090061cffedba0787"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b180-state-reference-contact-obstruction.md",
+      "sha256": "e61f683a5503bffd146a805ca01e2dc5465c4968b14b7a5c30a736a6a7066b26"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b180-state-reference-contact-obstruction/README.md",
+      "sha256": "7fa4812a1dd2176cf1c25ebf1800ec4e9090542e2605713e05e2710cfe0de964"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b180-state-reference-contact-obstruction/b180-state-reference-contact-obstruction.json",
+      "sha256": "d45fcb67441ee91ee50f9e9970ff80a44e475dc79469129ef699517914942d4d"
+    }
+  ],
+  "mathematical_sha256": "f6f625856a8483f27bf15d69d0e9a07a5205eb77b3f706a05e44962757c4a1be",
+  "theta_upper": "Theta(w)<1/51200<1",
+  "contact_sign": "F_prime(0)>0_and_G(u_star)<0",
+  "canonical_boundary": "E_ref<E_star_so_no_realized_canonical_first_contact_is_certified",
+  "truth_boundary": {
+    "exact_theta_root_bound_certified": true,
+    "exact_ray_optimum_certified": true,
+    "unique_implicit_positive_z_certified": true,
+    "numerical_z_used": false,
+    "exact_state_reference_contact_certified": true,
+    "exact_adverse_contact_sign_certified": true,
+    "all_state_all_reference_instantaneous_inequality_refuted": true,
+    "realized_canonical_first_contact_certified": false,
+    "history_reachability_restricted_condition_refuted": false,
+    "e_second_convolution_used": false,
+    "blowup_certified": false,
+    "global_continuation_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_STATE_REFERENCE_CONTACT_OBSTRUCTION_ONLY"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema_version": "b183-b182-semigroup-range-frontier-summary-v1",
+  "scope": "b182_semigroup_range_frontier_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/b182_semigroup_range_frontier.py",
+      "sha256": "7c71e771745be9f513f4aede380890d13e73cf30f00a664d94d56f2740bb1e26"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b183-b182-semigroup-range-frontier.md",
+      "sha256": "32c524045c4fadbe15ea05c1c3bb6b4b0d12829653d32955ee2fc8f6104ac801"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b183-b182-semigroup-range-frontier.md",
+      "sha256": "58a597c228fcd40d60dacae3923dc4719c2207f64ba33078aa00e65f1830434e"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b183-b182-semigroup-range-frontier/README.md",
+      "sha256": "f7096beb8de6d19f19e6d4fbae892403c58a5a9a63fff1ee12d9a9b59bd8128d"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b183-b182-semigroup-range-frontier/b183-b182-semigroup-range-frontier.json",
+      "sha256": "a90386db73e3b3795a8564167f2bd8f8ee16240db253ab8ed3bb24c83367e32d"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b183_b182_semigroup_range_frontier.py",
+      "sha256": "5ed89ff6c89e23f2f066db7820f993bfc9d2d61ad73c563fb5abdb4aceaf6d25"
+    }
+  ],
+  "mathematical_sha256": "f4d1f76e620042bef4e048e1b2bdd749ac183bdf48eb7db981c6a2f7d1737aa8",
+  "linear_radius": "sigma<1/4_if_and_only_if_for_linear_inverse_heat_L2_range",
+  "reachability_gap": "E_ref/E_star<2^(-32)_but_no_nonlinear_range_theorem",
+  "next_gate": "exact_2D3C_all_amplitude_Xi_H_screen_then_genuinely_3D_action_search",
+  "truth_boundary": {
+    "exact_coefficient_normalized_backward_reduction_certified": true,
+    "exact_linear_inverse_heat_radius_certified": true,
+    "exact_required_enstrophy_drop_certified": true,
+    "exact_negative_sector_actual_contact_certified": true,
+    "exact_two_d_three_c_amplitude_screen_certified": true,
+    "exact_b46_all_amplitude_slab_no_go_certified": true,
+    "nonlinear_backward_solution_certified": false,
+    "b182_forward_preimage_certified": false,
+    "b182_forward_preimage_excluded": false,
+    "dangerous_first_contact_certified": false,
+    "dangerous_first_contact_excluded": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B182_LINEAR_BACKWARD_RADIUS_AND_POSITIVE_SECTOR_REACHABILITY_FRONTIER_ONLY"
+  }
+}

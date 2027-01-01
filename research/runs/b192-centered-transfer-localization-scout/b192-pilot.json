@@ -1,0 +1,303 @@
+{
+  "schema_version": "b192-centered-transfer-localization-scout-v1",
+  "config": {
+    "seed": 192000,
+    "grid_sizes": [
+      24,
+      32,
+      48
+    ],
+    "localizations": [
+      1.5,
+      2.0
+    ],
+    "image_radius": 1,
+    "workers": 1,
+    "viscosity": 1.0,
+    "side_length": 6.283185307179586,
+    "absolute_tolerance": 1e-11,
+    "relative_tolerance": 1e-11
+  },
+  "rows": [
+    {
+      "localization": 1.5,
+      "grid_size": 24,
+      "seed": 192000,
+      "image_radius": 1,
+      "ray_optimal_amplitude": 7063.134614091643,
+      "audit": {
+        "hermitian_error": 8.330331311406963e-15,
+        "divergence_error": 3.5934773764802334e-15,
+        "zero_mode_error": 0.0,
+        "strict_mask_error": 0.0
+      },
+      "diagnostics": {
+        "kinetic_energy": 5318871.874739691,
+        "enstrophy": 129220131.08101411,
+        "dissipation": 8675709512.37093,
+        "q3": 354725872823.6853,
+        "stretching": 11567612683.161253,
+        "transfer": 1007508396253.8025,
+        "v": 7.317749793864479,
+        "c": 142.7409390014753,
+        "r_flux": 19.506124563203233,
+        "centered_action": 0.0007494192566225785
+      },
+      "direct_diagnostics": {
+        "kinetic_energy": 5318871.874739691,
+        "enstrophy": 129220131.08101411,
+        "dissipation": 8675709512.37093,
+        "q3": 354725872823.6853,
+        "stretching": 11567612683.161253,
+        "transfer": 1007508396253.8025,
+        "v": 7.317749793864479,
+        "c": 142.7409390014753,
+        "r_flux": 19.506124563203233,
+        "centered_action": 0.0007494192566225785
+      },
+      "independent_recomputation_error": 0.0
+    },
+    {
+      "localization": 1.5,
+      "grid_size": 32,
+      "seed": 192000,
+      "image_radius": 1,
+      "ray_optimal_amplitude": 5060.962175770432,
+      "audit": {
+        "hermitian_error": 3.765174808128794e-15,
+        "divergence_error": 5.32911256354689e-15,
+        "zero_mode_error": 0.0,
+        "strict_mask_error": 0.0
+      },
+      "diagnostics": {
+        "kinetic_energy": 2740177.0750835673,
+        "enstrophy": 67039143.53551084,
+        "dissipation": 4559700693.122578,
+        "q3": 190324036397.32928,
+        "stretching": 6079600924.163435,
+        "transfer": 563766570213.3536,
+        "v": 7.732718316773763,
+        "c": 156.59494067831514,
+        "r_flux": 20.25095629548931,
+        "centered_action": 0.0010633079697689766
+      },
+      "direct_diagnostics": {
+        "kinetic_energy": 2740177.0750835673,
+        "enstrophy": 67039143.53551084,
+        "dissipation": 4559700693.122578,
+        "q3": 190324036397.32928,
+        "stretching": 6079600924.163435,
+        "transfer": 563766570213.3536,
+        "v": 7.732718316773763,
+        "c": 156.59494067831514,
+        "r_flux": 20.25095629548931,
+        "centered_action": 0.0010633079697689766
+      },
+      "independent_recomputation_error": 0.0
+    },
+    {
+      "localization": 1.5,
+      "grid_size": 48,
+      "seed": 192000,
+      "image_radius": 1,
+      "ray_optimal_amplitude": 5067.746784529828,
+      "audit": {
+        "hermitian_error": 1.360628802960241e-14,
+        "divergence_error": 3.553275510106956e-15,
+        "zero_mode_error": 0.0,
+        "strict_mask_error": 0.0
+      },
+      "diagnostics": {
+        "kinetic_energy": 2747529.240380785,
+        "enstrophy": 67219058.92502433,
+        "dissipation": 4571947932.0697,
+        "q3": 190836483570.82938,
+        "stretching": 6095930576.092936,
+        "transfer": 564647926448.2273,
+        "v": 7.732914004959433,
+        "c": 156.31787322235982,
+        "r_flux": 20.214614196162895,
+        "centered_action": 0.00111029733584186
+      },
+      "direct_diagnostics": {
+        "kinetic_energy": 2747529.240380785,
+        "enstrophy": 67219058.92502433,
+        "dissipation": 4571947932.0697,
+        "q3": 190836483570.82938,
+        "stretching": 6095930576.092936,
+        "transfer": 564647926448.2273,
+        "v": 7.732914004959433,
+        "c": 156.31787322235982,
+        "r_flux": 20.214614196162895,
+        "centered_action": 0.00111029733584186
+      },
+      "independent_recomputation_error": 0.0
+    },
+    {
+      "localization": 2.0,
+      "grid_size": 24,
+      "seed": 192000,
+      "image_radius": 1,
+      "ray_optimal_amplitude": 11414.775087054406,
+      "audit": {
+        "hermitian_error": 6.025460841590144e-15,
+        "divergence_error": 7.10890960383107e-15,
+        "zero_mode_error": 0.0,
+        "strict_mask_error": 0.0
+      },
+      "diagnostics": {
+        "kinetic_energy": 6745012.547283474,
+        "enstrophy": 246041785.8502534,
+        "dissipation": 23827654289.11023,
+        "q3": 1362685806642.0125,
+        "stretching": 31770205718.81364,
+        "transfer": 3221974675799.2075,
+        "v": 8.76728876446007,
+        "c": 141.31469377208253,
+        "r_flux": 16.118403028417344,
+        "centered_action": 0.0007318336877137934
+      },
+      "direct_diagnostics": {
+        "kinetic_energy": 6745012.547283474,
+        "enstrophy": 246041785.8502534,
+        "dissipation": 23827654289.11023,
+        "q3": 1362685806642.0125,
+        "stretching": 31770205718.81364,
+        "transfer": 3221974675799.2075,
+        "v": 8.76728876446007,
+        "c": 141.31469377208253,
+        "r_flux": 16.118403028417344,
+        "centered_action": 0.0007318336877137934
+      },
+      "independent_recomputation_error": 0.0
+    },
+    {
+      "localization": 2.0,
+      "grid_size": 32,
+      "seed": 192000,
+      "image_radius": 1,
+      "ray_optimal_amplitude": 6912.6350556943635,
+      "audit": {
+        "hermitian_error": 1.818360945611186e-15,
+        "divergence_error": 3.571897811228757e-15,
+        "zero_mode_error": 0.0,
+        "strict_mask_error": 0.0
+      },
+      "diagnostics": {
+        "kinetic_energy": 2871440.8478154424,
+        "enstrophy": 124492477.84114051,
+        "dissipation": 14958200557.15529,
+        "q3": 1098125798722.8054,
+        "stretching": 19944267409.540447,
+        "transfer": 3153643406557.549,
+        "v": 13.336236927412209,
+        "c": 261.45620162968555,
+        "r_flux": 19.604945761894097,
+        "centered_action": 0.001102218095693529
+      },
+      "direct_diagnostics": {
+        "kinetic_energy": 2871440.8478154424,
+        "enstrophy": 124492477.84114051,
+        "dissipation": 14958200557.15529,
+        "q3": 1098125798722.8054,
+        "stretching": 19944267409.540447,
+        "transfer": 3153643406557.549,
+        "v": 13.336236927412209,
+        "c": 261.45620162968555,
+        "r_flux": 19.604945761894097,
+        "centered_action": 0.001102218095693529
+      },
+      "independent_recomputation_error": 0.0
+    },
+    {
+      "localization": 2.0,
+      "grid_size": 48,
+      "seed": 192000,
+      "image_radius": 1,
+      "ray_optimal_amplitude": 5850.973358715243,
+      "audit": {
+        "hermitian_error": 6.4589428141352975e-15,
+        "divergence_error": 3.580036163334585e-15,
+        "zero_mode_error": 0.0,
+        "strict_mask_error": 0.0
+      },
+      "diagnostics": {
+        "kinetic_energy": 2060114.1116379097,
+        "enstrophy": 89602236.92794535,
+        "dissipation": 10834407340.598417,
+        "q3": 803975318751.206,
+        "stretching": 14445876454.131235,
+        "transfer": 2379166511861.7637,
+        "v": 13.747396646841416,
+        "c": 277.9649253313985,
+        "r_flux": 20.21945917995051,
+        "centered_action": 0.001451771828295681
+      },
+      "direct_diagnostics": {
+        "kinetic_energy": 2060114.1116379097,
+        "enstrophy": 89602236.92794535,
+        "dissipation": 10834407340.598417,
+        "q3": 803975318751.206,
+        "stretching": 14445876454.131235,
+        "transfer": 2379166511861.7637,
+        "v": 13.747396646841416,
+        "c": 277.9649253313985,
+        "r_flux": 20.21945917995051,
+        "centered_action": 0.001451771828295681
+      },
+      "independent_recomputation_error": 0.0
+    }
+  ],
+  "comparisons": [
+    {
+      "localization": 1.5,
+      "coarse_grid_size": 32,
+      "fine_grid_size": 48,
+      "coarse_r_flux": 20.25095629548931,
+      "fine_r_flux": 20.214614196162895,
+      "relative_difference": 0.0017978131550644863,
+      "converged": true
+    },
+    {
+      "localization": 2.0,
+      "coarse_grid_size": 32,
+      "fine_grid_size": 48,
+      "coarse_r_flux": 19.604945761894097,
+      "fine_r_flux": 20.21945917995051,
+      "relative_difference": 0.03039217877131744,
+      "converged": true
+    }
+  ],
+  "image_tail_check": {
+    "localization": 1.5,
+    "grid_size": 48,
+    "base_image_radius": 1,
+    "extended_image_radius": 2,
+    "base_r_flux": 20.214614196162895,
+    "extended_r_flux": 20.214614196162895,
+    "r_flux_absolute_difference": 0.0,
+    "base_centered_action": 0.00111029733584186,
+    "extended_centered_action": 0.00111029733584186,
+    "centered_action_absolute_difference": 0.0,
+    "passed": true
+  },
+  "summary": {
+    "best_localization": 2.0,
+    "best_grid_size": 48,
+    "best_r_flux": 20.21945917995051,
+    "any_converged_flux_gate_passed": true,
+    "gate": "converged_one_peak_R_flux>=2",
+    "result": "gate_passed"
+  },
+  "truth": {
+    "numerical_reconnaissance_only": true,
+    "b182_periodized_gaussian_discretized": true,
+    "strict_dealiasing_checked": true,
+    "diagnostics_independently_recomputed": true,
+    "converged_continuum_limit_proved": false,
+    "flux_inequality_proved": false,
+    "b182_theorem_strengthened": false,
+    "global_regularity_proved": false,
+    "clay_problem_solved": false
+  }
+}

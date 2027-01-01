@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ProcessPoolExecutor
+from math import cos, pi, sin
+from pathlib import Path
+
+import numpy as np
+
+import b21_scout as scout
+import b23_polarization_fibers as polarization
+import test_weighted_normal_residual_monomial_obstruction as weighted
+
+type Codes = tuple[int, ...]
+
+
+def build(
+    name: weighted.WitnessName,
+    free_codes: Codes,
+    free_index: int,
+    free_phase: complex,
+) -> scout.Field:
+    data, fixed = polarization.polarization_data(name)
+    total_nonzero = sum(
+        coordinate != 0 for _, _, coordinates in data for coordinate in coordinates
+    )
+    fixed_set = set(fixed)
+    code_iterator = iter(free_codes)
+    free_counter = 0
+    phases = []
+    for index in range(total_nonzero):
+        if index in fixed_set:
+            phases.append(1 + 0j)
+            continue
+        code = next(code_iterator)
+        phases.append(free_phase if free_counter == free_index else polarization.PHASES[code])
+        free_counter += 1
+    code_index = 0
+    field: scout.Field = {}
+    for mode, basis, coordinates in data:
+        value = np.zeros(3, dtype=np.complex128)
+        for vector, coordinate in zip(basis, coordinates, strict=True):
+            if coordinate == 0:
+                continue
+            value += phases[code_index] * coordinate * vector
+            code_index += 1
+        scout.set_mode(field, mode, value)
+    return field
+
+
+def endpoint(field: scout.Field) -> tuple[float, float]:
+    norm = scout.inner(field, field)
+    nonlinear = scout.nonlinear(field)
+    stretching = scout.inner(field, nonlinear)
+    if abs(stretching) < 1e-10:
+        raise ArithmeticError
+    lambda_field = scout.lam(field)
+    dissipation = scout.inner(field, lambda_field)
+    z_bar = scout.add(
+        scout.scale(nonlinear, norm / stretching),
+        scout.scale(lambda_field, -norm / dissipation),
+    )
+    c_value = (
+        norm * scout.stretching_derivative(field, z_bar) / stretching
+        - 2 * norm * scout.inner(lambda_field, z_bar) / dissipation
+        - scout.inner(field, z_bar)
+    ) / norm
+    return stretching, c_value
+
+
+def evaluate(task: tuple[str, Codes, int, int]) -> dict[str, object] | None:
+    name_raw, codes, free_index, angles = task
+    name: weighted.WitnessName = name_raw  # type: ignore[assignment]
+    values = []
+    for angle_index in range(angles):
+        angle = 2 * pi * angle_index / angles
+        try:
+            values.append(endpoint(build(name, codes, free_index, cos(angle) + 1j * sin(angle))))
+        except (ArithmeticError, AssertionError):
+            return None
+    stretching_values = [value[0] for value in values]
+    if min(stretching_values) <= 0:
+        return None
+    scale = max(1.0, max(map(abs, stretching_values)))
+    if max(stretching_values) - min(stretching_values) > 1e-8 * scale:
+        return None
+    c_values = [value[1] for value in values]
+    if not (min(c_values) < 0 < max(c_values)):
+        return None
+    return {
+        "name": name,
+        "codes": codes,
+        "free_index": free_index,
+        "S": sum(stretching_values) / len(stretching_values),
+        "C_min": min(c_values),
+        "C_max": max(c_values),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--workers", type=int, default=12)
+    parser.add_argument("--codes-per-name", type=int, default=300)
+    parser.add_argument("--angles", type=int, default=16)
+    parser.add_argument("--output", default="/tmp/b25_phase_slice_scout.json")
+    arguments = parser.parse_args()
+    tasks = []
+    for index, name in enumerate(weighted.WITNESSES):
+        codes = polarization.codes_for(name, arguments.codes_per_name, 260_000 + index)
+        tasks.extend(
+            (name, code, free_index, arguments.angles)
+            for code in codes
+            for free_index in range(polarization.free_count(name))
+        )
+    with ProcessPoolExecutor(max_workers=arguments.workers) as executor:
+        candidates = [candidate for candidate in executor.map(evaluate, tasks) if candidate]
+    document = {
+        "tasks": len(tasks),
+        "field_evaluations": len(tasks) * arguments.angles,
+        "candidate_count": len(candidates),
+        "by_name": {
+            name: sum(candidate["name"] == name for candidate in candidates)
+            for name in weighted.WITNESSES
+        },
+        "candidates": candidates,
+    }
+    Path(arguments.output).write_text(json.dumps(document, indent=2))
+    print(json.dumps({key: value for key, value in document.items() if key != "candidates"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

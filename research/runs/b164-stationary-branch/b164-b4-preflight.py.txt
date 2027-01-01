@@ -1,0 +1,400 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import math
+import time
+from pathlib import Path
+
+import numpy as np
+
+from ns_persistence.diagnostics import (
+    compute_critical_efficiency_diagnostics,
+    derive_amplitude_ray_coefficients,
+)
+from ns_persistence.experiments.full_bandwidth_stationarity import (
+    _enstrophy_coordinate_weights,
+    _horizontal_dual_coordinates,
+    _ward_defects,
+)
+from ns_persistence.experiments.tangential_stationarity import (
+    _log_theta_gradient,
+    _normalized_parameters,
+    _ray_invariants,
+    representative_cube_support,
+    velocity_from_parameters,
+)
+from ns_persistence.models import SpectralRunConfig
+from ns_persistence.spectral import SpectralOperators
+
+LOGGER = logging.getLogger(__name__)
+SIDE_LENGTH = 2.0 * math.pi
+VISCOSITY = 1.0
+GAMMA = 27.0 / (8.0 * math.pi**4)
+PARAMETERS_PER_MODE = 4
+ARMIJO_FRACTION = 1.0e-4
+INITIAL_STEP = 0.25
+MINIMUM_STEP = 1.0e-13
+SUBSTANTIVE_STEP = 1.0e-10
+MAXIMUM_PROJECTED_SECONDS = 20.0 * 60.0
+B3_SUPPORT = representative_cube_support(3)
+B4_SUPPORT = representative_cube_support(4)
+B8_SUPPORT = representative_cube_support(8)
+
+
+def spectral_operators(grid_size: int, active_bandwidth: int) -> SpectralOperators:
+    return SpectralOperators(
+        SpectralRunConfig(
+            grid_size=grid_size,
+            viscosity=VISCOSITY,
+            side_length=SIDE_LENGTH,
+            seed=164,
+            active_bandwidth=active_bandwidth,
+            absolute_tolerance=1.0e-10,
+            relative_tolerance=1.0e-10,
+        )
+    )
+
+
+def embed(
+    parameters: np.ndarray,
+    source_support: tuple[tuple[int, int, int], ...],
+    target_support: tuple[tuple[int, int, int], ...],
+) -> np.ndarray:
+    if parameters.shape != (PARAMETERS_PER_MODE * len(source_support),):
+        raise ValueError("source parameter count drifted")
+    target = np.zeros(PARAMETERS_PER_MODE * len(target_support), dtype=np.float64)
+    offsets = {mode: PARAMETERS_PER_MODE * index for index, mode in enumerate(target_support)}
+    for index, mode in enumerate(source_support):
+        source_offset = PARAMETERS_PER_MODE * index
+        target_offset = offsets[mode]
+        target[target_offset : target_offset + PARAMETERS_PER_MODE] = parameters[
+            source_offset : source_offset + PARAMETERS_PER_MODE
+        ]
+    return _normalized_parameters(target)
+
+
+def ascent_state(
+    operators: SpectralOperators, parameters: np.ndarray
+) -> tuple[float, float, np.ndarray, np.ndarray]:
+    velocity = velocity_from_parameters(operators, B4_SUPPORT, parameters)
+    objective = _ray_invariants(operators, velocity).log_theta_maximum
+    gradient = _log_theta_gradient(operators, B4_SUPPORT, velocity)
+    quotient = _horizontal_dual_coordinates(operators, B4_SUPPORT, parameters, gradient)
+    weights = _enstrophy_coordinate_weights(operators, B4_SUPPORT)
+    return (
+        objective,
+        float(np.linalg.norm(quotient)),
+        np.asarray(quotient / weights, dtype=np.float64),
+        gradient,
+    )
+
+
+def optimize_b4(
+    source_parameters: np.ndarray, maximum_substantive_iterations: int
+) -> tuple[np.ndarray, dict[str, object]]:
+    operators = spectral_operators(26, 8)
+    parameters = embed(source_parameters, B3_SUPPORT, B4_SUPPORT)
+    initial_parameters = parameters.copy()
+    wall_started = time.perf_counter()
+    gradient_started = time.perf_counter()
+    objective, residual, direction, gradient = ascent_state(operators, parameters)
+    benchmark_seconds = time.perf_counter() - gradient_started
+    projected_seconds = benchmark_seconds * (maximum_substantive_iterations + 2)
+    if projected_seconds > MAXIMUM_PROJECTED_SECONDS:
+        raise RuntimeError(
+            f"projected B4 gradient wall {projected_seconds:.3f}s exceeds 20-minute cap"
+        )
+    initial_objective = objective
+    initial_residual = residual
+    shell_indices = np.asarray(
+        [
+            PARAMETERS_PER_MODE * index + component
+            for index, mode in enumerate(B4_SUPPORT)
+            if mode not in B3_SUPPORT
+            for component in range(PARAMETERS_PER_MODE)
+        ],
+        dtype=np.int64,
+    )
+    accepted_steps: list[float] = []
+    substantive_iterations = 0
+    attempted_iterations = 0
+    termination = "substantive_iteration_budget"
+    gradient_seconds: list[float] = [benchmark_seconds]
+    while substantive_iterations < maximum_substantive_iterations:
+        attempted_iterations += 1
+        if residual <= 1.0e-9:
+            termination = "horizontal_tolerance"
+            break
+        slope = residual**2
+        step = INITIAL_STEP
+        accepted = False
+        while step >= MINIMUM_STEP:
+            candidate = _normalized_parameters(parameters + step * direction)
+            candidate_objective = _ray_invariants(
+                operators, velocity_from_parameters(operators, B4_SUPPORT, candidate)
+            ).log_theta_maximum
+            if candidate_objective >= objective + ARMIJO_FRACTION * step * slope:
+                accepted = True
+                break
+            step *= 0.5
+        if not accepted:
+            termination = "line_search_failure"
+            break
+        objective_gain = candidate_objective - objective
+        if step < SUBSTANTIVE_STEP or objective_gain <= 2.0e-14:
+            termination = "floating_armijo_plateau"
+            break
+        parameters = candidate
+        objective = candidate_objective
+        gradient_started = time.perf_counter()
+        objective, residual, direction, gradient = ascent_state(operators, parameters)
+        gradient_elapsed = time.perf_counter() - gradient_started
+        gradient_seconds.append(gradient_elapsed)
+        accepted_steps.append(step)
+        substantive_iterations += 1
+        LOGGER.info(
+            "B4 substantive iteration=%d log_theta=%.16g residual=%.6g step=%.6g gradient_s=%.3f",
+            substantive_iterations,
+            objective,
+            residual,
+            step,
+            gradient_elapsed,
+        )
+    return parameters, {
+        "method": "deterministic kinetic-energy-normalized enstrophy-dual translation-horizontal analytic-gradient Armijo ascent",
+        "grid_size": 26,
+        "representative_modes": len(B4_SUPPORT),
+        "real_coordinates": len(parameters),
+        "gradient_benchmark_seconds": benchmark_seconds,
+        "projected_seconds_for_requested_cap": projected_seconds,
+        "mean_gradient_seconds": float(np.mean(gradient_seconds)),
+        "maximum_gradient_seconds": max(gradient_seconds),
+        "optimization_wall_seconds": time.perf_counter() - wall_started,
+        "initial_log_theta": initial_objective,
+        "initial_theta": math.exp(initial_objective),
+        "initial_horizontal_residual": initial_residual,
+        "final_log_theta": objective,
+        "final_theta": math.exp(objective),
+        "final_horizontal_residual": residual,
+        "substantive_iterations": substantive_iterations,
+        "attempted_iterations": attempted_iterations,
+        "termination": termination,
+        "minimum_accepted_step": min(accepted_steps) if accepted_steps else None,
+        "maximum_accepted_step": max(accepted_steps) if accepted_steps else None,
+        "initial_new_b4_shell_energy_fraction": float(
+            np.dot(initial_parameters[shell_indices], initial_parameters[shell_indices])
+        ),
+        "final_new_b4_shell_energy_fraction": float(
+            np.dot(parameters[shell_indices], parameters[shell_indices])
+        ),
+    }
+
+
+def bandwidth(mode: tuple[int, int, int]) -> int:
+    return max(abs(component) for component in mode)
+
+
+def complete_b8_residual(parameters: np.ndarray, grid_size: int) -> dict[str, object]:
+    operators = spectral_operators(grid_size, 8)
+    complete_parameters = embed(parameters, B4_SUPPORT, B8_SUPPORT)
+    velocity = velocity_from_parameters(operators, B8_SUPPORT, complete_parameters)
+    invariants = _ray_invariants(operators, velocity)
+    started = time.perf_counter()
+    gradient = _log_theta_gradient(operators, B8_SUPPORT, velocity)
+    gradient_seconds = time.perf_counter() - started
+    quotient = _horizontal_dual_coordinates(
+        operators, B8_SUPPORT, complete_parameters, gradient
+    )
+    weights = _enstrophy_coordinate_weights(operators, B8_SUPPORT)
+    raw_dual = np.asarray(gradient / weights, dtype=np.float64)
+    mode_bandwidths = np.asarray([bandwidth(mode) for mode in B8_SUPPORT], dtype=np.int64)
+    native = np.repeat(mode_bandwidths <= 4, PARAMETERS_PER_MODE)
+    outer = np.logical_not(native)
+    shells: list[dict[str, object]] = []
+    for shell in range(1, 9):
+        mask = np.repeat(mode_bandwidths == shell, PARAMETERS_PER_MODE)
+        shells.append(
+            {
+                "bandwidth": shell,
+                "representative_modes": int(np.count_nonzero(mode_bandwidths == shell)),
+                "real_coordinates": int(np.count_nonzero(mask)),
+                "raw_dual_residual": float(np.linalg.norm(raw_dual[mask])),
+                "horizontal_residual": float(np.linalg.norm(quotient[mask])),
+            }
+        )
+    coordinate = int(np.argmax(np.abs(quotient)))
+    mode_index, component = divmod(coordinate, PARAMETERS_PER_MODE)
+    return {
+        "grid_size": grid_size,
+        "representative_directions": len(B8_SUPPORT),
+        "real_directions": len(quotient),
+        "gradient_wall_seconds": gradient_seconds,
+        "log_theta": invariants.log_theta_maximum,
+        "theta": invariants.theta_maximum,
+        "raw_complete_dual_residual": float(np.linalg.norm(raw_dual)),
+        "horizontal_complete_residual": float(np.linalg.norm(quotient)),
+        "horizontal_native_b4_residual": float(np.linalg.norm(quotient[native])),
+        "horizontal_outer_b5_b8_residual": float(np.linalg.norm(quotient[outer])),
+        "shell_residuals": shells,
+        "weighted_maximum_coordinate": {
+            "coordinate": coordinate,
+            "mode": B8_SUPPORT[mode_index],
+            "component": component,
+            "bandwidth": bandwidth(B8_SUPPORT[mode_index]),
+            "signed_value": float(quotient[coordinate]),
+            "absolute_value": abs(float(quotient[coordinate])),
+        },
+        "ward_defects": _ward_defects(
+            operators, B8_SUPPORT, complete_parameters, gradient
+        ).model_dump(mode="json"),
+    }
+
+
+def phi_arrays(rate: np.ndarray, step_size: float) -> tuple[np.ndarray, np.ndarray]:
+    x = rate * step_size
+    small = x <= 0.125
+    term_one = np.ones_like(x)
+    term_two = np.full_like(x, 0.5)
+    sum_one = term_one.copy()
+    sum_two = term_two.copy()
+    for index in range(24):
+        term_one = -term_one * x / (index + 2)
+        term_two = -term_two * x / (index + 3)
+        sum_one += term_one
+        sum_two += term_two
+    large_one = np.empty_like(x)
+    large_two = np.empty_like(x)
+    nonzero = rate > 0.0
+    large_one[nonzero] = -np.expm1(-x[nonzero]) / rate[nonzero]
+    large_two[nonzero] = (np.expm1(-x[nonzero]) + x[nonzero]) / (
+        rate[nonzero] * x[nonzero]
+    )
+    large_one[~nonzero] = step_size
+    large_two[~nonzero] = step_size / 2.0
+    return (
+        np.where(small, step_size * sum_one, large_one),
+        np.where(small, step_size * sum_two, large_two),
+    )
+
+
+def dynamic_arc(parameters: np.ndarray) -> dict[str, object]:
+    operators = spectral_operators(26, 4)
+    shape = velocity_from_parameters(operators, B4_SUPPORT, parameters)
+    coefficients = derive_amplitude_ray_coefficients(operators, shape)
+    threshold = (
+        VISCOSITY
+        * coefficients.enstrophy_production_viscous_quadratic
+        / coefficients.enstrophy_production_cubic
+    )
+    eta = math.log(4.0 / 3.0)
+    state = operators.project(threshold * math.exp(eta) * shape)
+    initial = compute_critical_efficiency_diagnostics(operators, state)
+    initial_enstrophy = initial.enstrophy
+    step_size = 0.0000125
+    final_time = 0.001
+    step_count = round(final_time / step_size)
+    times: list[float] = []
+    bs: list[float] = []
+    ms: list[float] = []
+    productions: list[float] = []
+    rate = np.asarray(VISCOSITY * operators.wave_number_squared, dtype=np.float64)
+    exponential = np.exp(-rate * step_size)
+    phi_one, phi_two = phi_arrays(rate, step_size)
+    for step in range(step_count + 1):
+        diagnostic = compute_critical_efficiency_diagnostics(operators, state)
+        energy = diagnostic.enstrophy
+        production = diagnostic.enstrophy_production
+        sigma = math.log(energy / initial_enstrophy)
+        q_value = energy * diagnostic.second_enstrophy_derivative - 2.0 * production**2
+        m_value = (1.0 + sigma) * q_value - production**2
+        b_value = (
+            VISCOSITY**3
+            * production
+            / (GAMMA * initial_enstrophy * energy**2 * (1.0 + sigma))
+        )
+        times.append(step * step_size)
+        bs.append(b_value)
+        ms.append(m_value)
+        productions.append(production)
+        if step < step_count:
+            nonlinear = operators.nonlinear_hat(state)
+            stage = operators.project(exponential * state + phi_one * nonlinear)
+            nonlinear_stage = operators.nonlinear_hat(stage)
+            state = operators.project(stage + phi_two * (nonlinear_stage - nonlinear))
+    maximum_index = max(range(len(bs)), key=bs.__getitem__)
+    return {
+        "eta": eta,
+        "grid_size": 26,
+        "step_size": step_size,
+        "final_time": final_time,
+        "initial_b": bs[0],
+        "maximum_b": bs[maximum_index],
+        "maximum_b_time": times[maximum_index],
+        "relative_dynamic_lift": bs[maximum_index] / bs[0] - 1.0,
+        "initial_m": ms[0],
+        "minimum_m": min(ms),
+        "maximum_m": max(ms),
+        "minimum_production": min(productions),
+        "b_one_crossed_in_samples": max(bs) >= 1.0,
+        "all_samples_finite": all(
+            math.isfinite(value) for values in (bs, ms, productions) for value in values
+        ),
+    }
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--b3-parameters", type=Path, required=True)
+    parser.add_argument("--b4-parameters-output", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--iterations", type=int, default=40)
+    namespace = parser.parse_args()
+    source = np.asarray(json.loads(namespace.b3_parameters.read_text()), dtype=np.float64)
+    total_started = time.perf_counter()
+    parameters, optimization = optimize_b4(source, namespace.iterations)
+    namespace.b4_parameters_output.write_text(
+        json.dumps([float(value) for value in parameters], separators=(",", ":")) + "\n"
+    )
+    complete = [complete_b8_residual(parameters, grid) for grid in (26, 32)]
+    dynamic = dynamic_arc(parameters)
+    payload = {
+        "driver_sha256": sha256(Path(__file__)),
+        "source_b3_parameters": {
+            "path": str(namespace.b3_parameters),
+            "sha256": sha256(namespace.b3_parameters),
+        },
+        "winner_b4_parameters": {
+            "path": str(namespace.b4_parameters_output),
+            "sha256": sha256(namespace.b4_parameters_output),
+        },
+        "coordinate_census": {
+            "active_b4_representatives": len(B4_SUPPORT),
+            "active_b4_real_coordinates": PARAMETERS_PER_MODE * len(B4_SUPPORT),
+            "complete_b8_representatives": len(B8_SUPPORT),
+            "complete_b8_real_coordinates": PARAMETERS_PER_MODE * len(B8_SUPPORT),
+        },
+        "alias_safety": {
+            "optimization": "B4-by-B4 reaches B8; N26 represents -13..12 and strictly retains B8",
+            "complete_gradient": "B4-by-B8 reaches B12; N26 represents -13..12 and strictly retains B8",
+            "N32_refinement": "B4-by-B8 reaches B12 below the N32 Nyquist range",
+        },
+        "optimization": optimization,
+        "complete_b8": complete,
+        "dynamic_eta_log_4_over_3": dynamic,
+        "total_wall_seconds": time.perf_counter() - total_started,
+        "proof_boundary": "floating finite-block preflight only; complete residual stops at B8 and supplies no Hessian invertibility or infinite-tail enclosure",
+    }
+    namespace.output.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    LOGGER.info("wrote %s", namespace.output)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    main()

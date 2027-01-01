@@ -1,0 +1,71 @@
+{
+  "schema_version": "g2-adjoint-manifold-attempt-v1",
+  "run_id": "g2-adjoint-manifold-v1",
+  "checkpoint_artifact_directory": "research/runs/g2-adjoint-manifold-v1",
+  "started_at": "2026-09-04T13:24:54.962096Z",
+  "authorization_preflight": {
+    "authorization_ref": "refs/tags/g2-adjoint-manifold-v1-production-authorization",
+    "tag_object_id": "1c843e4145a2cde14960382f4901be553bf00b73",
+    "raw_tag_sha256": "35a538bfc1aabbe308860b010ba172a2b7378b9369910b9e0c4c3067f0cd1468",
+    "target_commit": "d51ee3641769ed0cd729b90a3b0b6fb1ddd4dfe8",
+    "manifest_sha256": "25e3fa6bf07e9f0a5dc37bc898e4fb2e27a52a93790ca411fb13c4555d03cbc7",
+    "final_literals_amendment_sha256": "3b0c2ac271c3e3b81c252afc5ab265425302a5b6db74af16da68cfd24ff984f2",
+    "source_closure_sha256": "f959064931edc914e6d7b23fe88c591ff8e965e69c61041b8641e64e3d0fea09"
+  },
+  "process": {
+    "working_directory": "/tmp/ns-g2-gate8a-impl",
+    "python_executable": "/tmp/ns-g2-gate8a-impl/.venv/bin/python3",
+    "original_argv": [
+      "/tmp/ns-g2-gate8a-impl/.venv/bin/python3",
+      "-m",
+      "ns_persistence.experiments.g2_adjoint_manifold",
+      "--output-directory",
+      "research/runs/g2-adjoint-manifold-v1"
+    ],
+    "process_argv": [
+      "/tmp/ns-g2-gate8a-impl/src/ns_persistence/experiments/g2_adjoint_manifold.py",
+      "--output-directory",
+      "research/runs/g2-adjoint-manifold-v1"
+    ],
+    "uv_executable": "/usr/local/bin/uv",
+    "uv_run_recursion_depth": "1"
+  },
+  "environment": [
+    {
+      "name": "VIRTUAL_ENV",
+      "value": "/tmp/ns-g2-gate8a-impl/.venv"
+    },
+    {
+      "name": "UV_CACHE_DIR",
+      "value": "/tmp/ns-g2-uv-cache"
+    },
+    {
+      "name": "UV",
+      "value": "/usr/local/bin/uv"
+    },
+    {
+      "name": "OPENBLAS_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "OMP_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "MKL_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "NUMEXPR_NUM_THREADS",
+      "value": "1"
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "value": "1"
+    },
+    {
+      "name": "PYTHONPYCACHEPREFIX",
+      "value": "/tmp/ns-persistence-g2-adjoint-manifold-v1-pycache"
+    }
+  ]
+}

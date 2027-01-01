@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+import importlib.util
+import math
+from pathlib import Path
+from types import ModuleType
+
+PROBE_PATH = Path("/tmp/b89_ntt_prime_probe.py")
+AXES_BY_ORDER = {
+    2304: (2304, 24),
+    4096: (4096,),
+    7680: (2560, 30),
+}
+
+
+def load_probe() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("b89_probe", PROBE_PATH)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("could not load the frozen B89 probe")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def trial_division_prime(value: int) -> bool:
+    if value < 2:
+        return False
+    if value % 2 == 0:
+        return value == 2
+    divisor = 3
+    while divisor * divisor <= value:
+        if value % divisor == 0:
+            return False
+        divisor += 2
+    return True
+
+
+def prime_factors(value: int) -> tuple[int, ...]:
+    factors: list[int] = []
+    remaining = value
+    divisor = 2
+    while divisor * divisor <= remaining:
+        if remaining % divisor == 0:
+            factors.append(divisor)
+            while remaining % divisor == 0:
+                remaining //= divisor
+        divisor += 1
+    if remaining > 1:
+        factors.append(remaining)
+    return tuple(factors)
+
+
+def exact_order(root: int, order: int, prime: int) -> bool:
+    return pow(root, order, prime) == 1 and all(
+        pow(root, order // factor, prime) != 1 for factor in prime_factors(order)
+    )
+
+
+def retained_count(horizontal_radius: int, vertical_radius: int) -> int:
+    return (2 * horizontal_radius + 1) ** 2 * (2 * vertical_radius + 1)
+
+
+def numerator_bound_bits(
+    *, fractional_bits: int, amplitude_bound: int, pair_count: int, wave_bound: int
+) -> int:
+    integer_coefficient_bound = amplitude_bound * (1 << fractional_bits) + 1
+    bound = 48 * pair_count * wave_bound**3 * integer_coefficient_bound**2
+    return bound.bit_length()
+
+
+def main() -> None:
+    probe = load_probe()
+    for order, axes in AXES_BY_ORDER.items():
+        rows = probe.primes_for(order)
+        assert len(rows) == 12
+        assert len({prime for prime, _ in rows}) == len(rows)
+        for prime, root in rows:
+            assert trial_division_prime(prime)
+            assert (prime - 1) % order == 0
+            assert exact_order(root, order, prime)
+            for axis in axes:
+                derived = pow(root, order // axis, prime)
+                assert exact_order(derived, axis, prime)
+        product = math.prod(prime for prime, _ in rows)
+        signed_power_bits = (product // 2).bit_length() - 1
+        print(
+            f"order={order} product_bits={product.bit_length()} "
+            f"signed_full_power_bits={signed_power_bits} axes={axes}"
+        )
+
+    launch_amplitude_bound = 402_053
+    fine_remainder_pairs = retained_count(853, 9)
+    fine_remainder_wave_bound = 55 * 853
+    print(
+        f"fine_remainder_retained={fine_remainder_pairs} "
+        f"wave_component_bound={fine_remainder_wave_bound}"
+    )
+    for fractional_bits in (64, 80, 96, 112, 128):
+        bits = numerator_bound_bits(
+            fractional_bits=fractional_bits,
+            amplitude_bound=launch_amplitude_bound,
+            pair_count=fine_remainder_pairs,
+            wave_bound=fine_remainder_wave_bound,
+        )
+        print(f"launch_q={fractional_bits} conservative_numerator_bits={bits}")
+
+    cells = {
+        "P4096": 4096**2,
+        "R2304x24": 2304**2 * 24,
+        "R2560x30": 2560**2 * 30,
+    }
+    for name, count in cells.items():
+        scalar_gib = count * 4 / 2**30
+        print(
+            f"{name} cells={count} uint32_scalar_GiB={scalar_gib:.9f} "
+            f"complex_vector_GiB={6 * scalar_gib:.9f}"
+        )
+
+    fine_retained = retained_count(853, 9)
+    residue_per_prime_gib = fine_retained * 6 * 4 / 2**30
+    crt_six_limb_gib = fine_retained * 6 * 48 / 2**30
+    print(
+        f"fine_retained_vector_residue_per_prime_GiB={residue_per_prime_gib:.9f} "
+        f"twelve_prime_disk_GiB={12 * residue_per_prime_gib:.9f} "
+        f"six_limb_crt_GiB={crt_six_limb_gib:.9f}"
+    )
+
+    fine_cells = cells["R2560x30"]
+    transform_log_sum = 2 * math.log2(2560) + math.log2(30)
+    butterflies_per_scalar_transform = fine_cells * transform_log_sum / 2
+    print(
+        f"fine_mixed_radix_equivalent_butterflies_per_scalar={butterflies_per_scalar_transform:.0f}"
+    )
+    print(
+        f"fine_one_bilinear_18scalar_12prime_butterflies="
+        f"{butterflies_per_scalar_transform * 18 * 12:.0f}"
+    )
+    traffic_gib = fine_cells * 4 * 2 * transform_log_sum / 2**30
+    print(
+        f"fine_one_scalar_transform_stage_traffic_GiB={traffic_gib:.6f} "
+        f"bilinear_18x12_stage_traffic_TiB={traffic_gib * 18 * 12 / 1024:.6f}"
+    )
+
+
+if __name__ == "__main__":
+    main()

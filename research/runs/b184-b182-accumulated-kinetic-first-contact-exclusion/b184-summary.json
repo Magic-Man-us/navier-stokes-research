@@ -1,0 +1,54 @@
+{
+  "schema_version": "b184-b182-first-contact-fuel-obstruction-summary-v1",
+  "scope": "b182_accumulated_kinetic_first_contact_exclusion_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/b182_first_contact_fuel_obstruction.py",
+      "sha256": "0e9e8d09406d8f3e41aba2495be8b7c0919c9cf2d3815dd21247fa922877fde4"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b184-b182-accumulated-kinetic-first-contact-exclusion.md",
+      "sha256": "10c2a9ff6374371d64fa2f0af7a8078078b2e937fb44eb423206ae0298898e14"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b184-b182-accumulated-kinetic-first-contact-exclusion.md",
+      "sha256": "0fa8a631f43b8bc2f7aaca3969ea37a671fbdcd290ace4afb4db2101e6c6b0d4"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b184-b182-accumulated-kinetic-first-contact-exclusion/README.md",
+      "sha256": "23d501d643862829dfb472e0ea802630253ef8cf1426abd1d4d578714bdc5199"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b184-b182-accumulated-kinetic-first-contact-exclusion/b184-b182-accumulated-kinetic-first-contact-exclusion.json",
+      "sha256": "04c76f88db750dd97a9b7eac3cd936a41ad044007589b58a2ba74f40de74f376"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b184_b182_first_contact_fuel_obstruction.py",
+      "sha256": "76476d96aaf492a5462560d691e572e8a9429cc110488b83186be798d705eb9f"
+    }
+  ],
+  "mathematical_sha256": "31c070f81782a388ad8149e6e43fd89ab68077dc1adc5b9c1bd41e869a828a89",
+  "speed_law": "d_log(1+sigma)/d_kappa=b_without_dividing_by_E_prime",
+  "b182_decision": "first_nonnegative_gap_contact_excluded_but_preimage_not_excluded",
+  "next_gate": "genuinely_3D_accumulated_kinetic_action_search",
+  "truth_boundary": {
+    "exact_kinetic_fuel_identity_certified": true,
+    "exact_b182_reference_fuel_upper_certified": true,
+    "b182_as_first_upward_contact_excluded": true,
+    "b182_preimage_implies_strictly_earlier_contact": true,
+    "b182_forward_preimage_excluded": false,
+    "earlier_dangerous_contact_constructed": false,
+    "arbitrary_first_contact_excluded": false,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B182_ACCUMULATED_KINETIC_FIRST_CONTACT_EXCLUSION_ONLY"
+  }
+}

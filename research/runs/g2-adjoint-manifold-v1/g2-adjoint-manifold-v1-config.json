@@ -1,0 +1,85 @@
+{
+  "schema_version": "g2-adjoint-manifold-config-v1",
+  "run_id": "g2-adjoint-manifold-v1",
+  "dealias_convention": "strict_componentwise_one_third",
+  "integrations": [
+    {
+      "grid_size": 32,
+      "viscosity": 0.01,
+      "side_length": 1.0,
+      "seed": 0,
+      "active_bandwidth": 1,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "final_time": 0.02,
+      "time_step": 0.0005,
+      "step_count": 40,
+      "run_id": "g2-adjoint-dt-5e-4"
+    },
+    {
+      "grid_size": 32,
+      "viscosity": 0.01,
+      "side_length": 1.0,
+      "seed": 0,
+      "active_bandwidth": 1,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "final_time": 0.02,
+      "time_step": 0.00025,
+      "step_count": 80,
+      "run_id": "g2-adjoint-dt-2p5e-4"
+    },
+    {
+      "grid_size": 32,
+      "viscosity": 0.01,
+      "side_length": 1.0,
+      "seed": 0,
+      "active_bandwidth": 1,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 1e-12,
+      "final_time": 0.02,
+      "time_step": 0.000125,
+      "step_count": 160,
+      "run_id": "g2-adjoint-dt-1p25e-4"
+    }
+  ],
+  "finite_difference_epsilons": [
+    0.001,
+    0.0003,
+    0.0001,
+    0.00003,
+    0.00001
+  ],
+  "primary_epsilon": 0.0001,
+  "adjacent_epsilons": [
+    0.0003,
+    0.00003
+  ],
+  "h1_length_scales": [
+    0.0,
+    0.15915494309189535
+  ],
+  "target_enstrophy": 100.0,
+  "probe_parameters": {
+    "genuinely_3d_energy_fraction": 0.45,
+    "new_mode_energy_share": 0.3,
+    "relative_phase_radians": 1.75,
+    "vertical_helicity": "+",
+    "oblique_helicity": "+"
+  },
+  "retained_gate8a_fixture_archive_sha256": "0906b5dd40ac4439405cd36f90280a590b6b591f14be4a52077a016384138edb",
+  "retained_gate8a_report_sha256": "0afa426007c9f8ab823c81d53e43e23d2cb391387f041f5c69d1f7b077803e39",
+  "retained_gate8a_payload_sha256": "a941e36ed16a6ccdcfb4847cf096b0c6e0c19e1212ca96a8ff5731301f6849ec",
+  "semantic_replay_relative_tolerance": 1e-12,
+  "raw_scientific_stability_radius": 1e-14,
+  "structural_tolerance": 1e-12,
+  "pairing_tolerance": 1e-12,
+  "trajectory_pairing_tolerance": 1e-11,
+  "primary_finite_difference_tolerance": 1e-6,
+  "adjacent_finite_difference_tolerance": 0.00001,
+  "retraction_primary_tolerance": 1e-8,
+  "retraction_adjacent_tolerance": 1e-7,
+  "nondegeneracy_minimum": 1e-10,
+  "gram_separation_minimum": 1e-6,
+  "nonvacuity_minimum": 1e-10
+}

@@ -1,0 +1,52 @@
+{
+  "schema_version": "b187-b182-near-saturation-portal-summary-v1",
+  "scope": "b182_near_saturation_final_arc_portal_necessity_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/b182_near_saturation_portal.py",
+      "sha256": "2d20cfcf8268293bf9880ff026e00fb0a3ce7602cdac709dab7f015fbdbbb651"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b187-b182-near-saturation-final-arc-portal.md",
+      "sha256": "2acbf30521fcac08bd4afa0ffb26cc7e0cb600ca2d910957e46648bb6826a8a5"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b187-b182-near-saturation-portal.md",
+      "sha256": "6c1378de5207eef64764f1aeaf14936a10be32d9c7eacc7df1a51e00e4bf98e5"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b187-b182-near-saturation-portal/README.md",
+      "sha256": "f74f614e2a91debbd2dd97ee3fdb62a0f2cd6b38df88f8eb271056651134a457"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b187-b182-near-saturation-portal/b187-certificate.json",
+      "sha256": "5944000439d14318b2c7b5b400d1526a891fdf58d70e09e4771cef4d5cad1fa2"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b187_b182_near_saturation_portal.py",
+      "sha256": "233902d4a0aa7b984c3bf5c573825b91bd63304223979941a848e8e9b4010038"
+    }
+  ],
+  "mathematical_sha256": "c139e419d8bd5d610582958378ad23f9c6ca5c8bdc9dec27955b1f43dac061ed",
+  "conclusion": "necessary_portal_has_0<=sigma<1/3_and_theta>19/20",
+  "next_gate": "construct_or_exclude_the_near_saturation_portal",
+  "truth_boundary": {
+    "exact_final_arc_lemma_certified": true,
+    "exact_b184_reference_bound_inherited_after_verification": true,
+    "necessary_near_saturation_portal_certified": true,
+    "b182_preimage_exists": false,
+    "b182_preimage_excluded": false,
+    "portal_trajectory_constructed": false,
+    "dynamics_constructed": false,
+    "global_continuation_certified": false,
+    "regularity_or_blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B182_NEAR_SATURATION_FINAL_ARC_PORTAL_NECESSITY_ONLY"
+  }
+}

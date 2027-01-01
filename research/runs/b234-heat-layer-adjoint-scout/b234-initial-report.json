@@ -1,0 +1,231 @@
+{
+  "schema_version": "b234-heat-layer-adjoint-scout-v1",
+  "verdict": "RECONNAISSANCE_ONLY",
+  "payload": {
+    "configuration": {
+      "run_label": "initial_ladder",
+      "heat_time": 0.01,
+      "delta": 0.01,
+      "beta": 1e-8,
+      "spectral_value": 2.5,
+      "phase_center": 0.7853981633974483,
+      "sine_terms": 96,
+      "vertical_grids": [
+        2048,
+        4096
+      ],
+      "cutoffs": [
+        {
+          "maximum_y_frequency": 3,
+          "maximum_z_frequency": 16
+        },
+        {
+          "maximum_y_frequency": 4,
+          "maximum_z_frequency": 24
+        },
+        {
+          "maximum_y_frequency": 5,
+          "maximum_z_frequency": 32
+        }
+      ]
+    },
+    "phase": {
+      "heat_time": 0.01,
+      "sine_terms": 96,
+      "mean_fprime_q": -0.0040702538842297825,
+      "normalization_mass": 0.0040702538842297825,
+      "winding_mean": -1.0,
+      "winding_error_from_minus_one": 0.0,
+      "plus_phase_root": 0.2176118123635467,
+      "minus_phase_root": 0.3253816275790896,
+      "plus_r4_at_b_equals_one": 0.0016346355606895234,
+      "minus_r4_at_b_equals_one": 0.00019714623598335,
+      "both_r4_positive_in_binary64": true
+    },
+    "grids": [
+      {
+        "vertical_grid": 2048,
+        "q_odd_symmetry_defect": 2.3592239273284576e-16,
+        "phase_reflection_defect": 3.9336239109596264e-14,
+        "coefficient_reality_defect": 2.093551136665103e-16,
+        "cutoffs": [
+          {
+            "maximum_y_frequency": 3,
+            "maximum_z_frequency": 16,
+            "matrix_dimension": 230,
+            "high_dimension": 222,
+            "smallest_full_singular_value": 3.449521022846155e-10,
+            "smallest_feshbach_singular_value": 3.885206741919514e-10,
+            "high_block_condition_number": 46858.980414591686,
+            "transport_skew_adjoint_defect": 1.588592771409646e-16,
+            "schur_solve_relative_residual": 6.719090055415358e-15,
+            "aggregate_response_boundary_energy_fraction": 0.32905568604312313,
+            "aggregate_response_y_boundary_energy_fraction": 0.3005007215762304,
+            "aggregate_response_z_boundary_energy_fraction": 0.04122471065376968,
+            "near_null_response_boundary_energy_fraction": 0.48579104697176634,
+            "near_null_response_y_boundary_energy_fraction": 0.4850605282751386,
+            "near_null_response_z_boundary_energy_fraction": 0.001039735447102429,
+            "change_from_previous_cutoff": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          },
+          {
+            "maximum_y_frequency": 4,
+            "maximum_z_frequency": 24,
+            "matrix_dimension": 440,
+            "high_dimension": 432,
+            "smallest_full_singular_value": 5.232960028881988e-8,
+            "smallest_feshbach_singular_value": 6.189583189095352e-8,
+            "high_block_condition_number": 55596.69856920106,
+            "transport_skew_adjoint_defect": 1.559356434422361e-16,
+            "schur_solve_relative_residual": 5.273815231681318e-13,
+            "aggregate_response_boundary_energy_fraction": 0.2371956425165621,
+            "aggregate_response_y_boundary_energy_fraction": 0.23204133137347777,
+            "aggregate_response_z_boundary_energy_fraction": 0.00930286344185129,
+            "near_null_response_boundary_energy_fraction": 0.10136872130148332,
+            "near_null_response_y_boundary_energy_fraction": 0.09439857573289337,
+            "near_null_response_z_boundary_energy_fraction": 0.008208230328203421,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 0.9998297632956367
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          },
+          {
+            "maximum_y_frequency": 5,
+            "maximum_z_frequency": 32,
+            "matrix_dimension": 714,
+            "high_dimension": 706,
+            "smallest_full_singular_value": 4.566626325899756e-9,
+            "smallest_feshbach_singular_value": 4.993887366020169e-9,
+            "high_block_condition_number": 76733.65070396631,
+            "transport_skew_adjoint_defect": 1.648752860829171e-16,
+            "schur_solve_relative_residual": 4.8625031328810833e-14,
+            "aggregate_response_boundary_energy_fraction": 0.029813930137677993,
+            "aggregate_response_y_boundary_energy_fraction": 0.020401895324889986,
+            "aggregate_response_z_boundary_energy_fraction": 0.012112732449771929,
+            "near_null_response_boundary_energy_fraction": 0.10591702776998145,
+            "near_null_response_y_boundary_energy_fraction": 0.1058655760003677,
+            "near_null_response_z_boundary_energy_fraction": 0.00009348996187445148,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 67.26589097550739
+            },
+            "change_from_previous_grid": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "vertical_grid": 4096,
+        "q_odd_symmetry_defect": 2.3592239273284576e-16,
+        "phase_reflection_defect": 3.933621027562342e-14,
+        "coefficient_reality_defect": 2.0935511366651044e-16,
+        "cutoffs": [
+          {
+            "maximum_y_frequency": 3,
+            "maximum_z_frequency": 16,
+            "matrix_dimension": 230,
+            "high_dimension": 222,
+            "smallest_full_singular_value": 3.449521022565826e-10,
+            "smallest_feshbach_singular_value": 3.885206741996379e-10,
+            "high_block_condition_number": 46858.98041442632,
+            "transport_skew_adjoint_defect": 1.5997085428805233e-16,
+            "schur_solve_relative_residual": 6.2926246742149446e-15,
+            "aggregate_response_boundary_energy_fraction": 0.3290556860431243,
+            "aggregate_response_y_boundary_energy_fraction": 0.30050072157623237,
+            "aggregate_response_z_boundary_energy_fraction": 0.04122471065376855,
+            "near_null_response_boundary_energy_fraction": 0.4857910469718428,
+            "near_null_response_y_boundary_energy_fraction": 0.48506052827521495,
+            "near_null_response_z_boundary_energy_fraction": 0.0010397354471027747,
+            "change_from_previous_cutoff": {
+              "comparison_available": false,
+              "relative_change": 0.0
+            },
+            "change_from_previous_grid": {
+              "comparison_available": true,
+              "relative_change": 4.8438138034318997e-14
+            }
+          },
+          {
+            "maximum_y_frequency": 4,
+            "maximum_z_frequency": 24,
+            "matrix_dimension": 440,
+            "high_dimension": 432,
+            "smallest_full_singular_value": 5.2329600289007963e-8,
+            "smallest_feshbach_singular_value": 6.18958318911911e-8,
+            "high_block_condition_number": 55596.698569238804,
+            "transport_skew_adjoint_defect": 1.6531952879045183e-16,
+            "schur_solve_relative_residual": 5.083330493363475e-13,
+            "aggregate_response_boundary_energy_fraction": 0.2371956425165944,
+            "aggregate_response_y_boundary_energy_fraction": 0.2320413313735097,
+            "aggregate_response_z_boundary_energy_fraction": 0.009302863441851146,
+            "near_null_response_boundary_energy_fraction": 0.10136872130146367,
+            "near_null_response_y_boundary_energy_fraction": 0.09439857573287237,
+            "near_null_response_z_boundary_energy_fraction": 0.00820823032819107,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 0.999829763295637
+            },
+            "change_from_previous_grid": {
+              "comparison_available": true,
+              "relative_change": 1.1898693727029287e-13
+            }
+          },
+          {
+            "maximum_y_frequency": 5,
+            "maximum_z_frequency": 32,
+            "matrix_dimension": 714,
+            "high_dimension": 706,
+            "smallest_full_singular_value": 4.566626326755182e-9,
+            "smallest_feshbach_singular_value": 4.993887366362169e-9,
+            "high_block_condition_number": 76733.65070375922,
+            "transport_skew_adjoint_defect": 1.736189015472661e-16,
+            "schur_solve_relative_residual": 4.7107390239741535e-14,
+            "aggregate_response_boundary_energy_fraction": 0.029813930137676296,
+            "aggregate_response_y_boundary_energy_fraction": 0.020401895324889542,
+            "aggregate_response_z_boundary_energy_fraction": 0.012112732449770347,
+            "near_null_response_boundary_energy_fraction": 0.10591702776968422,
+            "near_null_response_y_boundary_energy_fraction": 0.10586557600007278,
+            "near_null_response_z_boundary_energy_fraction": 0.00009348996187103425,
+            "change_from_previous_cutoff": {
+              "comparison_available": true,
+              "relative_change": 67.26589097551395
+            },
+            "change_from_previous_grid": {
+              "comparison_available": true,
+              "relative_change": 7.548439634793676e-14
+            }
+          }
+        ]
+      }
+    ],
+    "truth": {
+      "explicit_periodic_heat_kernel_profile_used": true,
+      "exact_b218_compact_layer_used": false,
+      "b227_compact_layer_theorem_applied": false,
+      "binary64_used": true,
+      "outward_interval_arithmetic_used": false,
+      "infinite_fourier_tail_bound_certified": false,
+      "full_feshbach_residual_certified": false,
+      "current_adjoint_kernel_decided": false,
+      "external_source_compatibility_decided": false,
+      "stationary_root_constructed": false,
+      "trajectory_controlled": false,
+      "navier_stokes_regularity_proved": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "payload_sha256": "1b24dd7f18d85e60cc9cb0e6ca4a0a870d4a51e8b1ee3005e68451b2633e62e9"
+}

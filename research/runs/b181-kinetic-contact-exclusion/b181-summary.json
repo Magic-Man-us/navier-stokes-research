@@ -1,0 +1,45 @@
+{
+  "schema_version": "b181-kinetic-contact-exclusion-summary-v1",
+  "scope": "b175_positive_amplitude_translation_orbit_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_shape_kinetic_contact_exclusion.py",
+      "sha256": "ce715f4f40d6e4e88f31379bb83ebfafa8d0fe21e2989d25df7b454a60db84ef"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b181-kinetic-contact-exclusion.md",
+      "sha256": "23af65f1d04d0172f2f2dfa0adde82ab53f85cd6b632c6927224ed6cd490d8e7"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b181-kinetic-contact-exclusion/README.md",
+      "sha256": "b8786e919cdfa62285628a0bff0fda3f424c1bd63b2c8c80b8e311b6d3cf7d02"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b181-kinetic-contact-exclusion/b181-kinetic-contact-exclusion.json",
+      "sha256": "c370c6c09732abb46c2a1a835f140dd962c9b0bc4ad056a7ccd3dc0f7e9ace2d"
+    }
+  ],
+  "mathematical_sha256": "efad7229a5ff1c3a76b265ce11a14fad6027ce59d28619fc2e52a91a39cfb3a7",
+  "orbit_contact_exclusion": "z>=0_implies_F<0",
+  "b180_pair_preimage_exclusion": "required_r>51200_but_reachable_r<5/2",
+  "truth_boundary": {
+    "exact_kinetic_budget_chain_certified": true,
+    "exact_positive_amplitude_translation_orbit_exclusion_certified": true,
+    "b180_pair_forward_preimage_excluded": true,
+    "first_crossing_needed": false,
+    "nonnegative_gap_excluded_on_entire_certified_orbit_only": true,
+    "zero_or_negative_production_orbit_points_addressed": true,
+    "all_shapes_or_all_states_excluded": false,
+    "reachability_elsewhere_certified_or_refuted": false,
+    "no_additional_cubic_estimate_used_in_b181_contact_chain": true,
+    "global_continuation_certified": false,
+    "blowup_certified": false,
+    "nse_regularity_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_KINETIC_BUDGET_EXCLUSION_OF_CANONICAL_CONTACTS_ON_THE_B175_POSITIVE_AMPLITUDE_TRANSLATION_ORBIT_ONLY"
+  }
+}

@@ -1,0 +1,326 @@
+from __future__ import annotations
+
+# ruff: noqa: I001, S101
+
+import hashlib
+from collections.abc import Sequence
+from fractions import Fraction
+from typing import TYPE_CHECKING, overload
+
+import pytest
+from pydantic import ValidationError
+
+import b68_g4_pilot as pilot
+import b57_two_scale_p4_generator as tail_generator
+import test_finite_support_clean_edge_obstruction as exact
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+
+class SliceRejectingSequence(Sequence[object]):
+    def __init__(self, length: int) -> None:
+        self.length = length
+        self.accessed = 0
+
+    def __len__(self) -> int:
+        return self.length
+
+    @overload
+    def __getitem__(self, index: int) -> object: ...
+
+    @overload
+    def __getitem__(self, index: slice) -> Sequence[object]: ...
+
+    def __getitem__(self, index: int | slice) -> object | Sequence[object]:
+        if isinstance(index, slice):
+            raise TypeError("sampled_size must not slice or materialize the full sequence")
+        if index >= self.length:
+            raise IndexError(index)
+        self.accessed += 1
+        return index
+
+
+class LateAbortProbe:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def __call__(self, output_directory: Path) -> pilot.RuntimeProbe:
+        if not output_directory.is_dir():
+            raise RuntimeError("the test probe requires an existing output directory")
+        self.calls += 1
+        available = (
+            pilot.START_AVAILABLE_GATE_BYTES
+            if self.calls == 1
+            else pilot.ABORT_AVAILABLE_GATE_BYTES - 1
+        )
+        return pilot.RuntimeProbe(
+            memory=pilot.MemorySnapshot(
+                total_bytes=128 * pilot.GIBIBYTE,
+                available_bytes=available,
+                swap_total_bytes=0,
+                swap_used_bytes=0,
+            ),
+            process_tree=pilot.ProcessTreeSnapshot(
+                process_count=1,
+                rss_bytes=1,
+                pss_bytes=1,
+            ),
+            scratch_bytes=0,
+        )
+
+
+def test_source_and_coefficient_locks_match_sealed_b67() -> None:
+    observed = pilot.observe_source_locks()
+
+    assert observed == pilot.SEALED_SOURCE_LOCKS
+    assert tuple((lock.support, lock.digest) for lock in pilot.COEFFICIENT_LOCKS) == (
+        (44, "2a0cd26a1536110f4619a73a2c13ff88b9571a0d16ef08eecbcb1f78275ba608"),
+        (658, "d6b2f9295fe8163b04738881a88fb8bebdf633078cd21dc908b1c73897b009df"),
+        (7_478, "1e63f625c5c7ef14c7ff4c4d8a218ccd6e9b8b0895fd551ca10fa505491e1555"),
+        (58_142, "585f81d801464b84fd30108fafb530b09c2357680ac509047ba2135c7c346b7a"),
+        (341_258, "20884b8a3761ae3c615426421d82fb6bf4612cf37627d70e65e5f455ca668b64"),
+    )
+
+
+def test_phase_one_contract_rejects_more_than_one_worker() -> None:
+    payload = pilot.PHASE_ONE_CONTRACT.model_dump()
+    payload["worker_count"] = 2
+
+    with pytest.raises(ValidationError):
+        pilot.PerformanceContract.model_validate(payload)
+
+
+def test_phase_one_contract_forbids_resume() -> None:
+    assert pilot.PHASE_ONE_CONTRACT.resume_supported is False
+    assert (
+        pilot.PHASE_ONE_CONTRACT.failed_directory_policy
+        == "incomplete-negative-evidence-requires-fresh-output"
+    )
+
+
+def test_sampled_size_never_materializes_or_pickles_the_full_sequence() -> None:
+    sequence = SliceRejectingSequence(pilot.DEEP_SIZE_SAMPLE_ITEMS * 4)
+
+    sample = pilot.sampled_size(sequence, "bounded-sequence")
+
+    assert sample.sampled_items == pilot.DEEP_SIZE_SAMPLE_ITEMS
+    assert sample.pickle_scope == "bounded-sample-only"
+    assert sample.bounded_sample_pickle_bytes > 0
+    assert sequence.accessed <= pilot.DEEP_SIZE_SAMPLE_ITEMS + 1
+
+
+def test_process_rollup_rejects_a_missing_identified_pid() -> None:
+    with pytest.raises(RuntimeError, match="smaps_rollup"):
+        pilot.process_rollup(2_147_483_647)
+
+
+def test_monitor_stop_propagates_a_late_abort(tmp_path: Path) -> None:
+    writer = pilot.RawLedgerWriter(tmp_path / "events.jsonl")
+    monitor = pilot.TelemetryMonitor(writer, tmp_path, probe=LateAbortProbe())
+    monitor.start()
+
+    with pytest.raises(RuntimeError, match="memavailable-below-32-gib"):
+        monitor.stop()
+
+    assert not (tmp_path / pilot.SUMMARY_NAME).exists()
+
+
+@pytest.mark.parametrize(
+    ("available", "swap", "rss", "pss", "expected"),
+    (
+        (pilot.ABORT_AVAILABLE_GATE_BYTES - 1, 0, 0, 0, "memavailable-below-32-gib"),
+        (pilot.ABORT_AVAILABLE_GATE_BYTES, 1, 0, 0, "swap-growth"),
+        (
+            pilot.ABORT_AVAILABLE_GATE_BYTES,
+            0,
+            0,
+            pilot.PILOT_PSS_GATE_BYTES,
+            "tree-pss-at-or-above-48-gib",
+        ),
+        (
+            pilot.ABORT_AVAILABLE_GATE_BYTES,
+            0,
+            pilot.PILOT_RSS_GATE_BYTES,
+            0,
+            "tree-rss-at-or-above-72-gib",
+        ),
+        (pilot.ABORT_AVAILABLE_GATE_BYTES, 0, 0, 0, None),
+    ),
+)
+def test_memory_abort_gates_are_exact(
+    available: int,
+    swap: int,
+    rss: int,
+    pss: int,
+    expected: str | None,
+) -> None:
+    memory = pilot.MemorySnapshot(
+        total_bytes=128 * pilot.GIBIBYTE,
+        available_bytes=available,
+        swap_total_bytes=swap,
+        swap_used_bytes=swap,
+    )
+    tree = pilot.ProcessTreeSnapshot(process_count=1, rss_bytes=rss, pss_bytes=pss)
+
+    assert pilot.memory_abort_reason(memory, tree, 0) == expected
+
+
+def test_bisect_bucket_enumeration_matches_naive() -> None:
+    fields = pilot.small_witness_fields()
+    boundaries = pilot.small_witness_boundaries(fields)
+    c0, c1, c2, c3, c4 = fields
+    mixed_components = ((c0, c4), (c1, c3))
+
+    for boundary in boundaries:
+        for left, right in mixed_components:
+            assert pilot.bisect_mixed_pairs(left, right, boundary) == pilot.naive_mixed_pairs(
+                left, right, boundary
+            )
+        assert pilot.bisect_self_pairs(c2, boundary) == pilot.naive_self_pairs(c2, boundary)
+
+
+def test_diagonal_c_is_twice_the_unordered_diagonal_d() -> None:
+    c2 = pilot.small_witness_fields()[2]
+    curls = exact._field_curl(c2)
+
+    for mode, value in sorted(c2.items()):
+        _, direct = pilot.pair_contribution(
+            (mode, value, curls[mode]),
+            (mode, value, curls[mode]),
+        )
+        _, diagonal = pilot.diagonal_contribution(mode, value, curls[mode])
+        assert direct == exact._vector_scale(diagonal, (Fraction(2), Fraction()))
+
+
+def test_projection_after_sum_equals_sum_of_projections() -> None:
+    mode = (2, -1, 3)
+    left = pilot.make_vector((Fraction(2), Fraction(-3), Fraction(5)))
+    right = pilot.make_vector((Fraction(-7), Fraction(11), Fraction(13)))
+
+    projected_sum = exact._project_mode(mode, exact._vector_add(left, right))
+    sum_projected = exact._vector_add(
+        exact._project_mode(mode, left),
+        exact._project_mode(mode, right),
+    )
+
+    assert projected_sum == sum_projected
+
+
+def test_streamed_signed_digest_matches_in_memory_hermitian_digest() -> None:
+    fields = pilot.small_witness_fields()
+    boundaries = pilot.small_witness_boundaries(fields)
+    representatives = pilot.contract_all_buckets(fields, boundaries)
+
+    streamed = pilot.signed_digest(tuple(sorted(representatives.items())))
+    in_memory = tail_generator._field_digest(pilot.full_hermitian(representatives))
+
+    assert streamed == in_memory
+
+
+def test_online_adapted_norm_matches_in_memory_balanced_sum() -> None:
+    fields = pilot.small_witness_fields()
+    boundaries = pilot.small_witness_boundaries(fields)
+    representatives = pilot.contract_all_buckets(fields, boundaries)
+    records = tuple(sorted(representatives.items()))
+
+    assert pilot.online_adapted_norm(records) == pilot.in_memory_adapted_norm(records)
+
+
+def test_small_witness_bucket_contraction_matches_naive_and_stock() -> None:
+    fields = pilot.small_witness_fields()
+    boundaries = pilot.small_witness_boundaries(fields)
+    bucketed = pilot.contract_all_buckets(fields, boundaries)
+    naive = pilot.naive_g4_representatives(fields)
+    stock = pilot.stock_g4(fields)
+    records = tuple(sorted(bucketed.items()))
+    norm = pilot.online_adapted_norm(records)
+    norm_digest = hashlib.sha256(f"{norm.numerator}/{norm.denominator}".encode()).hexdigest()
+
+    assert bucketed == naive
+    assert pilot.full_hermitian(bucketed) == stock
+    assert len(bucketed) == pilot.EXPECTED_SMALL_WITNESS_SUPPORT
+    assert pilot.signed_digest(records) == pilot.EXPECTED_SMALL_WITNESS_DIGEST
+    assert norm_digest == pilot.EXPECTED_SMALL_WITNESS_NORM_DIGEST
+    items, curls = pilot.prepare_fields(fields)
+    zero = pilot.dedicated_zero_pass(items, curls)
+    assert zero.record_count == pilot.EXPECTED_SMALL_WITNESS_ZERO_RECORDS
+    assert zero.value == exact.ZERO_VECTOR
+
+
+def density_rows() -> tuple[pilot.BucketDensity, ...]:
+    component_sums = pilot.EXPECTED_REPRESENTATIVE_PAIR_SUMS
+    rows: list[pilot.BucketDensity] = []
+    for index in range(pilot.EXPECTED_BUCKET_COUNT):
+        key_count = (
+            pilot.BUCKET_KEY_LIMIT
+            if index + 1 < pilot.EXPECTED_BUCKET_COUNT
+            else pilot.EXPECTED_REPRESENTATIVE_COUNT
+            - (pilot.EXPECTED_BUCKET_COUNT - 1) * pilot.BUCKET_KEY_LIMIT
+        )
+        counts = component_sums if index == 1 else (0, 0, 0)
+        rows.append(
+            pilot.BucketDensity(
+                boundary=pilot.BucketBoundary(
+                    index=index,
+                    lower=(index + 1, 0, 0),
+                    upper_exclusive=(index + 2, 0, 0)
+                    if index + 1 < pilot.EXPECTED_BUCKET_COUNT
+                    else None,
+                    key_count=key_count,
+                ),
+                component_pair_counts=counts,
+                total_pair_count=sum(counts),
+            )
+        )
+    return tuple(rows)
+
+
+def test_density_table_rejects_sum_and_selection_mutations(tmp_path: Path) -> None:
+    table = pilot.make_density_table(density_rows())
+    assert table.component_sums == pilot.EXPECTED_REPRESENTATIVE_PAIR_SUMS
+    assert table.selected_indices == (0, 113, 57, 1, 2)
+    target = tmp_path / pilot.DENSITY_TABLE_NAME
+    pilot.atomic_write_model(target, table)
+    reconstructed = pilot.DensityTable.model_validate_json(target.read_text())
+    assert reconstructed == table
+
+    forged_sum = table.model_dump()
+    forged_sum["component_sums"] = (
+        table.component_sums[0] + 1,
+        table.component_sums[1],
+        table.component_sums[2],
+    )
+    with pytest.raises(ValidationError):
+        pilot.DensityTable.model_validate(forged_sum)
+
+    forged_rows = table.model_dump()
+    rows = list(forged_rows["rows"])
+    first_row = dict(rows[0])
+    first_row["component_pair_counts"] = (1, 0, 0)
+    first_row["total_pair_count"] = 1
+    rows[0] = first_row
+    forged_rows["rows"] = rows
+    with pytest.raises(ValidationError):
+        pilot.DensityTable.model_validate(forged_rows)
+
+    forged_selection = table.model_dump()
+    forged_selection["selected_indices"] = (0, 113, 57, 3, 2)
+    with pytest.raises(ValidationError):
+        pilot.DensityTable.model_validate(forged_selection)
+
+
+def test_freeze_manifest_locks_every_executed_source() -> None:
+    freeze = pilot.verify_freeze_manifest()
+    assert freeze.tracked_worktree_clean
+    assert freeze.manifest_digest == pilot.sha256_path(pilot.FREEZE_MANIFEST_PATH)
+
+    payload = freeze.manifest.model_dump()
+    entries = list(payload["entries"])
+    first = dict(entries[0])
+    first["digest"] = "0" * 64
+    entries[0] = first
+    payload["entries"] = entries
+    forged = pilot.FreezeManifest.model_validate(payload)
+    with pytest.raises(RuntimeError, match="freeze manifest"):
+        pilot.verify_manifest_entries(forged)

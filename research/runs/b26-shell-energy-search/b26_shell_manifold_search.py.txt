@@ -1,0 +1,326 @@
+from __future__ import annotations
+
+import json
+import logging
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass
+from itertools import combinations
+from math import cos, exp, pi, sin, sqrt
+
+import numpy as np
+
+sys.path[:0] = ["/tmp", "src", "tests"]
+
+import b21_scout as scout
+import test_nonlinear_weight_log_gradient_robustness as phase_source
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger(__name__)
+
+type Parameters = tuple[float, float, float, float, float]
+
+AXIS_MODES = {(1, 0, 0), (0, 1, 0), (0, 0, 1)}
+DIAGONAL_MODE = (1, 1, 0)
+SHELL_MODE = (1, 2, 0)
+TWIST_MODE = (0, 2, 1)
+
+
+@dataclass(frozen=True)
+class Invariants:
+    normalized_stretching: float
+    normalized_dissipation: float
+    crossing: float
+    stretching_rate: float
+    crossing_rate: float
+
+
+def base_field() -> scout.Field:
+    source = phase_source._phase_shape("1")
+    return {
+        mode: np.asarray(
+            [float(component[0]) + 1j * float(component[1]) for component in value],
+            dtype=np.complex128,
+        )
+        for mode, value in source.items()
+    }
+
+
+BASE_FIELD = base_field()
+
+
+def build(parameters: np.ndarray) -> scout.Field:
+    axis_scale, diagonal_scale, shell_scale, twist_scale = (
+        exp(float(value)) for value in parameters[:4]
+    )
+    phase = cos(float(parameters[4])) + 1j * sin(float(parameters[4]))
+    result: scout.Field = {}
+    for mode, value in BASE_FIELD.items():
+        if not scout.representative(mode):
+            continue
+        if mode in AXIS_MODES:
+            factor = axis_scale
+        elif mode == DIAGONAL_MODE:
+            factor = diagonal_scale
+        elif mode == SHELL_MODE:
+            factor = shell_scale
+        elif mode == TWIST_MODE:
+            factor = twist_scale * phase
+        else:
+            raise AssertionError(mode)
+        scout.set_mode(result, mode, factor * value)
+    return result
+
+
+def invariants(parameters: np.ndarray) -> Invariants:
+    field = build(parameters)
+    norm = scout.inner(field, field)
+    nonlinear = scout.nonlinear(field)
+    lambda_field = scout.lam(field)
+    stretching = scout.inner(field, nonlinear)
+    dissipation = scout.inner(field, lambda_field)
+    if norm <= 0 or stretching <= 0 or dissipation <= 0:
+        raise ArithmeticError("inadmissible budget")
+    direction_z = scout.add(
+        scout.scale(nonlinear, 1 / stretching),
+        scout.scale(lambda_field, -1 / dissipation),
+    )
+    nonlinear_rate = scout.linearized(field, direction_z)
+    lambda_rate = scout.lam(direction_z)
+    nonlinear_on_nonlinear = scout.linearized(field, nonlinear)
+    mixed = scout.add(scout.linearized(field, lambda_field), scout.lam(nonlinear))
+    stretching_rate_raw = scout.stretching_derivative(field, direction_z)
+    dissipation_rate_raw = 2 * scout.inner(direction_z, lambda_field)
+
+    q4 = scout.inner(nonlinear, nonlinear) + scout.inner(field, nonlinear_on_nonlinear)
+    q3 = -2 * scout.inner(nonlinear, lambda_field) - scout.inner(field, mixed)
+    q2 = scout.inner(lambda_field, lambda_field) + scout.inner(field, scout.lam(lambda_field))
+
+    second_nonlinear = scout.linearized(direction_z, nonlinear)
+    iterated_nonlinear = scout.linearized(field, nonlinear_rate)
+    q4_rate = (
+        2 * scout.inner(nonlinear, nonlinear_rate)
+        + scout.inner(direction_z, nonlinear_on_nonlinear)
+        + scout.inner(field, scout.add(second_nonlinear, iterated_nonlinear))
+    )
+    mixed_rate = scout.add(
+        scout.linearized(direction_z, lambda_field),
+        scout.linearized(field, lambda_rate),
+        scout.lam(nonlinear_rate),
+    )
+    q3_rate = (
+        -2
+        * (
+            scout.inner(nonlinear_rate, lambda_field)
+            + scout.inner(nonlinear, lambda_rate)
+        )
+        - scout.inner(direction_z, mixed)
+        - scout.inner(field, mixed_rate)
+    )
+    q2_rate = (
+        2 * scout.inner(lambda_rate, lambda_field)
+        + scout.inner(direction_z, scout.lam(lambda_field))
+        + scout.inner(field, scout.lam(lambda_rate))
+    )
+    raw_crossing = q4 / stretching**2 + q3 / (stretching * dissipation) + q2 / dissipation**2
+    raw_crossing_rate = (
+        q4_rate / stretching**2
+        - 2 * q4 * stretching_rate_raw / stretching**3
+        + q3_rate / (stretching * dissipation)
+        - q3
+        * (stretching_rate_raw * dissipation + stretching * dissipation_rate_raw)
+        / (stretching**2 * dissipation**2)
+        + q2_rate / dissipation**2
+        - 2 * q2 * dissipation_rate_raw / dissipation**3
+    )
+    return Invariants(
+        normalized_stretching=stretching / norm**1.5,
+        normalized_dissipation=dissipation / norm,
+        crossing=norm * raw_crossing,
+        stretching_rate=1.5 * norm * stretching_rate_raw / stretching,
+        crossing_rate=1.5 * norm**2 * raw_crossing_rate,
+    )
+
+
+def find_phase_root(parameters: np.ndarray) -> np.ndarray:
+    points: list[tuple[float, float]] = []
+    for index in range(129):
+        theta = 2 * pi * index / 128
+        trial = parameters.copy()
+        trial[4] = theta
+        points.append((theta, invariants(trial).crossing))
+    for (left_theta, left_value), (right_theta, right_value) in zip(points, points[1:]):
+        if left_value * right_value > 0:
+            continue
+        for _ in range(64):
+            middle = (left_theta + right_theta) / 2
+            trial = parameters.copy()
+            trial[4] = middle
+            middle_value = invariants(trial).crossing
+            if left_value * middle_value <= 0:
+                right_theta = middle
+            else:
+                left_theta, left_value = middle, middle_value
+        result = parameters.copy()
+        result[4] = (left_theta + right_theta) / 2
+        return result
+    raise RuntimeError("seed phase has no crossing")
+
+
+def constraint(parameters: np.ndarray, target: tuple[float, float]) -> np.ndarray:
+    packet = invariants(parameters)
+    return np.asarray(
+        (
+            (packet.normalized_stretching - target[0]) / abs(target[0]),
+            (packet.normalized_dissipation - target[1]) / target[1],
+            packet.crossing / 1000,
+        )
+    )
+
+
+def solve(initial: np.ndarray, target: tuple[float, float]) -> np.ndarray | None:
+    current = initial.copy()
+    damping = 1e-8
+    for _ in range(48):
+        try:
+            residual = constraint(current, target)
+        except (ArithmeticError, AssertionError, np.linalg.LinAlgError):
+            return None
+        if np.linalg.norm(residual, ord=np.inf) < 2e-9:
+            current[4] = current[4] % (2 * pi)
+            return current
+        jacobian = np.empty((3, 5))
+        for column in range(5):
+            step = 2e-5
+            shifted = current.copy()
+            shifted[column] += step
+            try:
+                jacobian[:, column] = (constraint(shifted, target) - residual) / step
+            except (ArithmeticError, AssertionError, np.linalg.LinAlgError):
+                return None
+        gram = jacobian @ jacobian.T + damping * np.eye(3)
+        try:
+            delta = -jacobian.T @ np.linalg.solve(gram, residual)
+        except np.linalg.LinAlgError:
+            return None
+        norm = np.linalg.norm(delta)
+        if norm > 0.5:
+            delta *= 0.5 / norm
+        accepted = False
+        for exponent in range(9):
+            candidate = current + (0.5**exponent) * delta
+            candidate[:4] = np.clip(candidate[:4], -2.3, 2.3)
+            try:
+                candidate_norm = np.linalg.norm(constraint(candidate, target))
+            except (ArithmeticError, AssertionError, np.linalg.LinAlgError):
+                continue
+            if candidate_norm < np.linalg.norm(residual):
+                current = candidate
+                accepted = True
+                break
+        if not accepted:
+            return None
+    return None
+
+
+def worker(task: tuple[int, tuple[float, float], Parameters]) -> list[dict[str, object]]:
+    seed, target, seed_parameters = task
+    random = np.random.default_rng(seed)
+    root = np.asarray(seed_parameters)
+    rows: list[dict[str, object]] = []
+    for _ in range(2):
+        initial = root + random.normal(0, (0.35, 0.35, 0.45, 0.45, 1.0))
+        solution = solve(initial, target)
+        if solution is None:
+            continue
+        packet = invariants(solution)
+        rows.append(
+            {
+                "parameters": solution.tolist(),
+                "normalized_stretching": packet.normalized_stretching,
+                "normalized_dissipation": packet.normalized_dissipation,
+                "crossing": packet.crossing,
+                "stretching_rate": packet.stretching_rate,
+                "crossing_rate": packet.crossing_rate,
+            }
+        )
+    return rows
+
+
+def unique_rows(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    unique: dict[tuple[int, ...], dict[str, object]] = {}
+    for row in rows:
+        parameters = row["parameters"]
+        assert isinstance(parameters, list)
+        key = tuple(round(float(value) * 100_000) for value in parameters)
+        unique[key] = row
+    return list(unique.values())
+
+
+def circuits(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    if not rows:
+        return []
+    crossing_scale = np.median([abs(float(row["crossing_rate"])) for row in rows])
+    crossing_scale = max(crossing_scale, 1.0)
+    result: list[dict[str, object]] = []
+    for indices in combinations(range(len(rows)), 3):
+        matrix = np.asarray(
+            [
+                [float(rows[index]["stretching_rate"]) for index in indices],
+                [float(rows[index]["crossing_rate"]) / crossing_scale for index in indices],
+                [1.0, 1.0, 1.0],
+            ]
+        )
+        try:
+            weights = np.linalg.solve(matrix, np.asarray((0.0, 0.0, 1.0)))
+        except np.linalg.LinAlgError:
+            continue
+        if np.min(weights) <= 1e-5:
+            continue
+        result.append(
+            {
+                "indices": indices,
+                "weights": weights.tolist(),
+                "area": abs(float(np.linalg.det(matrix))),
+            }
+        )
+    return sorted(result, key=lambda row: float(row["area"]), reverse=True)[:20]
+
+
+def main() -> None:
+    seed = np.asarray((0.0, 0.0, 0.0, np.log(0.6), 0.0))
+    seed = find_phase_root(seed)
+    seed_packet = invariants(seed)
+    target = (seed_packet.normalized_stretching, seed_packet.normalized_dissipation)
+    tasks = [
+        (26_000 + index, target, tuple(float(value) for value in seed))
+        for index in range(12)
+    ]
+    with ProcessPoolExecutor(max_workers=12) as executor:
+        rows = unique_rows([row for block in executor.map(worker, tasks) for row in block])
+    document = {
+        "seed": seed.tolist(),
+        "target": target,
+        "solution_count": len(rows),
+        "rate_ranges": {
+            "stretching_rate": [
+                min(float(row["stretching_rate"]) for row in rows),
+                max(float(row["stretching_rate"]) for row in rows),
+            ],
+            "crossing_rate": [
+                min(float(row["crossing_rate"]) for row in rows),
+                max(float(row["crossing_rate"]) for row in rows),
+            ],
+        }
+        if rows
+        else {},
+        "circuits": circuits(rows),
+        "rows": rows,
+    }
+    with open("/tmp/b26_shell_manifold_search.json", "w", encoding="utf-8") as stream:
+        json.dump(document, stream, indent=2)
+    logger.info(json.dumps({key: value for key, value in document.items() if key != "rows"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

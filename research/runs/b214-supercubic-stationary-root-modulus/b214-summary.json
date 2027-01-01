@@ -1,0 +1,52 @@
+{
+  "schema_version": "b214-supercubic-stationary-root-modulus-summary-v1",
+  "verdict": "UNIFORM_SUPERCUBIC_STATIONARY_ROOT_MODULUS_ONLY",
+  "mathematical_sha256": "85b9717dffe18c9c607245769eeb25d9f8ef1a7d2fe6383ecbbb8f5647e5c059",
+  "artifacts": [
+    {
+      "role": "dependency_b208",
+      "path": "proofs/b208-shear-kernel-rigidity.md",
+      "sha256": "0b009aa3b9f58a27784d53990ad5d5b7d1057e591ffc0a75ae413519092ad439"
+    },
+    {
+      "role": "dependency_b211",
+      "path": "proofs/b211-horizontal-gate-escape-no-go.md",
+      "sha256": "e3d2f49c75d8c3b6e3cb727d1e357d82b45eba046c9a9246f3531bf29b245a1a"
+    },
+    {
+      "role": "dependency_b213",
+      "path": "proofs/b213-compensated-shear-stress.md",
+      "sha256": "60935e3d3341892ceb33794fba58d3411dfb07b41e565a352bff6c8690255571"
+    },
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/supercubic_stationary_root_modulus.py",
+      "sha256": "a285529960cb5708658967b016ee3389d3a3cbadb7229f2c1b36a0bb5c7bf623"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b214-supercubic-stationary-root-modulus.md",
+      "sha256": "6c6c1f94de92b5531c4419a9ea4f3a41150b808955a94bb5e923a54b175f4962"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b214-supercubic-stationary-root-modulus.md",
+      "sha256": "fe0d3b09d616d9fc1f34fd5ff63775b25d46b3b57148da05f474a62b2ba51665"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b214-supercubic-stationary-root-modulus/README.md",
+      "sha256": "80f14a4e795ed3344ffa8d983371e39565668959bf9d871157dbadc66d56470a"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b214-supercubic-stationary-root-modulus/b214-certificate.json",
+      "sha256": "ec296554b398ca2e9ff210ff68bae1e5b043abfbff62e2eed470a87daa2086a9"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b214_supercubic_stationary_root_modulus.py",
+      "sha256": "b2671e80561fddb01f7f5e9d78409b056ab60fc73c10e24121a8ec0a18c933a0"
+    }
+  ]
+}

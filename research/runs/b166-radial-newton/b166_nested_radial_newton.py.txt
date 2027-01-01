@@ -1,0 +1,375 @@
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import resource
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, "/tmp")
+import b164_continuum_tail_rescue as continuum
+import b164_radial_newton_preflight as base
+
+
+CG_TOLERANCE = 1.0e-10
+LOW_RESIDUAL_TOLERANCE = 1.0e-12
+NEWTON_ITERATIONS = 6
+
+
+def support(radius: int) -> tuple[tuple[int, int, int], ...]:
+    return tuple(
+        mode
+        for mode in (
+            (first, second, third)
+            for first in range(-radius + 1, radius)
+            for second in range(-radius + 1, radius)
+            for third in range(-radius + 1, radius)
+            if (first, second, third) != (0, 0, 0)
+            and first * first + second * second + third * third < radius * radius
+        )
+        if base.canonical(mode)
+    )
+
+
+def configure(radius: int, low_grid: int, complete_grid: int) -> None:
+    base.LOW_SUPPORT = support(radius)
+    base.LOW_WEIGHTS = np.repeat(
+        np.asarray(
+            [
+                math.sqrt(2.0) * sum(component * component for component in mode)
+                for mode in base.LOW_SUPPORT
+            ],
+            dtype=np.float64,
+        ),
+        4,
+    )
+    base.TRANSVERSE_BASES = tuple(base._transverse_basis(mode) for mode in base.LOW_SUPPORT)
+    base.LOW_GRID = low_grid
+    base.COMPLETE_GRID = complete_grid
+    base.CG_TOLERANCE = CG_TOLERANCE
+
+
+def embed(
+    source_parameters: np.ndarray,
+    source_support: tuple[tuple[int, int, int], ...],
+) -> np.ndarray:
+    offsets = {mode: 4 * index for index, mode in enumerate(base.LOW_SUPPORT)}
+    result = np.zeros(4 * len(base.LOW_SUPPORT), dtype=np.float64)
+    for index, mode in enumerate(source_support):
+        destination = offsets[mode]
+        result[destination : destination + 4] = source_parameters[4 * index : 4 * index + 4]
+    return base._normalized_parameters(result)
+
+
+def support_summary(parameters: np.ndarray, radius: int) -> dict[str, object]:
+    magnitudes = np.asarray(
+        [np.linalg.norm(parameters[4 * index : 4 * index + 4]) for index in range(len(base.LOW_SUPPORT))]
+    )
+    active = magnitudes > 1.0e-15
+    return {
+        "container_representatives": len(base.LOW_SUPPORT),
+        "representatives_above_1e_15": int(np.count_nonzero(active)),
+        "representatives_above_1e_12": int(np.count_nonzero(magnitudes > 1.0e-12)),
+        "maximum_mode_norm_squared_above_1e_15": max(
+            sum(component * component for component in mode)
+            for mode, keep in zip(base.LOW_SUPPORT, active, strict=True)
+            if keep
+        ),
+        "maximum_coordinate_bandwidth_above_1e_15": max(
+            max(abs(component) for component in mode)
+            for mode, keep in zip(base.LOW_SUPPORT, active, strict=True)
+            if keep
+        ),
+        "outer_half_coefficient_square_fraction": float(
+            sum(
+                magnitudes[index] ** 2
+                for index, mode in enumerate(base.LOW_SUPPORT)
+                if sum(component * component for component in mode) >= (radius // 2) ** 2
+            )
+        ),
+        "maximum_representative_magnitude": float(np.max(magnitudes)),
+        "minimum_active_representative_magnitude": float(np.min(magnitudes[active])),
+    }
+
+
+def exact_pair_mask(radius: int, grid_size: int) -> tuple[np.ndarray, float, int]:
+    indicator = np.zeros((grid_size, grid_size, grid_size), dtype=np.float64)
+    signed = set(base.LOW_SUPPORT) | {
+        tuple(-component for component in mode) for mode in base.LOW_SUPPORT
+    }
+    for mode in signed:
+        indicator[base.mode_index(mode, grid_size)] = 1.0
+    counts_float = np.fft.ifftn(np.fft.fftn(indicator) ** 2).real
+    counts_integer = np.rint(counts_float)
+    rounding_error = float(np.max(np.abs(counts_float - counts_integer)))
+    pair = counts_integer > 0.5
+    pair |= indicator > 0.5
+    pair[0, 0, 0] = False
+    return pair, rounding_error, len(signed)
+
+
+def complete_residual(
+    parameters: np.ndarray,
+    radius: int,
+    complete_grid: int,
+) -> dict[str, object]:
+    operators = base.spectral(complete_grid, active_bandwidth=2 * radius - 2)
+    shape = base.RawShapeOperator(operators, parameters)
+    pair_mask, integer_error, signed_source_count = exact_pair_mask(radius, complete_grid)
+    coefficient_square = base.VOLUME * np.sum(np.abs(shape.g) ** 2, axis=0)
+    mode_axis = np.fft.fftfreq(complete_grid, d=1.0 / complete_grid)
+    first, second, third = np.meshgrid(mode_axis, mode_axis, mode_axis, indexing="ij")
+    wave_square = first * first + second * second + third * third
+    bandwidth = np.maximum.reduce((np.abs(first), np.abs(second), np.abs(third))).astype(np.int64)
+    x_square = float(np.sum(coefficient_square[pair_mask]))
+    e_square = float(np.sum((wave_square * coefficient_square)[pair_mask]))
+    low_mask = pair_mask & (wave_square < radius * radius)
+    low_x_square = float(np.sum(coefficient_square[low_mask]))
+    low_e_square = float(np.sum((wave_square * coefficient_square)[low_mask]))
+    outside = np.logical_not(pair_mask)
+    outside[0, 0, 0] = False
+    shells: list[dict[str, float | int]] = []
+    for shell in range(1, 2 * radius - 1):
+        shell_mask = pair_mask & (bandwidth == shell)
+        if not np.any(shell_mask):
+            continue
+        shell_x = float(np.sum(coefficient_square[shell_mask]))
+        shell_e = float(np.sum((wave_square * coefficient_square)[shell_mask]))
+        shells.append(
+            {
+                "bandwidth": shell,
+                "signed_modes": int(np.count_nonzero(shell_mask)),
+                "E_star_residual": math.sqrt(shell_e),
+                "X_star_residual": math.sqrt(shell_x),
+            }
+        )
+    return {
+        "grid_size": complete_grid,
+        "source_signed_modes": signed_source_count,
+        "pair_signed_modes": int(np.count_nonzero(pair_mask)),
+        "pair_real_coordinates": 2 * int(np.count_nonzero(pair_mask)),
+        "pair_integer_rounding_error": integer_error,
+        "maximum_pair_bandwidth": int(np.max(bandwidth[pair_mask])),
+        "E_star_complete": math.sqrt(e_square),
+        "X_star_complete": math.sqrt(x_square),
+        "E_star_low": math.sqrt(low_e_square),
+        "X_star_low": math.sqrt(low_x_square),
+        "E_star_outer": math.sqrt(max(0.0, e_square - low_e_square)),
+        "X_star_outer": math.sqrt(max(0.0, x_square - low_x_square)),
+        "maximum_coefficient_outside_pair_support": float(
+            np.sqrt(np.max(coefficient_square[outside]) / base.VOLUME)
+        ),
+        "zero_mode_norm": float(np.linalg.norm(shape.g[:, 0, 0, 0])),
+        "enstrophy": shape.e,
+        "stretching": shape.s,
+        "dissipation": shape.d,
+        "log_theta": shape.log_theta,
+        "shells": shells,
+    }
+
+
+def tail_check(parameters: np.ndarray, radius: int, grid_size: int) -> dict[str, object]:
+    rows: list[tuple[tuple[int, int, int], np.ndarray]] = []
+    for index, mode in enumerate(base.LOW_SUPPORT):
+        first, second = base.TRANSVERSE_BASES[index]
+        offset = 4 * index
+        coefficient = (
+            complex(parameters[offset], parameters[offset + 1]) * first
+            + complex(parameters[offset + 2], parameters[offset + 3]) * second
+        )
+        rows.append((mode, np.asarray(coefficient, dtype=np.complex128)))
+        rows.append((tuple(-component for component in mode), np.conjugate(coefficient)))
+    frozen = tuple(rows)
+    a_one, a_two = continuum.coefficient_majorants(frozen)
+    velocity = continuum.velocity_hat(frozen, grid_size)
+    gradient, vorticity = continuum.physical_derivatives(velocity)
+    (
+        gradient_operator,
+        _,
+        omega,
+        _,
+        gradient_frobenius,
+        _,
+    ) = continuum.sampled_maxima(gradient, vorticity)
+    interpolation = 3.0 * a_two * math.sqrt(3.0) * math.pi / grid_size
+    sampled_operator = gradient_operator + 2.0 * omega
+    sampled_frobenius = gradient_frobenius + 2.0 * omega
+    roundoff = continuum.fft_roundoff_allowance(grid_size, a_one, sampled_frobenius)
+    input_allowance = (
+        (3.0 + 2.0 * math.sqrt(3.0))
+        * ((2**20 * continuum.UNIT_ROUNDOFF) / (1.0 - 2**20 * continuum.UNIT_ROUNDOFF))
+        * a_one
+    )
+    m_operator = sampled_operator + interpolation + roundoff["total"] + input_allowance
+    m_frobenius = sampled_frobenius + interpolation + roundoff["total"] + input_allowance
+    operator_grid = max(3 * (radius - 1) + 4, 52)
+    if operator_grid % 2:
+        operator_grid += 1
+    operators = base.spectral(operator_grid, active_bandwidth=radius - 1)
+    shape = base.RawShapeOperator(operators, parameters)
+    factor = 4.0 * shape.d / (3.0 * shape.s * radius * radius)
+    return {
+        "grid_size": grid_size,
+        "a_one": a_one,
+        "a_two": a_two,
+        "sampled_gradient_operator": gradient_operator,
+        "sampled_gradient_frobenius": gradient_frobenius,
+        "sampled_omega": omega,
+        "interpolation_allowance": interpolation,
+        "roundoff_allowance": roundoff,
+        "input_allowance": input_allowance,
+        "m_operator_upper": m_operator,
+        "m_frobenius_upper": m_frobenius,
+        "q_operator_upper": factor * m_operator,
+        "q_frobenius_upper": factor * m_frobenius,
+        "q_operator_passes": factor * m_operator < 1.0,
+        "q_frobenius_passes": factor * m_frobenius < 1.0,
+    }
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--radius", type=int, required=True)
+    parser.add_argument("--source-radius", type=int, required=True)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--low-grid", type=int, required=True)
+    parser.add_argument("--complete-grid", type=int, required=True)
+    parser.add_argument("--tail-grid", type=int, default=256)
+    args = parser.parse_args()
+    started = time.perf_counter()
+    configure(args.radius, args.low_grid, args.complete_grid)
+    source_parameters = np.asarray(json.loads(args.source.read_text()), dtype=np.float64)
+    source_support = support(args.source_radius)
+    parameters = embed(source_parameters, source_support)
+    operators = base.spectral(args.low_grid, active_bandwidth=args.radius)
+    initial_shape = base.RawShapeOperator(operators, parameters)
+    initial_gauges = base.gauge_basis(parameters)
+    initial_residual = base.project(initial_shape.residual_coordinates(), initial_gauges)
+    lanczos_rows = [base.lanczos(initial_shape, initial_gauges, seed) for seed in base.LANCZOS_SEEDS]
+    largest_ritz = max(float(row["maximum_ritz"]) for row in lanczos_rows)
+    smallest_absolute = min(float(row["minimum_absolute_ritz"]) for row in lanczos_rows)
+    newton_rows: list[dict[str, object]] = []
+    termination = "lanczos_positive_or_near_null"
+    if largest_ritz < -1.0e-6 and smallest_absolute > 1.0e-6:
+        termination = "newton_iteration_budget"
+        for iteration in range(NEWTON_ITERATIONS):
+            shape = base.RawShapeOperator(operators, parameters)
+            gauges = base.gauge_basis(parameters)
+            residual = base.project(shape.residual_coordinates(), gauges)
+            residual_norm = float(np.linalg.norm(residual))
+            if residual_norm <= LOW_RESIDUAL_TOLERANCE:
+                termination = "low_residual_tolerance"
+                break
+            correction, cg = base.conjugate_gradient(shape, gauges, residual)
+            if cg["termination"] != "relative_tolerance":
+                newton_rows.append(
+                    {
+                        "iteration": iteration,
+                        "before_residual": residual_norm,
+                        "cg": cg,
+                        "accepted_step": None,
+                    }
+                )
+                termination = "cg_failure"
+                break
+            parameter_correction = correction / base.LOW_WEIGHTS
+            accepted: tuple[float, np.ndarray, float, float] | None = None
+            for power in range(13):
+                step = 0.5**power
+                candidate = base._normalized_parameters(parameters + step * parameter_correction)
+                candidate_shape = base.RawShapeOperator(operators, candidate)
+                candidate_residual = float(
+                    np.linalg.norm(
+                        base.project(
+                            candidate_shape.residual_coordinates(), base.gauge_basis(candidate)
+                        )
+                    )
+                )
+                if candidate_residual < residual_norm:
+                    accepted = step, candidate, candidate_residual, candidate_shape.log_theta
+                    break
+            newton_rows.append(
+                {
+                    "iteration": iteration,
+                    "before_residual": residual_norm,
+                    "after_residual": accepted[2] if accepted else None,
+                    "accepted_step": accepted[0] if accepted else None,
+                    "correction_X_norm": float(np.linalg.norm(correction)),
+                    "cg": cg,
+                    "log_theta_before": shape.log_theta,
+                    "log_theta_after": accepted[3] if accepted else None,
+                }
+            )
+            if accepted is None:
+                termination = "line_search_failure"
+                break
+            parameters = accepted[1]
+    output_stem = f"/tmp/b166_rho{args.radius}"
+    parameters_path = Path(output_stem + "_parameters.json")
+    report_path = Path(output_stem + "_report.json")
+    parameters_path.write_text(json.dumps([float(value) for value in parameters], indent=2) + "\n")
+    final_shape = base.RawShapeOperator(operators, parameters)
+    final_gauges = base.gauge_basis(parameters)
+    final_low = float(np.linalg.norm(base.project(final_shape.residual_coordinates(), final_gauges)))
+    complete_started = time.perf_counter()
+    complete = complete_residual(parameters, args.radius, args.complete_grid)
+    complete_wall = time.perf_counter() - complete_started
+    tail_started = time.perf_counter()
+    tail = tail_check(parameters, args.radius, args.tail_grid)
+    tail_wall = time.perf_counter() - tail_started
+    payload = {
+        "scope": "floating_nested_radial_newton_no_proof",
+        "driver_sha256": sha256(Path(__file__)),
+        "source_sha256": sha256(args.source),
+        "parameters_sha256": sha256(parameters_path),
+        "radius": args.radius,
+        "low_grid": args.low_grid,
+        "complete_grid": args.complete_grid,
+        "low_representatives": len(base.LOW_SUPPORT),
+        "low_real_coordinates": 4 * len(base.LOW_SUPPORT),
+        "gauge_rank": len(initial_gauges),
+        "quotient_dimension": 4 * len(base.LOW_SUPPORT) - len(initial_gauges),
+        "initial_low_X_star_residual": float(np.linalg.norm(initial_residual)),
+        "final_low_X_star_residual": final_low,
+        "initial_log_theta": initial_shape.log_theta,
+        "final_log_theta": final_shape.log_theta,
+        "lanczos": lanczos_rows,
+        "lanczos_largest_ritz": largest_ritz,
+        "lanczos_smallest_absolute_ritz": smallest_absolute,
+        "newton": newton_rows,
+        "termination": termination,
+        "support": support_summary(parameters, args.radius),
+        "complete_residual": complete,
+        "complete_wall_seconds": complete_wall,
+        "tail_check": tail,
+        "tail_wall_seconds": tail_wall,
+        "total_wall_seconds": time.perf_counter() - started,
+        "maximum_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "hard_verdict": (
+            "GO_FLOATING_PREFLIGHT_ONLY"
+            if termination == "low_residual_tolerance"
+            and largest_ritz < -1.0e-6
+            and tail["q_frobenius_passes"]
+            else "STOP"
+        ),
+        "nonclaims": [
+            "Lanczos does not certify negative definiteness.",
+            "Newton, CG, pair-support FFT recovery, and continuum bounds remain floating preflight evidence.",
+            "No full stationary point, local maximizer, sharp constant, or Navier-Stokes theorem is proved.",
+        ],
+    }
+    report_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(payload, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

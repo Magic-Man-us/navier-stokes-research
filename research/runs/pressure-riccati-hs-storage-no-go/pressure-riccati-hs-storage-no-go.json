@@ -1,0 +1,167 @@
+{
+  "source": {
+    "localized_source_schema": "pressure-riccati-localized-dangerous-storage-no-go-v1",
+    "localized_source_mathematical_sha256": "76204b35f812762f9c566af28ace851de9115ce014e7ce75982346d626191a68",
+    "localized_source_summary_required": true,
+    "localized_source_transitive_closure_required": true,
+    "fourier_source_schema": "pressure-riccati-depletion-no-go-v1",
+    "fourier_source_mathematical_sha256": "bccf961a38731df9be1ee8f6bc3ee6e98dc27fec69d5ead85a857f891c615e67",
+    "fourier_source_summary_required": true,
+    "fourier_source_transitive_closure_required": true
+  },
+  "witness": {
+    "definition": "w(x)=v(x)-(1/6)*v(3*x)",
+    "dimensional_observable_normalization": "per_torus_volume",
+    "scale_factor": 3,
+    "scale_multiplier": {
+      "numerator": -1,
+      "denominator": 6
+    },
+    "signed_mode_count": 20,
+    "disjoint_two_scale_support": true,
+    "smooth_trigonometric_polynomial": true,
+    "real": true,
+    "mean_zero": true,
+    "divergence_free": true,
+    "contains_authenticated_connected_rank_three_subfield": true,
+    "pressure_source_zero_mode": true,
+    "kinetic_energy": {
+      "numerator": 37,
+      "denominator": 3
+    },
+    "enstrophy": {
+      "numerator": 45,
+      "denominator": 2
+    },
+    "palinstrophy": {
+      "numerator": 195,
+      "denominator": 1
+    },
+    "stretching": {
+      "numerator": 7,
+      "denominator": 2
+    },
+    "pressure_numerator": {
+      "numerator": 150377,
+      "denominator": 546
+    },
+    "viscous_numerator": {
+      "numerator": 2,
+      "denominator": 1
+    },
+    "r": {
+      "numerator": 7,
+      "denominator": 45
+    },
+    "h": {
+      "numerator": 150377,
+      "denominator": 12285
+    },
+    "g": {
+      "numerator": 194,
+      "denominator": 135
+    }
+  },
+  "compactification": {
+    "periodic_vector_potential": "curl(A_per)=w",
+    "cutoff": "W_L=curl(chi_L*A_per)",
+    "localization_scale_frozen_before_frequency": true,
+    "compact_smooth_divergence_free_mean_zero": true,
+    "local_density_limit": "(K,E,P,R,Qnu)(W_L)/volume(Q_L)->(K,E,P,R,Qnu)(w)/volume(T3)",
+    "strict_local_signs_preserved": "r(W)>0_and_G(W)>0",
+    "pressure_sign_not_used": true,
+    "pressure_hessian_bounded_by_degree_zero_multiplier": true,
+    "fixed_compact_witness_exists": true,
+    "finite_localization_scale_computed": false,
+    "compact_witness_coefficients_recorded": false,
+    "evidence_kind": "analytic_proof_not_finite_enclosure"
+  },
+  "uniform_interval": {
+    "torus": "T_n^3=R^3/(2*pi*n*Z^3)",
+    "fixed_compact_witness_periodized_once": true,
+    "rescaled_equation": "partial_s(V_n)=Delta(V_n)+eta_n*N_n(V_n)",
+    "coefficient_range": "0<=eta<=1",
+    "uniform_initial_raw_h5_norm": true,
+    "uniform_raw_h5_solution_bound": true,
+    "uniform_h3_observable_continuity": true,
+    "common_rescaled_interval_analytic": true,
+    "uniform_positive_r": "r(V_n(s))>=rho>0",
+    "uniform_positive_g": "G(V_n(s))>=g>0",
+    "uniform_pressure_remainder_bound": "abs(H(V_n(s))-theta*r(V_n(s))^2)<=C",
+    "local_constants_existential": true,
+    "numerical_localization_scale_certified": false,
+    "numerical_uniform_continuity_modulus_certified": false,
+    "numerical_common_interval_certified": false
+  },
+  "scaling": {
+    "ns_sign_convention": "u_t=N(u)+nu*Delta(u)_with_N=-P[(u_dot_grad)u]",
+    "domain_map": "y=n*(x-x0)_from_T_2pi_to_T_(2pi*n)",
+    "jacobian": "dx=n^-3*dy",
+    "eta_sequence": "eta_n=n^-alpha",
+    "physical_amplitude": "b_n=nu*eta_n*n=nu*n^(1-alpha)",
+    "physical_solution": "u_n(t,x)=b_n*V_n(nu*n^2*t,n*(x-x0))",
+    "hs_norm_squared_powers": "O(n^(2*s-1-2*alpha))",
+    "endpoint_hs_norm_powers": "O(n^(s-1/2-alpha))",
+    "physical_r_powers": "nu*n^(2-alpha)*r(V_n)",
+    "exact_margin": "Qcal_nu-theta*r_+^2=nu^2*eta_n*n^4*[G(V_n)+eta_n*(H(V_n)-theta*r(V_n)^2)]",
+    "integrated_margin_powers": "nu*n^(2-alpha)",
+    "integrated_constant_powers": "nu*n^-2",
+    "hs_squared_exponent": "2*s-1-2*alpha<0",
+    "integrated_exponent": "2-alpha>0",
+    "parameter_gate": "0<=s<5/2_and_max(0,s-1/2)<alpha<2"
+  },
+  "storage": {
+    "functional_domain": "smooth_mean_zero_divergence_free_fixed_torus_states",
+    "one_functional_independent_of_n": true,
+    "one_sobolev_order": "fixed_0<=s<5/2",
+    "one_ball_radius": "R_star>0",
+    "envelope": "M_Z,s(R_star)=sup_(smooth_w:||w||_Hs<=R_star)|Z(w)|<infinity",
+    "uniformly_bounded_on_one_whole_local_hs_ball": true,
+    "derivative_or_frequency_sensitive_functionals_included_when_locally_hs_bounded": true,
+    "endpoint_entry": "||u_n(0)||_Hs+||u_n(T_n)||_Hs->0",
+    "endpoint_difference": "abs(Z(u_n(T_n))-Z(u_n(0)))<=2*M_Z,s(R_star)",
+    "no_continuity_or_differentiability_required": true,
+    "pointwise_finiteness_alone_sufficient": false
+  },
+  "no_go": {
+    "candidate_bound": "integral_0^T(Qcal_nu-theta*r_+^2-C0*nu^2*lambda1^2)dt<=plus_or_minus_[Z(u(T))-Z(u(0))]",
+    "quantifiers": "for_every_fixed_finite_real_theta_and_0<=s<5/2_choose_fixed_max(0,s-1/2)<alpha<2_then_one_fixed_compact_W_exists_and_for_every_fixed_nu,lambda1>0_finite_C0>=0_R_star>0_and_single_n_independent_Z_with_M_Z,s(R_star)<infinity_all_sufficiently_large_n_fail",
+    "fixed_parameters_independent_of_frequency": "theta,s,alpha,W,nu,lambda1,C0,R_star,Z",
+    "interval": "T_n=c/(nu*n^2)",
+    "pointwise_dangerous_region": "r(u_n(t))>=nu*rho*n^(2-alpha)>0",
+    "lower_bound": "integral_candidate>=c*nu*g/2*n^(2-alpha)-C0*c*nu*lambda1^2*n^-2",
+    "endpoint_hs_ball_entry": "n^(s-1/2-alpha)->0",
+    "adverse_integral_divergence": "n^(2-alpha)->infinity",
+    "either_endpoint_orientation_refuted": true,
+    "result_status": "analytic_theorem_with_machine_replayed_source_and_exponents"
+  },
+  "truth_boundary": {
+    "localized_source_replayed_and_transitively_verified": true,
+    "exact_fourier_source_replayed_and_transitively_verified": true,
+    "two_scale_periodic_witness_machine_replayed": true,
+    "pressure_source_zero_mode_machine_replayed": true,
+    "rational_exponent_scaling_machine_replayed": true,
+    "compactification_analytic": true,
+    "expanding_torus_uniform_local_continuity_analytic": true,
+    "finite_compact_witness_constructed": false,
+    "numerical_localization_scale_certified": false,
+    "numerical_uniform_continuity_modulus_certified": false,
+    "numerical_common_interval_certified": false,
+    "true_three_dimensional_periodic_trajectory": true,
+    "hs_below_five_halves_locally_bounded_endpoint_storage_refuted": true,
+    "s_equals_five_halves_refuted": false,
+    "storage_unbounded_on_every_hs_ball_below_five_halves_refuted": false,
+    "n_dependent_storage_refuted": false,
+    "history_term_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_filter_passed": false,
+    "continuation_norm_controlled": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "HS_BELOW_FIVE_HALVES_LOCALLY_BOUNDED_ENDPOINT_STORAGE_NO_GO_ONLY"
+  },
+  "schema_version": "pressure-riccati-hs-storage-no-go-v1",
+  "mathematical_sha256": "58b88a805694c728e9e3ca45367e3fb18d764b3277c49c30defe747df89baff4"
+}

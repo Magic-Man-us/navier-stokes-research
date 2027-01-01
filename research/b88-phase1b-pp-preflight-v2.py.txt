@@ -1,0 +1,112 @@
+# ruff: noqa: S108
+
+from __future__ import annotations
+
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from typing import Literal, Self
+
+import numpy as np
+from pydantic import model_validator
+
+type Digest = str
+
+V1_SCRIPT_PATH = Path("/tmp/b88_phase1b_pp_preflight.py")
+SCRIPT_PATH = Path("/tmp/b88_phase1b_pp_preflight_v2.py")
+EXPECTED_V1_SCRIPT_DIGEST = "01fc1db40e89cfe33fc3b913c4cf6fb43965411a06534fae1fbeceae8705a74e"
+SCHEMA_VERSION = "b88-phase1b-pp-preflight-v2"
+
+
+def sha256_path(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def emit(stage: str, **values: object) -> None:
+    sys.stdout.write(json.dumps({"stage": stage, **values}, sort_keys=True) + "\n")
+    sys.stdout.flush()
+
+
+def load_v1() -> object:
+    observed = sha256_path(V1_SCRIPT_PATH)
+    if observed != EXPECTED_V1_SCRIPT_DIGEST:
+        raise RuntimeError(f"v1 script digest changed: observed {observed}")
+    loader = importlib.machinery.SourceFileLoader("b88_phase1b_pp_v1_locked", str(V1_SCRIPT_PATH))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    if spec is None:
+        raise RuntimeError("could not create a loader spec for the locked v1 script")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[loader.name] = module
+    loader.exec_module(module)
+    return module
+
+
+def main() -> int:
+    v1 = load_v1()
+    original_configure_phase1a = v1.configure_phase1a
+
+    def configure_phase1a(promoted: object, horizontal_size: int) -> None:
+        original_configure_phase1a(promoted, horizontal_size)
+        promoted_signed_axis = promoted.signed_axis
+
+        def signed_axis(size: int) -> np.ndarray:
+            if size == 1:
+                return np.zeros(1, dtype=np.int64)
+            return promoted_signed_axis(size)
+
+        promoted.signed_axis = signed_axis
+
+    class KernelPassRecordV2(v1.FrozenModel):
+        schema_version: Literal["b88-phase1b-pp-preflight-v2"]
+        status: Literal[v1.TerminalStatus.KERNEL_PASS]
+        configuration: v1.FrozenConfiguration
+        budget: object
+        split: v1.SplitLedger
+        integrity: object
+        metrics: object
+        sources: v1.SourceLedger
+        resources: v1.ResourceLedger
+
+        @model_validator(mode="after")
+        def resource_gates_close(self) -> Self:
+            if self.resources.maximum_rss_kib * 1_024 > self.configuration.rss_cap_bytes:
+                raise ValueError("actual maximum RSS exceeds the frozen cap")
+            if self.resources.wall_seconds > self.configuration.wall_limit_seconds:
+                raise ValueError("actual wall time exceeds the frozen cap")
+            if self.resources.process_swap_before_kib != 0:
+                raise ValueError("the process had swap before allocation")
+            if self.resources.process_swap_final_kib != 0:
+                raise ValueError("the process used swap")
+            return self
+
+    class FailureRecordV2(v1.FrozenModel):
+        schema_version: Literal["b88-phase1b-pp-preflight-v2"]
+        status: Literal[
+            v1.TerminalStatus.BUDGET_FAILURE,
+            v1.TerminalStatus.KERNEL_MISMATCH,
+        ]
+        reason: str
+        configuration: v1.FrozenConfiguration
+        budget: object
+        sources: v1.SourceLedger
+        resources: v1.ResourceLedger
+
+    v1.SCRIPT_PATH = SCRIPT_PATH
+    v1.SCHEMA_VERSION = SCHEMA_VERSION
+    v1.configure_phase1a = configure_phase1a
+    v1.KernelPassRecord = KernelPassRecordV2
+    v1.FailureRecord = FailureRecordV2
+    emit(
+        "v2_lineage",
+        v1_script_digest=sha256_path(V1_SCRIPT_PATH),
+        v2_script_digest=sha256_path(SCRIPT_PATH),
+        sole_adapter_repair="signed_axis(1)=int64[0]; all other sizes delegate",
+    )
+    return int(v1.main())
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

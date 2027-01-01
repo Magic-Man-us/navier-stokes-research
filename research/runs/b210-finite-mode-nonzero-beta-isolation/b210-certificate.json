@@ -1,0 +1,219 @@
+{
+  "schema_version": "b210-finite-mode-nonzero-beta-isolation-v1",
+  "verdict": "EXACT_FIXED_FINITE_MODE_NONZERO_BETA_ISOLATION_AND_FREQUENCY_ESCAPE_ONLY",
+  "target_source_sha256": "bd58fdf82e45dd014e4cbb866b834c07b5b542863c350aea09f34d41e76fc470",
+  "mathematics": {
+    "dependency": {
+      "sealed_commit": "0df178a",
+      "sealed_tag": "breakthrough-209-analytic-shear-branch-rigidity",
+      "verdict": "EXACT_LOCAL_ANALYTIC_SHEAR_BRANCH_RIGIDITY_ONLY",
+      "mathematical_sha256": "5377fe7f055b0858548eed46e8b1f9aa4aac0e3aedb886649ef21d06a2ede9f2",
+      "artifacts": [
+        {
+          "role": "python_source",
+          "path": "src/ns_persistence/certification/shear_analytic_branch_rigidity.py",
+          "sha256": "7bc9a96076de2a0cd479e80cc3500b30e4a9df6fabc25bad95c035061acb5892"
+        },
+        {
+          "role": "proof",
+          "path": "proofs/b209-shear-analytic-branch-rigidity.md",
+          "sha256": "5778891fc1b5ad0ed6cd8e51c5e5cfeb5d54d935d7c8e0fece178ae42fe77f21"
+        },
+        {
+          "role": "research_record",
+          "path": "research/b209-shear-analytic-branch-rigidity.md",
+          "sha256": "6f4b84c7330841153d7d746b25b9f5774922fe1342845a5d3fedfcd6ea0d6c45"
+        },
+        {
+          "role": "evidence_readme",
+          "path": "research/runs/b209-shear-analytic-branch-rigidity/README.md",
+          "sha256": "bab0ea103f80dd1d7e0e6fe0011e22bc94c0c8cfb8215e2df1917959dc67f456"
+        },
+        {
+          "role": "certificate",
+          "path": "research/runs/b209-shear-analytic-branch-rigidity/b209-certificate.json",
+          "sha256": "101735eb47fc89f3cac996bdb8fcae0b990a42378bfb0bd06dc132c25b1326cf"
+        },
+        {
+          "role": "summary",
+          "path": "research/runs/b209-shear-analytic-branch-rigidity/b209-summary.json",
+          "sha256": "42c56d16ff9172352e46ee47171eaa7fb7f055fd7595ca9fc643a95b516c389a"
+        },
+        {
+          "role": "test",
+          "path": "tests/test_b209_shear_analytic_branch_rigidity.py",
+          "sha256": "4a94baa86cecf0d6be61eaccf21760fc7f8909234febcbeb473e39b0ef5270a5"
+        }
+      ]
+    },
+    "setting": {
+      "equation": "F(v,beta)=N(v)-beta*(L-lambda(v))*v_with_N=P(v_cross_curl_v)_L=-Delta_lambda(v)=inner(v,Lv)/inner(v,v)",
+      "domain": "standard_2pi_periodic_cubic_torus_real_mean_zero_divergence_free_fields",
+      "base": "v0=(cos(z)+cos(2z))*e1_with_support_(0,0,plus_or_minus_1_or_2)",
+      "topology": "B209_X=H^(s+2)_sigma_0_for_any_fixed_s>3/2_together_with_real_beta",
+      "support_scope": "K_is_any_fixed_finite_Hermitian_subset_of_Z^3_without_zero_containing_support(v0)"
+    },
+    "polynomial_system": {
+      "output_set": "J=K_union_(K+K)_with_ordered_Minkowski_sum",
+      "raw_moments": "H=sum_(k_in_K)_abs(v_k)^2_D=sum_(k_in_K)_abs(k)^2*abs(v_k)^2_and_the_common_positive_Parseval_factor_cancels",
+      "supported_output_equation": "for_k_in_K_H*N_k-beta*(H*abs(k)^2-D)*v_k=0",
+      "absent_output_equation": "for_k_in_(K+K)_without_K_and_k_nonzero_H*N_k=0",
+      "outside_output_set": "for_k_outside_J_both_N_k_and_v_k_are_zero",
+      "zero_output": "N_0=0_because_the_mean_of_(v_dot_grad)v_is_the_integral_of_a_periodic_divergence_so_the_k=0_equation_is_automatic",
+      "equivalence": "with_H>0_the_finite_polynomial_system_is_equivalent_to_the_full_untruncated_F(v,beta)=0",
+      "no_galerkin_truncation": true
+    },
+    "real_coordinates": {
+      "Hermitian_coordinates": "choose_one_representative_of_each_plus_or_minus_pair_and_use_real_and_imaginary_parts_of_three_complex_components_then_set_v_minus_k=conjugate(v_k)",
+      "divergence_constraints": "for_each_representative_real(k_dot_v_k)=imag(k_dot_v_k)=0_are_linear_polynomials",
+      "leray_coefficients": "for_nonzero_integer_k_P_k=I-k_tensor_k/abs(k)^2_has_rational_coefficients_and_multiplication_by_abs(k)^2_clears_denominators",
+      "degree_one": "divergence_constraints_and_the_beta_sign_polynomial_have_degree_1",
+      "degree_two": "H_D_and_each_N_k_have_velocity_degree_2",
+      "degree_four": "H*N_k_and_beta*(H*abs(k)^2-D)*v_k_have_total_degree_at_most_4",
+      "finite_variety": "after_translation_by_(v0,0)_all_equalities_define_a_real_algebraic_variety_in_finitely_many_real_coordinates"
+    },
+    "curve_selection": {
+      "source": "Milnor_Singular_Points_of_Complex_Hypersurfaces_section_3_Lemma_3.1_DOI_10.1515/9781400881819-004",
+      "lemma": "if_V_is_real_algebraic_U_is_defined_by_finitely_many_strict_polynomial_inequalities_and_0_is_in_closure(U_intersect_V)_then_a_real_analytic_p_from_[0,epsilon)_exists_with_p(0)=0_and_p(t)_in_U_intersect_V_for_t>0",
+      "accumulation": "a_nonzero_beta_root_sequence_converging_to_(v0,0)_has_an_infinite_subsequence_with_one_fixed_beta_sign",
+      "open_set": "U_is_H(v0+w)>0_together_with_sign*beta>0",
+      "hypothesis_mapping": "V_is_the_translated_finite_polynomial_zero_set_U_has_two_strict_polynomial_inequalities_and_the_accumulating_subsequence_puts_zero_in_its_closure",
+      "one_sided_extension": "the_coordinate_power_series_extends_to_negative_t_and_every_polynomial_identity_extends_by_the_real_analytic_identity_theorem",
+      "topology_transfer": "fixed_finite_Fourier_coordinates_make_the_extended_curve_Banach_norm_real_analytic_in_B209_X_times_R",
+      "contradiction": "B209_forces_beta_identically_zero_on_the_extended_local_branch_contradicting_sign*beta(t)>0_for_positive_t"
+    },
+    "isolation": {
+      "quantifiers": "for_each_fixed_s>3/2_and_each_fixed_finite_Hermitian_K_containing_support(v0)_there_exists_delta_(s,K)>0",
+      "conclusion": "if_support(v)_is_a_subset_of_K_H(v)>0_F(v,beta)=0_and_norm_X(v-v0)+abs(beta)<delta_(s,K)_then_beta=0",
+      "radius_dependence": "delta_is_allowed_to_depend_on_s_and_K_and_no_uniform_radius_is_proved",
+      "beta_zero_scope": "the_theorem_does_not_isolate_or_exclude_beta_zero_deformations"
+    },
+    "frequency_escape": {
+      "sequence": "finite_support_real_divergence_free_roots_(v_n,beta_n)_converge_to_(v0,0)_in_B209_X_times_R_with_H(v_n)>0_and_beta_n_nonzero",
+      "active_frequency": "mu_max(v)=max_abs(k)^2_over_nonzero_Fourier_coefficients_of_v",
+      "bounded_subsequence": "if_mu_max_does_not_tend_to_infinity_then_an_infinite_subsequence_is_supported_in_one_finite_Hermitian_lattice_ball_K_M_containing_support(v0)",
+      "conclusion": "fixed_K_M_isolation_gives_a_contradiction_so_mu_max(v_n)_tends_to_infinity",
+      "amplitude_limit": "only_presence_of_an_active_escaping_frequency_is_forced_and_no_lower_bound_on_its_Fourier_mass_is_proved"
+    },
+    "witness": {
+      "base_modes": [
+        {
+          "first": 0,
+          "second": 0,
+          "third": -2
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": -1
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 1
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 2
+        }
+      ],
+      "full_output_modes": [
+        {
+          "first": 0,
+          "second": 0,
+          "third": -4
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": -3
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": -2
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": -1
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 0
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 1
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 2
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 3
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 4
+        }
+      ],
+      "absent_nonzero_outputs": [
+        {
+          "first": 0,
+          "second": 0,
+          "third": -4
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": -3
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 3
+        },
+        {
+          "first": 0,
+          "second": 0,
+          "third": 4
+        }
+      ],
+      "k_size": 4,
+      "j_size": 9,
+      "absent_nonzero_count": 4,
+      "zero_output_in_sumset": true,
+      "zero_output_ordered_pair_count": 4,
+      "positive_representative_count": 2,
+      "real_velocity_coordinate_count": 12,
+      "beta_augmented_coordinate_count": 13,
+      "real_divergence_equation_count": 4,
+      "real_output_equation_count": 24,
+      "total_polynomial_equation_count": 28
+    },
+    "truth": {
+      "full_finite_support_equation_not_galerkin_certified": true,
+      "fixed_K_nonzero_beta_isolation_certified": true,
+      "finite_support_frequency_escape_certified": true,
+      "K_independent_radius_certified": false,
+      "escaping_frequency_mass_lower_bound_certified": false,
+      "infinite_support_branch_excluded": false,
+      "smooth_flat_branch_excluded": false,
+      "beta_zero_deformations_excluded": false,
+      "trajectory_or_history_statement_certified": false,
+      "continuation_certified": false,
+      "all_data_global_regularity_certified": false,
+      "clay_problem_solved": false,
+      "literature_novelty_claimed": false
+    }
+  },
+  "mathematical_sha256": "0df2093a41e7797ece5a1b56218a508165a394665d147b5d236f2de2d6497a93"
+}

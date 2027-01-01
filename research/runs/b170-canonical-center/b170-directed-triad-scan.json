@@ -1,0 +1,17 @@
+{
+  "schema_version": "b170-directed-triad-scan-v1",
+  "method": "direct_ordered_signed_checked_int128_interval_convolution",
+  "no_fft": true,
+  "representatives": 3561,
+  "signed_modes": 7122,
+  "candidate_ordered_pairs": 50722884,
+  "accepted_ordered_pairs": 23768838,
+  "coefficient_scale": 36893488147419103232,
+  "coefficient_table_sha256": "8c6432c7f65742ea7688e19c1f098dc4b641e30566a79609280e076bb73f243c",
+  "raw_stretching_lower_units": 6371178207569506,
+  "raw_stretching_upper_units": 6371194473686200,
+  "ordered_pairs_include_hermitian_multiplicity": true,
+  "extra_hermitian_factor_applied": false,
+  "outer_leray_removed_by_exact_transversality": true,
+  "velocity_cross_vorticity_sign": true
+}

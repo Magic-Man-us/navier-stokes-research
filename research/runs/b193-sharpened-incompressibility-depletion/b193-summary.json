@@ -1,0 +1,51 @@
+{
+  "schema_version": "b193-sharpened-incompressibility-depletion-summary-v1",
+  "scope": "sharper_nonsharp_incompressibility_depletion_and_closed_small_data_continuation_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/sharpened_incompressibility_depletion.py",
+      "sha256": "8dc655e7137f2e0088cd63a74ec6212c6bf5ca72a999a409d77e152c1c26cf92"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b193-sharpened-incompressibility-depletion.md",
+      "sha256": "462bc57692a332dc09907922e6fa628542d5fab54659c3dc16527847bbbe15da"
+    },
+    {
+      "role": "research_record",
+      "path": "research/b193-sharpened-incompressibility-depletion.md",
+      "sha256": "da9c5e54583a7be223a3868c49990410536dd84b650ae0754786460416a5e0ee"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b193-sharpened-incompressibility-depletion/README.md",
+      "sha256": "48e7adb332da17c5dee1296d0c07e4d2b7706e8bd329f6e50c605f9cc6d30ef5"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b193-sharpened-incompressibility-depletion/b193-certificate.json",
+      "sha256": "7fa9923a3f5e216d08238ec45a8e8eedb53a864829fc20a15964a6d4faab4796"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_b193_sharpened_incompressibility_depletion.py",
+      "sha256": "df104f8cd7cdbe3c171fb239a6605019e61882d88baf372876ef43a1a5ced5e6"
+    }
+  ],
+  "mathematical_sha256": "7d41e1627926475d0600975661442cba3ca977697bc541914d4a2c9c94223c02",
+  "conclusion": "EH<=100000000*pi^4*nu^4/88529281_is_a_closed_global_continuation_region",
+  "next_gate": "certify_or_refute_a_still_sharper_incompressibility_defect_constant",
+  "truth_boundary": {
+    "exact_uniform_depletion_certified": true,
+    "generalized_product_envelope_certified": true,
+    "closed_small_data_endpoint_continuation_certified": true,
+    "sharp_kappa_certified": false,
+    "b191_primary_source_bytes_packaged": false,
+    "saturating_nse_fields_constructed": false,
+    "all_data_continuation_certified": false,
+    "unrestricted_regularity_or_blowup_certified": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_SHARPER_NONSHARP_INCOMPRESSIBILITY_DEPLETION_AND_CLOSED_SMALL_DATA_CONTINUATION_ONLY"
+  }
+}

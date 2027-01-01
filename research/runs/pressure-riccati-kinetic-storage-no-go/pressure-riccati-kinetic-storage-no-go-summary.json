@@ -1,0 +1,62 @@
+{
+  "schema_version": "pressure-riccati-kinetic-storage-no-go-summary-v1",
+  "scope": "kinetic_ball_bounded_endpoint_storage_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_riccati_kinetic_storage_no_go.py",
+      "sha256": "6792ee5096aa061c24945e592b85cd9696e76c1e873d0c0e4aa075d11441d864"
+    },
+    {
+      "role": "source_certificate",
+      "path": "research/runs/pressure-riccati-turnover-window-no-go/pressure-riccati-turnover-window-no-go.json",
+      "sha256": "b3453200030bc3af1fda41f5458b2eb96417e25c260da5820a7d8dd886b545a4"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-riccati-kinetic-storage-no-go.md",
+      "sha256": "55fdc4271abb7bce33bdc73aa0230acd8a864ab3e9d9b9780ecd69d99b86b4ea"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-riccati-kinetic-storage-no-go.md",
+      "sha256": "2dc49d218410dd9bbc444a69197e42c2c549bdc7918ff4925df3aa782a134318"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-riccati-kinetic-storage-no-go/README.md",
+      "sha256": "f0b2163cbd2fb03a1ca1e4c7d99211ea5932196e9e1011f2bbdbd6f4912704c3"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-riccati-kinetic-storage-no-go/pressure-riccati-kinetic-storage-no-go.json",
+      "sha256": "4ededfe2ad02206c0285abd911bdf03c9d03451c2aba711ca54395d130221d0a"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_riccati_kinetic_storage_no_go.py",
+      "sha256": "cd1f3b0d66945df8e4a7190d66a96c38c3a6ce86efb7c08cefd715f11689c02c"
+    }
+  ],
+  "mathematical_sha256": "26c5d54a1fb25ceee461c2b8cf6ea85dd7090b9948fde1cb474875108879ad1a",
+  "conclusion": "the_literal_all_state_pressure_riccati_bound_cannot_be_repaired_by_any_fixed_endpoint_storage_bounded_on_the_relevant_L2_ball",
+  "next_gate": "dangerous_region_frequency_sensitive_or_history_dependent_corrector",
+  "truth_boundary": {
+    "exact_same_torus_integer_covariance_certified": true,
+    "exact_negative_source_sign_certified": true,
+    "standard_local_heat_limit_explicit": true,
+    "true_three_dimensional_periodic_trajectory": true,
+    "literal_all_state_storage_bound_refuted": true,
+    "dangerous_region_only_storage_bound_refuted": false,
+    "frequency_sensitive_storage_refuted": false,
+    "storage_unbounded_on_fixed_l2_balls_refuted": false,
+    "general_history_term_refuted": false,
+    "fixed_positive_physical_horizon_refuted": false,
+    "tao_averaged_equation_discriminator_identified": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "KINETIC_BALL_STORAGE_PRESSURE_RICCATI_NO_GO_ONLY"
+  }
+}

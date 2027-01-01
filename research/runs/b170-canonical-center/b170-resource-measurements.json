@@ -1,0 +1,12 @@
+{
+  "schema_version": "b170-resource-measurements-v1",
+  "host_observation_not_mathematical_premise": true,
+  "compiler": "g++ 13.3.0",
+  "release_flags": "-std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wconversion -Werror",
+  "release_wall_seconds": 7.23,
+  "release_maximum_rss_kib": 5096,
+  "debug_flags": "-std=c++20 -O0 -g -fsanitize=undefined -fno-sanitize-recover=all -Wall -Wextra -Wconversion -Werror",
+  "debug_wall_seconds": 45.83,
+  "debug_maximum_rss_kib": 5348,
+  "release_debug_output_identical": true
+}

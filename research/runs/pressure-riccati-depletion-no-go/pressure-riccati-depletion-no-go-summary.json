@@ -1,0 +1,58 @@
+{
+  "schema_version": "pressure-riccati-depletion-no-go-summary-v1",
+  "scope": "instantaneous_pressure_riccati_depletion_no_go_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/pressure_riccati_depletion_no_go.py",
+      "sha256": "373bedaf3af098ac30989c527025b1211d6575285e42266397272e4fab1986a1"
+    },
+    {
+      "role": "witness_source",
+      "path": "src/ns_persistence/certification/quartic_strain_pressure_coercivity_no_go.py",
+      "sha256": "2c23b1409458cc8a710924027409d2d006b3a0d33c7435c270cdb04726681569"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/pressure-riccati-depletion-no-go.md",
+      "sha256": "506cbec21474c29861ea47e44639179d8c739cef7a6e8b72b9d28be7e41d82cd"
+    },
+    {
+      "role": "research_record",
+      "path": "research/pressure-riccati-depletion-no-go.md",
+      "sha256": "a6197f115783b1cee1f65db76738db62d0be31ad753abf5bde40a298d5aa8d07"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/pressure-riccati-depletion-no-go/README.md",
+      "sha256": "60238c57627ecb39ddb2c4207cd2dbf24b2d243d278ff70f4a7997e873578ffa"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/pressure-riccati-depletion-no-go/pressure-riccati-depletion-no-go.json",
+      "sha256": "699185ad9f2738ac5df064033658a32023594f70dcacf6c5e0e19b194fdb008b"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_pressure_riccati_depletion_no_go.py",
+      "sha256": "f7d55c15fa8b49d327e1151511153e55dbaa34f8999ad05dfec8e4cae6c67e41"
+    }
+  ],
+  "mathematical_sha256": "bccf961a38731df9be1ee8f6bc3ee6e98dc27fec69d5ead85a857f891c615e67",
+  "conclusion": "the_literal_r_positive_part_bound_fails_for_every_finite_theta_and_its_positive_r_restriction_fails_for_every_theta_below_201",
+  "next_gate": "trajectory-dependent_or_time-integrated_signed_pressure_corrector",
+  "truth_boundary": {
+    "exact_sparse_fourier_convolution_certified": true,
+    "true_three_dimensional_periodic_state": true,
+    "literal_all_state_instantaneous_candidate_refuted": true,
+    "positive_r_instantaneous_candidate_refuted_below_201": true,
+    "every_pressure_hessian_estimate_refuted": false,
+    "trajectory_dependent_corrector_refuted": false,
+    "time_integrated_depletion_refuted": false,
+    "global_regularity_certified": false,
+    "finite_time_blowup_certified": false,
+    "clay_problem_solved": false,
+    "novelty_claimed": false,
+    "verdict": "EXACT_INSTANTANEOUS_PRESSURE_RICCATI_NO_GO_ONLY"
+  }
+}

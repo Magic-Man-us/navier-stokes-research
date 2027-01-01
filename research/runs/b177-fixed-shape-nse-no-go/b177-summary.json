@@ -1,0 +1,48 @@
+{
+  "schema_version": "b177-fixed-shape-nse-no-go-summary-v1",
+  "scope": "amplitude_translation_fixed_shape_nse_no_go_through_b175_root_only",
+  "artifacts": [
+    {
+      "role": "python_source",
+      "path": "src/ns_persistence/certification/stationary_shape_nse_no_go.py",
+      "sha256": "e76ba1864f3983a79e392b85d146b53e2a60f431d0de0a882014c4b1e71bdc6c"
+    },
+    {
+      "role": "proof",
+      "path": "proofs/b177-fixed-shape-nse-no-go.md",
+      "sha256": "9f49860bfa2ed1e5ce006a17a9ace79a9b668bf57506f476fbe9bad6b5a9e7e1"
+    },
+    {
+      "role": "evidence_readme",
+      "path": "research/runs/b177-fixed-shape-nse-no-go/README.md",
+      "sha256": "d54e0bd42eb2635ba97eee43b516fb69a8d9860704662c07a9f98ae89e2e2dff"
+    },
+    {
+      "role": "certificate",
+      "path": "research/runs/b177-fixed-shape-nse-no-go/b177-fixed-shape-nse-no-go.json",
+      "sha256": "7ccaa0a9053d505edb9f8457305ef7cac7c6a96f05b25dbd3bc9c66cebd34e6b"
+    }
+  ],
+  "mathematical_sha256": "ba5edd349d1571e84fd3c446604f125787f8e830bccb727ac56d3514667e50de",
+  "witness_modes": "(1,0,0):component0;(1,-1,0):component2",
+  "witness_shells": "1,2",
+  "coordinate_square_target": "1/5",
+  "root_radius": "3/250000000000",
+  "truth_boundary": {
+    "b175_exact_stationary_shape_root_used": true,
+    "amplitude_translation_fixed_shape_nse_trajectory_excluded": true,
+    "one_shell_necessity_certified": true,
+    "euler_relative_equilibrium_necessity_certified": true,
+    "unforced_viscous_side_2pi_projected_nse_only": true,
+    "nu_zero_case_excluded": false,
+    "forced_nse_case_excluded": false,
+    "zero_field_case_excluded": false,
+    "nonzero_constant_mean_case_excluded": false,
+    "general_nse_trajectories_excluded": false,
+    "navier_stokes_stationary_solution_constructed": false,
+    "blowup_proved": false,
+    "nse_regularity_proved": false,
+    "clay_problem_solved": false,
+    "verdict": "EXACT_B175_FIXED_SHAPE_NSE_NO_GO_ONLY"
+  }
+}
