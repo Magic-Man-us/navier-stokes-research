@@ -68,40 +68,33 @@ SOURCE_LOCKS: tuple[SourceLockPair, ...] = (
     ),
 )
 
-ORIGINAL_SOURCE_ROWS: tuple[SourceLockPair, ...] = (
+PUBLIC_SOURCE_ROWS: tuple[SourceLockPair, ...] = (
     (
-        "./"
-        "proofs/b125-fixed-vertical-band-global-center.md",
+        "./proofs/b125-fixed-vertical-band-global-center.md",
         "8c44c9a613dde98afa830843d35e554f5d4211e78ab8c65c01c3cabb11edafcd",
     ),
     (
-        "./"
-        "proofs/b56-attenuated-two-scale-launch.md",
+        "./proofs/b56-attenuated-two-scale-launch.md",
         "6d26656463f03295affadde59f2c6bf2495dc45b037beeb2a076868eb532f097",
     ),
     (
-        "./"
-        "research/b126-fixed-band-source-relative-energy.md",
+        "./research/b126-fixed-band-source-relative-energy.md",
         "1f2ba8837ff062f3b92f68f8abba1e7677a5dd8b21cc7c5859080ac62dca2c31",
     ),
     (
-        "./"
-        "research/b128-aposteriori-strong-solution-audit.md",
+        "./research/b128-aposteriori-strong-solution-audit.md",
         "caec9ac18a4a2a6fc19f28f223248091e5258b1c01cae62e2923f0408597676a",
     ),
     (
-        "./"
-        "tests/test_b125_fixed_vertical_band_global_center.py",
+        "./tests/test_b125_fixed_vertical_band_global_center.py",
         "b442b923490d86d28d77dde586dcb8cec252cfebff90fd29bf820f2fb48fb577",
     ),
     (
-        "./"
-        "tests/test_b56_attenuated_two_scale_launch.py",
+        "./tests/test_b56_attenuated_two_scale_launch.py",
         "18cb6a487320955c73d16ecd0ba9608d283339e149360638afd768b6f01a0c3d",
     ),
     (
-        "./"
-        "tests/test_finite_support_clean_edge_obstruction.py",
+        "./tests/test_finite_support_clean_edge_obstruction.py",
         "a95aacb3357e51a0d394601410bee3224891af18b7b71b346b98878e24530346",
     ),
     (
@@ -422,7 +415,8 @@ LAUNCH_ROWS: tuple[tuple[int, ...], ...] = tuple(
     ]
 )
 
-EXPECTED_REPLAY_DIGEST: Digest = "8a3248591b956ca0f426fa50911cfc35606d3fd80231e766696ddc59b52929ed"
+ORIGINAL_REPLAY_DIGEST: Digest = "8a3248591b956ca0f426fa50911cfc35606d3fd80231e766696ddc59b52929ed"
+PUBLIC_REPLAY_DIGEST: Digest = "8a904c6f77575a54fc971bcf6ce8ee30e093abd3d4f7beaa496fc409224c8751"
 ORIGINAL_REPORT_DIGEST: Digest = "d378380a49b4e59d1b564fb6c603da9c139eddbbe513deb15d93260992c8d87e"
 ORIGINAL_REPLAY_SOURCE_DIGEST: Digest = (
     "56b6de9871349d42599c77d1a5c8434deb560e09d6cdd12d39e83657e5e72473"
@@ -750,8 +744,8 @@ class B132Facts(FrozenModel):
 
     @model_validator(mode="after")
     def proves_the_reviewed_exact_comparisons(self) -> Self:
-        if self.source_locks != ORIGINAL_SOURCE_ROWS:
-            raise ValueError("the independently reviewed scratch source provenance drifted")
+        if self.source_locks != PUBLIC_SOURCE_ROWS:
+            raise ValueError("the public source paths or checksums drifted")
         if (self.launch.count, self.launch.digest) != (
             44,
             "090b36e0739f3199f1a57ffa8c8602b69c1e5f82fbbab7a5bb1b729df7bcf7e4",
@@ -905,7 +899,7 @@ class ProvenanceLedger(FrozenModel):
             ORIGINAL_REPORT_DIGEST,
             ORIGINAL_REPLAY_SOURCE_DIGEST,
             ORIGINAL_REVIEW_DIGEST,
-            EXPECTED_REPLAY_DIGEST,
+            ORIGINAL_REPLAY_DIGEST,
         ):
             raise ValueError("the independently reviewed B132 provenance drifted")
         return self
@@ -925,8 +919,8 @@ class B132Certificate(FrozenModel):
         actual = hashlib.sha256(
             canonical_json(self.facts.model_dump(by_alias=True)).encode()
         ).hexdigest()
-        if self.canonical_digest != actual or actual != EXPECTED_REPLAY_DIGEST:
-            raise ValueError("the canonical reviewed B132 payload digest drifted")
+        if self.canonical_digest != actual or actual != PUBLIC_REPLAY_DIGEST:
+            raise ValueError("the public B132 payload digest drifted")
         if self.nonclaims != NONCLAIMS:
             raise ValueError("the strict B132 truth boundary drifted")
         return self
@@ -1076,7 +1070,7 @@ def build_facts() -> B132Facts:
 
     payload: ModelPayload = {
         "schema": REPLAY_SCHEMA,
-        "source_locks": ORIGINAL_SOURCE_ROWS,
+        "source_locks": PUBLIC_SOURCE_ROWS,
         "signs": {
             "projected_equation_nonlinearity": 1,
             "full_equation_residual_g2_factor": -1,
@@ -1144,7 +1138,7 @@ def build_certificate() -> B132Certificate:
             original_report_sha256=ORIGINAL_REPORT_DIGEST,
             original_replay_sha256=ORIGINAL_REPLAY_SOURCE_DIGEST,
             original_review_sha256=ORIGINAL_REVIEW_DIGEST,
-            canonical_scratch_payload_sha256=EXPECTED_REPLAY_DIGEST,
+            canonical_scratch_payload_sha256=ORIGINAL_REPLAY_DIGEST,
             floating_trajectory_used=False,
             full_equation_claimed=False,
         ),
@@ -1179,7 +1173,8 @@ def code_fence_equation_labels(proof: str) -> tuple[int, ...]:
 
 def test_exact_certificate_reconstructs_independent_launch_and_comparisons() -> None:
     certificate = build_certificate()
-    assert certificate.canonical_digest == EXPECTED_REPLAY_DIGEST
+    assert certificate.provenance.canonical_scratch_payload_sha256 == ORIGINAL_REPLAY_DIGEST
+    assert certificate.canonical_digest == PUBLIC_REPLAY_DIGEST
     assert certificate.facts.DR1.classification_T3_T35_T4_T6 == "RIGOROUS_FAIL"
     assert certificate.facts.MP3.classification_T3_T35_T4_T6 == "RIGOROUS_FAIL"
 

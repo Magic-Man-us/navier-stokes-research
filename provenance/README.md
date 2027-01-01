@@ -18,3 +18,14 @@ The public repository starts with an independent snapshot. Its Git history begin
   - `research/runs/g2-adjoint-manifold-v1/g2-adjoint-manifold-v1-results.npz`
   - `research/runs/g2-adjoint-manifold-v2/g2-adjoint-manifold-v2-results.npz`
 - Historical reports preserve their original internal digests. Redacted paths change file bytes. Replays that require exact original files, environment paths, Git tags, or the omitted inputs, including the full G2 authorization and production checks, require the private archive. Start with the [focused tests](../README.md#run-two-focused-checks).
+
+## B132 replay
+
+The [B132 certificate](../tests/test_b132_b125_c2_aposteriori_no_go.py) includes seven paths that were absolute in the original calculation. Replacing the repository prefix with `./` changes the canonical payload digest. The mathematical fields, file checksums and two external reference paths are identical. Restoring only the original path strings in a local comparison reproduced the original digest.
+
+| Payload | SHA-256 |
+|---|---|
+| Original record | `8a3248591b956ca0f426fa50911cfc35606d3fd80231e766696ddc59b52929ed` |
+| Public replay | `8a904c6f77575a54fc971bcf6ce8ee30e093abd3d4f7beaa496fc409224c8751` |
+
+The public test validates the relative-path payload and retains the original digest in its provenance record. Historical tests that pin the original test files byte for byte, including B146, still require those files.
